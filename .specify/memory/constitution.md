@@ -1,0 +1,143 @@
+<!--
+Sync Impact Report
+- Version change: (unset / template) → 1.0.0
+- Modified principles:
+  - [PRINCIPLE_1_NAME] → I. Canonical Single Source of Truth
+  - [PRINCIPLE_2_NAME] → II. Decisions Live in specs/
+  - [PRINCIPLE_3_NAME] → III. Shared Library Over Notebook Duplication
+  - [PRINCIPLE_4_NAME] → IV. Reproducible Environment & Locked Dependencies
+  - [PRINCIPLE_5_NAME] → V. Evidence Integrity (NON-NEGOTIABLE)
+- Added sections:
+  - Documentation & Scope Boundaries (was [SECTION_2_NAME])
+  - Agent & Notebook Workflow (was [SECTION_3_NAME])
+  - Concrete Governance rules
+- Removed sections: none (placeholders replaced)
+- Follow-up TODOs: none
+-->
+
+# Vector Guard Constitution
+
+## Core Principles
+
+### I. Canonical Single Source of Truth
+
+Each concept MUST be defined in exactly one canonical document (or section).
+Other documents MAY link or use a one-line pointer; they MUST NOT restate the
+contract, decision table, or grain definition.
+
+- Canonical doc **defines**; non-canonical docs **link**.
+- To change a concept, edit the canonical owner first; then fix links elsewhere.
+- Living owners: `README.md` (problem / layout / run), `ROADMAP.md` (status),
+  `specs/01`–`04` (dataset and panel decisions), stage `notebooks/*/README.md`
+  (commands and notebook order only).
+
+Rationale: Duplicate definitions drift and agents treat conflicting text as
+equally authoritative.
+
+### II. Decisions Live in specs/
+
+Project decisions (dataset choice, geographic unit, taxonomy, join strategy,
+panel contract) MUST be recorded in `specs/` — one document per topic or
+project step. When a decision is made or changed, update `specs/`, not `docs/`.
+
+- Agents MAY read `docs/` for background insight only.
+- Agents MUST NOT create, edit, delete, rename, or move anything under `docs/`.
+- `docs/` is never a living source of truth and MUST NOT be referenced from
+  outside `docs/` as decision authority.
+- Repo layout and deliverable → path map live in `README.md`, not in `specs/`.
+
+Rationale: Separates exploratory notes from ratified decisions agents and
+humans rely on.
+
+### III. Shared Library Over Notebook Duplication
+
+Reusable logic MUST live in `src/vector_guard/` and be imported as
+`from vector_guard...`. Notebooks MUST NOT copy shared prep, path resolution,
+or visualization helpers across stage notebooks.
+
+- Resolve paths from the repo root via `vector_guard.data.find_repo_root`.
+- Put reusable viz helpers in `src/vector_guard/viz.py`.
+- Show tables, plots, and maps inline in notebooks (`display`, seaborn, Folium).
+
+Rationale: One implementation keeps panel contracts and charts consistent
+across stages.
+
+### IV. Reproducible Environment & Locked Dependencies
+
+Development MUST use the DevContainer (`.devcontainer/`) with Python 3.12+
+in the project virtualenv (`.venv`). Dependencies MUST be declared in
+`pyproject.toml` and locked with `uv` (`uv.lock`).
+
+- Do NOT invent ad-hoc `requirements.txt` or unpinned one-off installs for
+  project code.
+- Ask before adding a library.
+- Prefer notebook work as notebook cells, each preceded by a markdown cell
+  that states the step’s purpose.
+
+Rationale: Unpinned installs and silent dependency drift break rebuilds of
+the modelling panel and training path.
+
+### V. Evidence Integrity (NON-NEGOTIABLE)
+
+Analyses MUST print every key number. Results MUST NOT be invented, guessed,
+or fabricated when computation fails or data are missing.
+
+- Before each code block, state in 2–3 lines what will be done and why.
+- If a rule is broken, redo only the affected code and keep everything else.
+- Scope of the product: pathogen-specific geographic risk from observed vector
+  activity — not clinical diagnosis and not exact first-introduction timing.
+
+Rationale: Fabricated metrics corrupt modelling decisions and cannot be
+audited.
+
+## Documentation & Scope Boundaries
+
+Stage ownership MUST match the deliverable map in `README.md`:
+
+| Stage | Path | Role |
+|-------|------|------|
+| Sources | `notebooks/01_sources/` | Dataset construction only (not EDA) |
+| EDA | `notebooks/02_eda/` | EDA on the modelling panel |
+| Features | `notebooks/03_features/` | Panel prep, late species pivot, handoff |
+| Modeling | `notebooks/04_modeling/` | Train / tune / compare |
+
+- Modelling handoff artifacts live under `data/03_processed/` as documented in
+  `README.md` and `specs/04-reference-data-and-panel-pipeline.md`.
+- Feature / deliverable status is tracked only in `ROADMAP.md`.
+- This constitution supersedes informal practice when they conflict; it does
+  not replace the content of canonical specs.
+
+## Agent & Notebook Workflow
+
+Agents working in this repository MUST:
+
+1. Do **one** step per answer and wait for the user to say "next" before the
+   next step (unless the user explicitly requests a larger batch).
+2. List every file created or changed in each answer.
+3. Prefer importing shared helpers over duplicating notebook cells.
+4. Treat `AGENTS.md` as runtime agent guidance consistent with this
+   constitution; if they conflict, amend this constitution and then align
+   `AGENTS.md`.
+
+## Governance
+
+This constitution supersedes conflicting informal conventions for Vector Guard
+development and agent behavior.
+
+- **Amendments**: Propose a text change to `.specify/memory/constitution.md`,
+  bump `CONSTITUTION_VERSION` (MAJOR for incompatible removals/redefinitions;
+  MINOR for new principles or material expansions; PATCH for clarifications),
+  set **Last Amended** to the amendment date, and record rationale in the
+  Sync Impact Report comment until commit.
+- **Ratification**: Original adoption date is **Ratified**; it MUST NOT change
+  on later amendments.
+- **Compliance**: PRs and agent sessions that touch docs, specs, notebooks, or
+  `src/vector_guard/` MUST verify alignment with Core Principles I–V and the
+  Documentation & Scope Boundaries table.
+- **Complexity**: Extra libraries, parallel “sources of truth,” or duplicated
+  helpers require explicit justification against Principles III and IV.
+- **Runtime guidance**: Day-to-day agent operating rules live in `AGENTS.md`
+  and stage runbooks under `notebooks/*/README.md`; they MUST remain
+  consistent with this constitution.
+
+**Version**: 1.0.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-17
