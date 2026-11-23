@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Clarifications complete for this pass (2026-11-20): grain; full factorial; causal features; 24-mo window; null censoring; host-class labels FR-014; minimal host-class history FR-015.
-- Ready for `/speckit-plan`.
-- Deferred (low impact / plan-time): exact vector effort column list from species-monthly; packaging of decision doc path under `specs/05-…`.
+- Clarifications complete (2026-11-20): grain; full factorial; causal features; 24-mo window; null censoring; host-class labels FR-014; minimal host-class history FR-015.
+- Plan-time deferred items resolved: vector effort columns locked in `data-model.md` / `contracts/`; decision path [`specs/05-causal-monthly-panel.md`](../../05-causal-monthly-panel.md).
+- Feature complete: `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` done; all tasks in `tasks.md` checked; `spec.md` status **Complete**.

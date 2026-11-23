@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-18
 
-**Status**: Draft
+**Status**: Complete (implemented 2026-11-20; decision [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md))
 
 **Input**: User description: "Alternative modelling panel built only from data/03_processed/vectors_species_monthly.parquet and data/03_processed/virus_monthly.parquet. Must not use future information relative to each row’s time. Analyze and define grain, join keys, labels, and merge rules. Does not replace the locked B2 panel in specs/04; produces a parallel handoff artifact."
 
@@ -137,4 +137,4 @@ A modeller wants to train or evaluate risk models on the causal panel and compar
 - Host-class buckets follow the locked virus `host_group` vocabulary in the reference-data / panel pipeline decision record.
 - v1 past-virus history feature list is locked in FR-015; richer history is out of scope until a later amendment.
 - This feature delivers the **analysis, contract, and parallel handoff artifact**; swapping production training defaults from B2 to causal is a separate later decision.
-- After lock-in, a durable decision record will sit alongside (not inside as a silent overwrite of) the B2 panel contract.
+- Durable decision record: [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) (alongside B2 in [`specs/04`](../04-reference-data-and-panel-pipeline.md); does not overwrite it).
