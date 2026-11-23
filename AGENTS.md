@@ -48,6 +48,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Virus taxonomy / pathogen↔group | [`specs/02-virus-dataset-selection.md`](specs/02-virus-dataset-selection.md) (+ code `VIRUS_VECTOR_TAXON_MAP`) |
 | Spatial-temporal join (tiers, Path A/B, A3) | [`specs/03-spatial-temporal-matching-strategy.md`](specs/03-spatial-temporal-matching-strategy.md) |
 | Panel contract, H3 res, reference artifacts, pipeline | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
+| Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
 | Stage how-to (commands, notebook order) | Matching `notebooks/*/README.md` only |
 
 ## Layout and deliverables

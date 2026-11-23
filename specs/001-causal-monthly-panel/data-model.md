@@ -1,7 +1,7 @@
 # Data Model: Causal Monthly Modelling Panel
 
 **Feature**: `001-causal-monthly-panel` | **Date**: 2026-11-20  
-**Canonical decision (after implement)**: `specs/05-causal-monthly-panel.md` (to be written; this file must stay aligned)
+**Canonical decision (SSoT)**: [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) — this file is an implementer aid and must not diverge
 
 ## Entities
 

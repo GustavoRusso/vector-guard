@@ -1,5 +1,6 @@
 # Contract: Causal Monthly Panel Handoff
 
+**Canonical decision (SSoT)**: [`specs/05-causal-monthly-panel.md`](../../05-causal-monthly-panel.md)  
 **Artifact**: `data/03_processed/causal_monthly_panel.parquet`  
 **Manifest**: `data/03_processed/causal_monthly_panel_manifest.json`  
 **Producer**: `vector_guard.causal_panel` + `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb`  

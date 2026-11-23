@@ -1,0 +1,29 @@
+{
+  "grain": [
+    "h3_cell",
+    "year",
+    "month",
+    "scientific_name",
+    "pathogen_name"
+  ],
+  "sources": [
+    "vectors_species_monthly.parquet",
+    "virus_monthly.parquet"
+  ],
+  "virus_max_year_month": {
+    "year": 2026,
+    "month": 11
+  },
+  "label_horizon_calendar_months": 24,
+  "row_count": 266424,
+  "null_label_rate_vector_host": 0.033435426237876466,
+  "null_label_rate_final_host": 0.033435426237876466,
+  "positive_rate_vector_host_non_null": 0.0016115503502694979,
+  "positive_rate_final_host_non_null": 0.00733934978797434,
+  "generated_at": "2026-11-20T17:28:50.582290+00:00",
+  "feature_time_rule": "virus features use months strictly before T; vector effort at T allowed",
+  "label_defs": {
+    "pathogen_within_2y_vector_host": "host_group == vector_group in [T, T+24]",
+    "pathogen_within_2y_final_host": "host_group in {human,bird,livestock,wildlife_mammal} in [T, T+24]"
+  }
+}

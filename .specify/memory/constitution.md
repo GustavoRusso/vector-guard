@@ -28,8 +28,8 @@ contract, decision table, or grain definition.
 - Canonical doc **defines**; non-canonical docs **link**.
 - To change a concept, edit the canonical owner first; then fix links elsewhere.
 - Living owners: `README.md` (problem / layout / run), `ROADMAP.md` (status),
-  `specs/01`–`04` (dataset and panel decisions), stage `notebooks/*/README.md`
-  (commands and notebook order only).
+  `specs/01`–`05` (dataset and panel decisions, including causal monthly handoff),
+  stage `notebooks/*/README.md` (commands and notebook order only).
 
 Rationale: Duplicate definitions drift and agents treat conflicting text as
 equally authoritative.

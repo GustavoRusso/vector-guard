@@ -17,7 +17,8 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/01`](../../specs/01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/02`](../../specs/02-virus-dataset-selection.md) | Multi-source virus extract |
 | [`specs/03`](../../specs/03-spatial-temporal-matching-strategy.md) | Spatial–temporal join |
-| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Reference data, resolve, panel contract ([Panel columns](../../specs/04-reference-data-and-panel-pipeline.md#panel-columns)) |
+| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Reference data, resolve, B2 panel contract ([Panel columns](../../specs/04-reference-data-and-panel-pipeline.md#panel-columns)) |
+| [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly parallel handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 
 ## Notebook sequence
@@ -44,6 +45,7 @@ Run in order when rebuilding from scratch (or re-run from the step that changed)
 | [`09c-viruses-source-visualization.ipynb`](09c-viruses-source-visualization.ipynb) | Interim virus source visualization |
 | [`09d_aggregate_virus_monthly.ipynb`](09d_aggregate_virus_monthly.ipynb) | H3 × month × pathogen × host aggregate | `data/03_processed/virus_monthly.parquet` |
 | [`10_merge_modelling_panel.ipynb`](10_merge_modelling_panel.ipynb) | Merge supervised panel + species side table | `modelling_panel.parquet` + `modelling_panel_species.parquet` + `modelling_panel_manifest.json` |
+| [`12_merge_causal_monthly_panel.ipynb`](12_merge_causal_monthly_panel.ipynb) | Parallel causal monthly handoff (species-month × pathogen; host-class 2y labels) | `causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` — see [`specs/05`](../../specs/05-causal-monthly-panel.md) |
 
 ## Refresh raw extracts
 
