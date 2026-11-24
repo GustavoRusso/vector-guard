@@ -1,9 +1,9 @@
-"""Causal monthly modelling panel (parallel to B2).
+"""Causal monthly modelling panel.
 
 Inputs (read-only): ``vectors_species_monthly`` and ``virus_monthly`` only,
-plus the pathogen↔vector_group map. MUST NOT read ``modelling_panel.parquet``.
+plus the pathogen↔vector_group map.
 
-Canonical contract after lock: ``specs/05-causal-monthly-panel.md``.
+Canonical contract: ``specs/05-causal-monthly-panel.md``.
 """
 
 from __future__ import annotations

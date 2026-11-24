@@ -34,8 +34,6 @@ Existing tools often fall into two categories:
 | Targets `y` (separate runs; never OR-pooled) | `pathogen_within_2y_final_host` and `pathogen_within_2y_vector_host` — pathogen reported in-cell within **24 calendar months** in the corresponding host class |
 | Horizon | Inclusive `[T, T+24 calendar months]` per [`specs/05`](specs/05-causal-monthly-panel.md) |
 
-The legacy B2 panel / `pathogen_within_5y` label is **not** the framed modelling target (construction artifact only; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md)).
-
 ### Success criteria and constraints
 
 | Element | Choice |
@@ -108,7 +106,7 @@ The **framed modelling handoff** is the causal monthly panel:
 | Vectors species-monthly | [`data/03_processed/vectors_species_monthly.parquet`](data/03_processed/) |
 | Virus monthly | [`data/03_processed/virus_monthly.parquet`](data/03_processed/) |
 
-Contract: [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md). Pathogen ↔ `vector_group` taxonomy: [`specs/02-virus-dataset-selection.md`](specs/02-virus-dataset-selection.md) § [Target virus taxonomy](specs/02-virus-dataset-selection.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV `data/external/pathogen_vector_group.csv`). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates and the legacy B2 construction panel: [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) (B2 is not the framed modelling target).
+Contract: [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md). Pathogen ↔ `vector_group` taxonomy: [`specs/02-virus-dataset-selection.md`](specs/02-virus-dataset-selection.md) § [Target virus taxonomy](specs/02-virus-dataset-selection.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV `data/external/pathogen_vector_group.csv`). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates and species side table: [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md).
 
 Load the causal panel (same pattern as notebooks under [`02_eda`](notebooks/02_eda/) / [`03_features`](notebooks/03_features/) / [`04_modeling`](notebooks/04_modeling/)):
 

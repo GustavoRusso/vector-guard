@@ -17,7 +17,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 
 | Feature / deliverable | Status | Notes |
 |-----------------------|--------|-------|
-| README problem statement and intended use | Done | Full ML frame in [`README.md`](README.md) § Problem statement: ops users, ad-hoc place–time query, causal dual targets (`pathogen_within_2y_*`), PR-AUC primary, establishment-duration + prevalence baselines; B2 / `pathogen_within_5y` not framed target |
+| README problem statement and intended use | Done | Full ML frame in [`README.md`](README.md) § Problem statement: ops users, ad-hoc place–time query, causal dual targets (`pathogen_within_2y_*`), PR-AUC primary, establishment-duration + prevalence baselines |
 | Run instructions for setup, train, predict, Docker | Planned | Fill README stub as components land |
 | Link data download / inclusion instructions in README | Done | [`README.md`](README.md); rebuild runbook [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |
 
@@ -39,9 +39,9 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Pathogen mirror + priority vector taxa reference | Done | Notebook `06` → `pathogen_vector_group.csv`; `priority_vector_taxa.csv` is **EDA/prep** closed late-pivot set (not merge panel columns) |
 | Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
-| Merge modelling panel (vector + virus) | Done | Notebook `10` → pathogen-long B2 panel + long `modelling_panel_species.parquet`; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
-| Causal monthly modelling panel (parallel handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/05`](specs/05-causal-monthly-panel.md) — does **not** replace B2 |
-| Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `03`/`04`; species composition is a **long side table** + locked late priority pivot in EDA (not merge-time wide `vector_count_*`) |
+| Species composition side table | Done | Notebook `10` → `modelling_panel_species.parquet` + slim manifest; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
+| Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/05`](specs/05-causal-monthly-panel.md) |
+| Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `03`/`04`/`05`; species composition is a **long side table**; framed labels are causal host-class `pathogen_within_2y_*` |
 | Commit data or publish reproducible download steps | Done | Rebuild: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |
 | Distinguish local vs imported virus detections | Later | Label quality: filter/down-weight travel-related cases so they do not imply an established local cycle; see [`specs/02`](specs/02-virus-dataset-selection.md) § Candidates for future additions |
 
@@ -54,7 +54,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Feature / deliverable | Status | Notes |
 |-----------------------|--------|-------|
 | Initial vector / virus source inspect notebooks | Done | Construction QA in `01_sources` (`02`, `04`); not the EDA deliverable |
-| Data cleaning and preparation in `notebooks/03_features/` | Done | Panel + species side table load; unit-grain late priority pivot; prep handoff |
+| Data cleaning and preparation in `notebooks/03_features/` | Next | Retarget to causal panel + declared `pathogen_within_2y_*` target; optional late priority pivot via `panel_features` |
 | Distribution and range analysis of features | Next | Under [`notebooks/02_eda/`](notebooks/02_eda/); including spatial/temporal coverage |
 | Target variable analysis (risk / suitability label) | Planned | Under `02_eda`; class balance, risk-score target definition |
 | Feature importance analysis | Planned | Under `02_eda` / after features in `03_features` |

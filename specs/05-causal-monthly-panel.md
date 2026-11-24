@@ -1,14 +1,13 @@
 # Causal monthly modelling panel
 
-Decision record for the **parallel** causal monthly handoff built only from locked
-`vectors_species_monthly` and `virus_monthly`. This does **not** replace the B2 panel
-contract in [`specs/04-reference-data-and-panel-pipeline.md`](04-reference-data-and-panel-pipeline.md).
+Decision record for the **framed** causal monthly modelling handoff built only from locked
+`vectors_species_monthly` and `virus_monthly`.
 
 | Field | Value |
 |-------|-------|
 | Status | Locked — notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel` |
 | Decision date | 2026-11-20 |
-| Spec order | `05` (after B2 panel pipeline) |
+| Spec order | `05` (primary modelling panel; monthly aggregates from [`specs/04`](04-reference-data-and-panel-pipeline.md)) |
 | Depends on | [`specs/04`](04-reference-data-and-panel-pipeline.md) (monthly aggregates + H3), [`specs/02`](02-virus-dataset-selection.md) (pathogen↔`vector_group` map) |
 | Feature workspace | [`specs/001-causal-monthly-panel/`](001-causal-monthly-panel/) (build aids; this file is SSoT) |
 
@@ -23,7 +22,7 @@ contract in [`specs/04-reference-data-and-panel-pipeline.md`](04-reference-data-
 | Manifest | `data/03_processed/causal_monthly_panel_manifest.json` |
 | Producer | `src/vector_guard/causal_panel.py` + `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb` |
 
-**STABLE-B2:** Writers MUST NOT read or modify `modelling_panel.parquet` / species side table / B2 manifest as part of this pipeline.
+Writers MUST use **only** the locked monthly aggregates (+ pathogen↔`vector_group` map) as merge inputs.
 
 ## Grain and join keys
 
@@ -79,16 +78,9 @@ Audit columns: `label_window_end_year`, `label_window_end_month`, `follow_up_com
 16–17. `pathogen_within_2y_vector_host`, `pathogen_within_2y_final_host`  
 18–20. `label_window_end_year`, `label_window_end_month`, `follow_up_complete`
 
-## Comparison with B2
+## Modelling consumers
 
-| | B2 (`specs/04`) | Causal (`specs/05`) |
-|--|-----------------|---------------------|
-| Grain | unit × pathogen (no `scientific_name` in PK) | species-month × pathogen |
-| Primary label horizon | 5 years | 24 calendar months |
-| Host awareness | pooled pathogen presence | host-class split labels |
-| Artifact | `modelling_panel.parquet` | `causal_monthly_panel.parquet` |
-
-Comparison runs MUST declare **panel id** and **label horizon**. Schemas MUST NOT be silently unioned.
+Framed EDA / features / training load **only** this handoff. Declare panel id + 24-calendar-month horizon and exactly one host-class target per run.
 
 ## Rebuild
 

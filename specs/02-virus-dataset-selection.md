@@ -237,7 +237,7 @@ from vector_guard.data import load_virus_detections
 df = load_virus_detections()
 ```
 
-Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, and panel merge remain owned by specs [`03`](03-spatial-temporal-matching-strategy.md) and [`04`](04-reference-data-and-panel-pipeline.md) (`06b_reference_host_groups`, `09_clean_viruses`, `10_merge_modelling_panel`).
+Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, species side table, and causal monthly panel remain owned by specs [`03`](03-spatial-temporal-matching-strategy.md), [`04`](04-reference-data-and-panel-pipeline.md), and [`05`](05-causal-monthly-panel.md) (`06b_reference_host_groups`, `09_clean_viruses`, `10_merge_modelling_panel`, `12_merge_causal_monthly_panel`).
 
 **Interim host classification (locked in [`specs/04`](04-reference-data-and-panel-pipeline.md)):** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. Merge does **not** consume `host_group` in this milestone.
 

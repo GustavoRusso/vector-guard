@@ -1,21 +1,24 @@
-"""Panel feature helpers for EDA / modelling prep.
+"""Species side-table helpers for EDA / modelling prep.
 
 Species side-table grain (``modelling_panel_species``)
 ------------------------------------------------------
 One row per observed VectorNet **unit** × distinct ``scientific_name`` with
-``detection_count >= 1``, built from the same pre-pathogen-explosion aggregates
-as the panel skeleton (Tier 1 + Tier 2, ``spatial_tier`` convention).
+``detection_count >= 1`` (Tier 1 + Tier 2, ``spatial_tier`` convention),
+produced by notebook ``10``.
 
 Unit keys are ``UNIT_KEY_COLS`` only. The schema is exactly
-``SPECIES_LONG_COLS`` — **no** ``pathogen_name`` (species composition is not
-pathogen-long).
+``SPECIES_LONG_COLS`` — **no** ``pathogen_name``.
+
+The framed modelling handoff is the causal monthly panel
+(``specs/05`` / ``causal_monthly_panel.parquet``), not a pathogen-long
+unit panel.
 
 Locked modelling species rule
 -----------------------------
 ``FEATURE_COLS`` species counts are the **closed** set from
 ``priority_vector_taxa.csv``, named ``vector_count_<feature_slug>``, 0-filled when
 absent. Attach them only via unit-grain pivot then merge
-(``attach_priority_species_features``).
+(``attach_priority_species_features``) when a late pivot is needed.
 
 Frequency pivots over the full species-long table are allowed for exploratory
 EDA only — they are **not** the modelling / ``train.py`` handoff contract.

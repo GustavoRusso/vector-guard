@@ -4,8 +4,8 @@ Decision record for **reference / master data**, how each side is **resolved** o
 
 | Field | Value |
 |-------|-------|
-| Status | **B2 pathogen-long** panel + **long species side table** contract locked (`H3_RESOLUTION=4`, A3 clock); notebook `10` → `modelling_panel.`* + `modelling_panel_species.parquet`; **vectors species-monthly** aggregate locked (notebook `08d` → `vectors_species_monthly.parquet`); **virus monthly** aggregate locked (notebook `09d` → `virus_monthly.parquet`); wide `vector_count_`* are an EDA/prep late pivot, not merge columns; virus interim `host_group` classification locked (merge does **not** consume it yet); **vector interim multi-source** (VectorNet primary + SPVECTORSURV secondary) with closed `source` column |
-| Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (Path B lookup parity + virus spelling aliases); 2026-11 (virus ENA / ISO-week date parsing); 2026-11 (B2/A3 forward virus labels); 2026-11 (B2 pathogen-long grain + pathogen-specific labels); 2026-11 (long species composition side table + late priority pivot); 2026-11 (virus `host` → `host_group`); 2026-11 (SPVECTORSURV secondary vector source → interim `source`); 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate) |
+| Status | **Long species side table** + monthly aggregates locked (`H3_RESOLUTION=4`, A3 clock); notebook `10` → `modelling_panel_species.parquet` (+ slim manifest); **framed modelling panel** = causal monthly ([`specs/05`](05-causal-monthly-panel.md), notebook `12`); **vectors species-monthly** (`08d`) and **virus monthly** (`09d`) locked; pathogen-long `modelling_panel.parquet` **retired**; virus interim `host_group` locked (consumed by causal panel, not by notebook `10`); **vector interim multi-source** (VectorNet primary + SPVECTORSURV secondary) with closed `source` column |
+| Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (Path B lookup parity + virus spelling aliases); 2026-11 (virus ENA / ISO-week date parsing); 2026-11 (A3 zone clock); 2026-11 (long species composition side table + late priority pivot); 2026-11 (virus `host` → `host_group`); 2026-11 (SPVECTORSURV secondary vector source → interim `source`); 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate); 2026-11 (retire pathogen-long modelling_panel; framed handoff = causal) |
 | Spec order | `04` (after spatial-temporal matching strategy) |
 | Depends on | [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md), [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) |
 
@@ -16,21 +16,20 @@ Decision record for **reference / master data**, how each side is **resolved** o
 | Geographic keys         | Worldwide join keys allowed (H3 / ISO-2)                                                                                                                                                                                                                                                                                                                                       |
 | Tier 1 paths            | Exact / backfilled GPS **or** curated subnational / NUTS3 centroids → `(lat, lon)` → `h3_cell` (see spec `03`)                                                                                                                                                                                                                                                                 |
 | Training filter         | A unit enters the **training** panel only if **vector coverage** exists in that unit (observed interim vector month from any selected source); virus-only units may appear in descriptive EDA, not as supervised rows that imply vector context                                                                                                                                |
-| Panel row semantics     | **B2 pathogen-long** — one row per observed vector `(spatial key, year, month, vector_group)` **×** each `pathogen_name` mapped to that `vector_group`; pathogen-specific labels relative to the row timestamp                                                                                                                                                                 |
-| Pathogen explosion      | Full factorial: every observed vector unit × **all** pathogens in `VIRUS_VECTOR_TAXON_MAP` for that `vector_group` (explicit negatives)                                                                                                                                                                                                                                        |
+| Framed panel row semantics | **Causal monthly** — one row per `(h3_cell, year, month, scientific_name, pathogen_name)`; contract [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                                                                                                 |
+| Pathogen explosion      | Full factorial on the causal skeleton: every observed species-month × **all** pathogens in `VIRUS_VECTOR_TAXON_MAP` for that `vector_group` (explicit negatives) — see [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                              |
 | Zone eligibility        | **A3** — per `(h3_cell, vector_group)`, zone clock from **first** interim vector detection onward (`first_vector_year` / `first_vector_month`); **not** per pathogen; no synthetic empty months                                                                                                                                                                                |
 | Vector raw extract      | Multi-source: VectorNet observations (primary) + SPVECTORSURV (secondary densifier) — contract in [`specs/01`](01-vector-dataset-selection.md); unioned in notebook `08`                                                                                                                                                                                                       |
 | Vector interim `source` | Closed vocabulary on `vectors_normalized.parquet`: `vectornet` | `spvectorsurv` (row provenance; not a panel join key)                                                                                                                                                                                                                                                         |
-| Primary label           | `pathogen_within_5y` (forward ≤5 years, same cell × **this** `pathogen_name`)                                                                                                                                                                                                                                                                                                  |
-| Secondary label         | `pathogen_within_10y` (forward ≤10 years); ever-before / ever-after flags + nullable delay columns for EDA                                                                                                                                                                                                                                                                     |
-| Temporal grain          | Panel rows: `year` **×** `month` (vector observation). Pathogen labels are **not** same-month-only (see spec `03`)                                                                                                                                                                                                                                                             |
+| Primary labels (framed) | `pathogen_within_2y_vector_host` and `pathogen_within_2y_final_host` (declare one per run; never OR-pool) — [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                                                                                          |
+| Temporal grain          | Causal / species / monthly rows: `year` **×** `month`. Host-class labels use inclusive `[T, T+24]` (see [`specs/05`](05-causal-monthly-panel.md))                                                                                                                                                                                                                             |
 | Vector species features | Panel: group aggregates + `species_richness` only (no merge-time `vector_count_*`). Full composition in long `modelling_panel_species.parquet` (unit × `scientific_name`). EDA/prep: unit-grain pivot of the **locked** closed set from `priority_vector_taxa.csv` → `vector_count_<feature_slug>` (0 if absent); frequency pivots of the full long table are exploratory only |
 | Vectors species-monthly | Additive H3-only training aggregate from interim vectors: `(h3_cell, year, month, scientific_name, vector_group)` → `individual_count` / `observation_count` / `sampling_protocol_count`; notebook `08d` → `data/03_processed/vectors_species_monthly.parquet`. **Not** a replacement for `modelling_panel_species`                                                            |
 | Virus monthly           | Additive H3-only analysis aggregate from interim viruses: `(h3_cell, country_iso2, year, month, pathogen_name, host_group, host)` → `detections_count`; notebook `09d` → `data/03_processed/virus_monthly.parquet`. **Not** consumed by merge notebook `10`                                                                                                                    |
 | H3 resolution           | `4` — chosen in `07_h3_resolution_density.ipynb`; constant `vector_guard.resolve.H3_RESOLUTION`                                                                                                                                                                                                                                                                                |
 | Virus raw extract       | Multi-source unified `virus_detections.tsv` (ENA `sequence` + `read_run`/`sample`, BV-BRC, Pathoplexus, EMPRES-i, ECDC) — contract in [`specs/02`](02-virus-dataset-selection.md)                                                                                                                                                                                              |
-| Virus `host_group`      | Interim classification of free-text `host` (+ `isolation_source` fallback when unresolved) into a closed vocabulary on `viruses_normalized.parquet`; merge notebook `10` does **not** consume `host_group` in this milestone                                                                                                                                                   |
-| Pipeline scope          | Virus extract + reference + H3 + clean + merge (`03`–`10`); modelling panel at `data/03_processed/`                                                                                                                                                                                                                                                                            |
+| Virus `host_group`      | Interim classification of free-text `host` (+ `isolation_source` fallback when unresolved) into a closed vocabulary on `viruses_normalized.parquet`; notebook `10` (species) does **not** consume it; causal panel (`12` / [`specs/05`](05-causal-monthly-panel.md)) does via `virus_monthly`                                                                                   |
+| Pipeline scope          | Virus extract + reference + H3 + clean + species + causal merge (`03`–`12`); framed modelling panel at `data/03_processed/causal_monthly_panel.parquet`                                                                                                                                                                                                                        |
 
 Join geometry and tier rules remain defined in [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md). This spec owns **artifacts, storage, notebook ownership, resolve rules, and the merge contract**.
 
@@ -41,7 +40,7 @@ data/
   01_raw/        # extracts only (gitignored); notebooks 01, 01b, 03
   external/      # committed master/lookup tables; notebooks 05, 06, 06b
   02_interim/    # normalized vector / virus row tables; notebooks 08, 09
-  03_processed/  # modelling panel + species side table + merge manifest; vectors species-monthly; virus monthly; notebooks 08d, 09d, 10
+  03_processed/  # causal monthly panel + species side table + manifests; vectors species-monthly; virus monthly; notebooks 08d, 09d, 10, 12
 ```
 
 | Layer | Contents | Commit? |
@@ -49,7 +48,7 @@ data/
 | `01_raw/` | VectorNet DwC-A (`vector/`); SPVECTORSURV DwC-A (`vector_spvectorsurv/`); multi-source `virus_detections.tsv` (+ per-extract `manifest.json`) | No (re-fetch documented in README) |
 | `external/` | Countries, subnational centroids, vector taxon → group maps, host → `host_group` aliases, priority taxa, pathogen ↔ group mirror (small) | Yes |
 | `02_interim/` | Per-side normalized detections (+ rebuildable unmatched region / host lists); vectors carry `source` | Usually no (rebuildable) |
-| `03_processed/` | Modelling panel + long species composition table + merge manifest; vectors species-monthly; virus monthly | Prefer commit if small; else document rebuild |
+| `03_processed/` | Causal monthly panel + long species composition table + manifests; vectors species-monthly; virus monthly | Prefer commit if small; else document rebuild |
 
 ## What counts as reference data
 
@@ -66,8 +65,8 @@ data/
 | Host → `host_group` aliases | Static reference CSV | `data/external/host_groups.csv` | Curated from virus `host` inventory + VectorNet / global vector taxa seeds (notebook `06b`) | Tag virus interim rows with closed `host_group` (EDA / future label splits; **not** a merge key) |
 | Priority vector taxa (EDA / prep) | Static reference CSV | `data/external/priority_vector_taxa.csv` | Top / competent genera–species per `vector_group` from VectorNet frequency (notebook `06`) | **Locked** closed set for late unit-grain pivot → `vector_count_<feature_slug>` in EDA/prep / `train.py` handoff — **not** merge panel columns |
 | H3 resolution choice | Decision + code constant | This spec + `vector_guard.resolve.H3_RESOLUTION` (`4`) | Density-check notebook `07_h3_resolution_density.ipynb` | `lat/lon` → `h3_cell` |
-| Modelling panel schema | Output contract | `data/03_processed/modelling_panel.*` | Merge notebook `notebooks/01_sources/10_merge_modelling_panel.ipynb` | `notebooks/02_eda` / `03_features` / `04_modeling` / `train.py` (pathogen-long; no wide species counts) |
-| Species composition (long) | Output contract | `data/03_processed/modelling_panel_species.parquet` | Same merge notebook (`10`), from pre-explode unit aggregates | Unit × `scientific_name` counts for late pivot in EDA/prep |
+| Causal modelling panel | Output contract | `data/03_processed/causal_monthly_panel.parquet` | Notebook `12` + `vector_guard.causal_panel` ([`specs/05`](05-causal-monthly-panel.md)) | `notebooks/02_eda` / `03_features` / `04_modeling` / `train.py` |
+| Species composition (long) | Output contract | `data/03_processed/modelling_panel_species.parquet` | Notebook `10`, from interim vector unit aggregates | Unit × `scientific_name` counts for optional late pivot in EDA/prep |
 | Vectors species-monthly | Output contract | `data/03_processed/vectors_species_monthly.parquet` | Notebook `08d` from `vectors_normalized.parquet` | H3 × month × species effort aggregates for vector-only training / analysis |
 | Virus monthly | Output contract | `data/03_processed/virus_monthly.parquet` | Notebook `09d` from `viruses_normalized.parquet` | H3 × month × pathogen × host detection aggregates for virus-side analysis |
 
@@ -243,7 +242,8 @@ flowchart TD
   aggSpecies["08d_aggregate_vectors_species_monthly"]
   cleanU["09_clean_viruses"]
   aggVirus["09d_aggregate_virus_monthly"]
-  merge["10_merge_modelling_panel"]
+  species["10_merge_modelling_panel"]
+  causal["12_merge_causal_monthly_panel"]
   edaNb["notebooks/02_eda"]
   featuresNb["notebooks/03_features"]
   modelingNb["notebooks/04_modeling"]
@@ -267,10 +267,11 @@ flowchart TD
   h3Density --> cleanU
   extractV --> cleanV
   cleanV --> aggSpecies
-  cleanV --> merge
+  cleanV --> species
   cleanU --> aggVirus
-  cleanU --> merge
-  merge --> edaNb
+  aggSpecies --> causal
+  aggVirus --> causal
+  causal --> edaNb
   edaNb --> featuresNb
   featuresNb --> modelingNb
 ```
@@ -290,12 +291,13 @@ flowchart TD
 | Aggregate vectors species-monthly | `notebooks/01_sources/08d_aggregate_vectors_species_monthly.ipynb` | `data/03_processed/vectors_species_monthly.parquet` | `vectors_normalized.parquet` |
 | Clean viruses | `notebooks/01_sources/09_clean_viruses.ipynb` | `data/02_interim/viruses_normalized.parquet` (incl. `host_group`); `data/02_interim/virus_unmatched_regions.csv` (`in_vectornet_scope` flag); `data/02_interim/virus_unmatched_hosts.csv` | raw + `countries` + `subnational_locations` + `host_groups.csv` + `vector_taxon_groups` + `H3_RESOLUTION` |
 | Aggregate virus monthly | `notebooks/01_sources/09d_aggregate_virus_monthly.ipynb` | `data/03_processed/virus_monthly.parquet` | `viruses_normalized.parquet` |
-| **Merge panel** | `notebooks/01_sources/10_merge_modelling_panel.ipynb` | `data/03_processed/modelling_panel.parquet` + `modelling_panel_species.parquet` + `modelling_panel_manifest.json` | both interim tables + `pathogen_vector_group.csv` (**not** `priority_vector_taxa.csv`; **not** `host_group` / `host_groups.csv` in this milestone) |
-| EDA | `notebooks/02_eda/` | Descriptive analysis (coverage, missingness, target, plots) | modelling panel + species side table |
-| Feature prep | `notebooks/03_features/` | Panel prep + locked late species pivot + feature handoff | modelling panel + species side table + `priority_vector_taxa.csv` |
+| **Species side table** | `notebooks/01_sources/10_merge_modelling_panel.ipynb` | `data/03_processed/modelling_panel_species.parquet` + `modelling_panel_manifest.json` | interim vectors only (**not** `priority_vector_taxa.csv`; **not** viruses / `host_group`) |
+| **Causal monthly panel** | `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb` | `data/03_processed/causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` | `vectors_species_monthly` + `virus_monthly` + pathogen map — [`specs/05`](05-causal-monthly-panel.md) |
+| EDA | `notebooks/02_eda/` | Descriptive analysis (coverage, missingness, target, plots) | causal monthly panel ([`specs/05`](05-causal-monthly-panel.md)); optional species side table |
+| Feature prep | `notebooks/03_features/` | Causal panel prep + optional late species pivot + feature handoff | causal monthly panel; optional species side table + `priority_vector_taxa.csv` |
 | Model training | `notebooks/04_modeling/` | Train / tune / compare (see ROADMAP); feeds `train.py` | feature handoff from `03_features` |
 
-Source inspect notebooks (`02`, `04` under `notebooks/01_sources/`) diagnose quality and relevance; they do **not** own the final modelling table and are **not** the project EDA deliverable. Cleaning notebooks apply documented rules; the merge notebook owns the panel + species side-table contract.
+Source inspect notebooks (`02`, `04` under `notebooks/01_sources/`) diagnose quality and relevance; they do **not** own the final modelling table and are **not** the project EDA deliverable. Cleaning notebooks apply documented rules; notebook `10` owns the species side-table contract; notebook `12` owns the causal panel ([`specs/05`](05-causal-monthly-panel.md)).
 
 Virus raw extract schema, feeds, and taxonomy: [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) (notebook `03` implements that contract).
 
@@ -459,86 +461,25 @@ Detection-level metadata on `viruses_normalized.parquet`. Distinguishes arthropo
 
 **Interim contract:** keep free-text `host`; write `host_group`; drop `isolation_source` after classification. Persist non-empty hosts still mapped to `unknown` to `data/02_interim/virus_unmatched_hosts.csv` for `06b` follow-up curation.
 
-## Merge step — modelling panel
+## Merge step — species side table (+ framed panel pointer)
 
-**Goal:** pathogen-long modelling panel plus long species composition table for analysis and generation (`notebooks/02_eda` → `03_features` → `04_modeling`, later `train.py`) — answering *given vectors here, how likely is pathogen X soon?*
+**Goal:** long species composition table for optional late pivot / composition analysis; framed supervised modelling uses the **causal monthly** panel ([`specs/05`](05-causal-monthly-panel.md)).
 
-Join principles (B2 pathogen-long rows, A3 zone clock, forward labels): [`specs/03`](03-spatial-temporal-matching-strategy.md#aggregation-into-modelling-units).
+Join / label principles for framed modelling: [`specs/03`](03-spatial-temporal-matching-strategy.md#aggregation-into-modelling-units) + [`specs/05`](05-causal-monthly-panel.md).
 
-### Unit definition
+### Retired: pathogen-long `modelling_panel.parquet`
 
-Panel rows are **interim vector spatial–temporal units crossed with one pathogen**, not raw detection rows. Units come from `vectors_normalized.parquet` (VectorNet + SPVECTORSURV). Path A / B and tier principles: [`specs/03`](03-spatial-temporal-matching-strategy.md).
-
-| Tier | Key | When |
-|------|-----|------|
-| Tier 1 | `(h3_cell, year, month, vector_group, pathogen_name)` | Vector side has usable H3; pathogen labels attach from Tier‑1 events of **this** `pathogen_name` in the **same** `h3_cell`, relative to the row timestamp (not same-month-only) |
-| Tier 2 | `(country_iso2, year, month, vector_group, pathogen_name)` | Fallback when H3 cannot be used for that **vector** unit |
-
-Prefer Tier 1 when the vector side supports it. Country-only virus rows (`geo_precision=country_only`) stay out of Tier‑1 label construction; they may still inform Tier 2 if that tier is built.
-
-**Explosion rule:** after aggregating observed interim vector months at `(spatial key, year, month, vector_group)`, left-merge every `pathogen_name` whose `vector_group` matches (from `pathogen_vector_group.csv` / `VIRUS_VECTOR_TAXON_MAP`). Do not restrict to pathogens that already have detections in the cell — zeros are supervised negatives.
-
-### Training filter and label attachment
-
-- **Include** units with **vector coverage** (observed interim vector month for that spatial×`vector_group` key, from any selected `source`). Do **not** synthesize months without traps after first detection.
-- Per Tier‑1 `(h3_cell, vector_group)`, attach `first_vector_year` / `first_vector_month` (A3 **vector** zone clock — shared across pathogens in that group; first detection across sources).
-- **Primary target:** `pathogen_within_5y` (any Tier‑1 event of **this** `pathogen_name` after the row time and within 5 years). Secondary: `pathogen_within_10y`.
-- Also attach `pathogen_ever_before` / `pathogen_ever_after`, nullable delay columns, same-month QA, and source-mix / geo-share summaries among **this pathogen’s** events in the 5-year forward window.
-- Virus-only units (no interim vector row in that key) may be exported for descriptive EDA but are **excluded from the supervised training panel**.
-- Caveats from spec `03` still apply: pathogen zero / null delay ≠ true absence (right-censored by extract end); no vector traps ≠ true vector absence; sequences ≠ clinical cases; centroid Tier 1 ≠ point GPS precision; prior-only pathogen history must not inflate the primary forward target.
-
-### Panel columns
-
-Authoritative schema for `data/03_processed/modelling_panel.*` (column order as written by `notebooks/01_sources/10_merge_modelling_panel.ipynb`). This table is the single source of truth for field meanings; the merge notebook implements it.
-
-**Keys and vector context**
-
-| Column | Meaning |
-|--------|---------|
-| `spatial_tier` | `h3` (Tier 1) or `country` (Tier 2) |
-| `h3_cell` | H3 cell ID when `spatial_tier == h3`; null on Tier 2 |
-| `country_iso2` | ISO 3166-1 alpha-2; Tier 2 join key, and metadata on Tier 1 when known |
-| `year` | Calendar year of the **vector** unit window |
-| `month` | Calendar month (1–12) of the **vector** unit window |
-| `vector_group` | Ecological class: `mosquito`, `tick`, `biting_midge`, or `sandfly`. Part of the join key — unit only explodes to pathogens in this group |
-| `pathogen_name` | Canonical pathogen from `VIRUS_VECTOR_TAXON_MAP` / `pathogen_vector_group.csv`. Part of the row key; primary target is specific to this pathogen |
-| `vector_present` | Always `1` in this supervised panel (vector-left join from interim; virus-only units are excluded) |
-| `vector_detection_count` | Number of interim vector records in the unit (`count` of `record_id` at spatial×time×`vector_group`, all `source` values) |
-| `individual_count_sum` | Sum of parsed vector `individualCount` over those records (unparseable / missing contribute 0 to the sum) |
-| `individual_count_mean` | Mean of parsed `individualCount` over records with a parseable value |
-| `species_richness` | Count of distinct vector `scientific_name` values in the unit (must match `nunique(scientific_name)` for that unit in `modelling_panel_species`) |
-| `first_vector_year` | A3: calendar year of the first interim vector detection in this `(h3_cell, vector_group)` (Tier 1); Tier 2 analog uses `(country_iso2, vector_group)` if Tier 2 rows exist |
-| `first_vector_month` | A3: calendar month of that first vector detection |
-
-Wide `vector_count_<feature_slug>` columns are **not** part of the merge panel. They are produced in EDA/prep from the species side table + `priority_vector_taxa.csv` (see below).
-
-**Pathogen-specific labels** (all relative to this row’s `pathogen_name` only)
-
-| Column | Meaning |
-|--------|---------|
-| `pathogen_within_5y` | **Primary supervised label:** `1` if any Tier‑1 event of this `pathogen_name` in the same spatial key has time in `(T, T+5 years]` where `T` is this row’s year-month; else `0`. Zero means no reported detection in that forward window — **not** proven absence |
-| `pathogen_within_10y` | Same as above with a **10-year** forward horizon |
-| `pathogen_detection_count_within_5y` | Count of Tier‑1 `record_id`s of this pathogen in the 5-year forward window; `0` when none |
-| `pathogen_detection_count_within_10y` | Count in the 10-year forward window; `0` when none |
-| `pathogen_ever_before` | `1` if any Tier‑1 event of this pathogen in the same key has time **strictly before** `T`; else `0` |
-| `pathogen_ever_after` | `1` if any Tier‑1 event of this pathogen in the same key has time **strictly after** `T`; else `0` |
-| `years_to_first_pathogen_after` | Years from `T` to the **earliest** later event of this pathogen; **null** if `pathogen_ever_after=0` |
-| `years_since_last_pathogen_before` | Years from the **latest** earlier event of this pathogen to `T`; **null** if `pathogen_ever_before=0` |
-| `pathogen_same_month` | QA: `1` if any Tier‑1 event of this pathogen shares this exact `year`×`month`; else `0` |
-| `pathogen_source_n_sequence` | Among this pathogen’s events in the **5-year forward window**, count whose `source` is an INSDC / sequence feed (`ena_sequence`, `ena_read_run`, `bvbrc`, `pathoplexus`); `0` when none |
-| `pathogen_source_n_outbreak` | Among this pathogen’s events in the **5-year forward window**, count whose `source` is an outbreak feed (`empres_i`, `ecdc_atlas`); `0` when none |
-| `share_pathogen_exact_coords` | Among this pathogen’s events in the **5-year forward window**, fraction with `geo_precision == exact_coords`. `NA` when the window has no events (or on Tier 2 if not defined) |
-| `share_pathogen_subnational_centroid` | Among this pathogen’s events in the **5-year forward window**, fraction with `geo_precision == subnational_centroid`. `NA` when the window has no events |
+The pathogen-long supervised table formerly written by notebook `10` (`modelling_panel.parquet` with `pathogen_within_5y` / `pathogen_within_10y`) is **retired**. Do not recreate it. Framed consumers load `causal_monthly_panel.parquet` only.
 
 ### Species side table — `modelling_panel_species`
 
-Authoritative schema for `data/03_processed/modelling_panel_species.parquet`, written by the same merge notebook from the **pre-pathogen-explosion** interim vector unit aggregates (same skeleton as the panel before explode; Tier 1 + Tier 2 with `spatial_tier`).
+Authoritative schema for `data/03_processed/modelling_panel_species.parquet`, written by notebook `10` from interim vector unit aggregates (Tier 1 + Tier 2 with `spatial_tier`).
 
 **Grain:** one row per observed vector **unit** × distinct `scientific_name` with `detection_count >= 1`. **No** `pathogen_name`. No zero-filled absent taxa. Column set below is complete (`SPECIES_LONG_COLS` in [`src/vector_guard/panel_features.py`](../src/vector_guard/panel_features.py)).
 
 | Column | Meaning |
 |--------|---------|
-| `spatial_tier` | `h3` or `country` (same as panel unit) |
+| `spatial_tier` | `h3` or `country` |
 | `h3_cell` | Tier 1 key; null on Tier 2 |
 | `country_iso2` | Tier 2 key / Tier 1 metadata |
 | `year`, `month` | Vector unit window |
@@ -546,48 +487,43 @@ Authoritative schema for `data/03_processed/modelling_panel_species.parquet`, wr
 | `scientific_name` | Exact interim vector name present in that unit |
 | `detection_count` | Count of interim vector `record_id`s for that name in the unit |
 
-**Alignment:** species unit keys ⊆ panel skeleton unit keys; per unit, panel `species_richness` equals the number of distinct `scientific_name` rows for that unit in this table.
+**Unit skeleton:** aggregate observed interim vector months at `(spatial key, year, month, vector_group)` with A3 `first_vector_*` on the unit; do **not** synthesize empty months. Prefer Tier 1 when the vector side supports H3.
 
-**Late pivot (EDA / prep, locked for modelling handoff):** after filtering the pathogen-long panel, take distinct unit keys → restrict this side table → pivot the closed `priority_vector_taxa.csv` set to `vector_count_<feature_slug>` (absent → 0) → left-merge onto pathogen-long rows (broadcast across pathogens). Do **not** join species-long onto pathogen-long before pivoting. Frequency pivots of the full long table are exploratory EDA only.
-
-**Removed from the contract (replaced):**
-
-- Group-level “any virus in `vector_group`” columns (`virus_within_5y`, `virus_within_10y`, and the former `virus_*` label family) — superseded by pathogen-specific `pathogen_*` columns. Group-level positives remain derivable as `max` over pathogens in a unit if needed.
-- Same-month-only `virus_detection_count` / `virus_detected` as sole intensity / label fields.
-- Merge-time wide `vector_count_<feature_slug>` panel columns — superseded by the long species side table + late priority pivot in EDA/prep.
+**Late pivot (optional, EDA / prep):** restrict this side table to selected unit keys → pivot the closed `priority_vector_taxa.csv` set to `vector_count_<feature_slug>` (absent → 0) → left-merge onto an analysis table when needed. Frequency pivots of the full long table are exploratory EDA only.
 
 ### Outputs
 
 | Path | Role |
 |------|------|
-| `data/03_processed/modelling_panel.parquet` (or `.csv`) | Modelling handoff table (pathogen-long; no wide species count columns) |
-| `data/03_processed/modelling_panel_species.parquet` | Long species composition (unit × `scientific_name`); input to late pivot |
-| `data/03_processed/vectors_species_monthly.parquet` | H3 × month × species vector effort aggregate (notebook `08d`; additive to panel artifacts) |
-| `data/03_processed/virus_monthly.parquet` | H3 × month × pathogen × host detection aggregate (notebook `09d`; additive; not merge input) |
-| Merge summary / manifest fields | `H3_RESOLUTION`; `eligibility=from_first_vector`; `primary_label=pathogen_within_5y`; `secondary_label=pathogen_within_10y`; `delay_missing=null`; `tier1_key` / `tier2_key` including `pathogen_name`; `n_pathogens`; row counts by `spatial_tier` and by `pathogen_name`; label positive rates (overall and per pathogen); **species side-table path + row count** (not `priority_feature_slugs`); note that locked priority species pivot happens downstream in EDA/prep; geo-precision mix; date range / censoring note; training filter rules (**vector coverage**, any interim `source`); SHA-256 from VectorNet **and** SPVECTORSURV raw manifests when available |
+| `data/03_processed/causal_monthly_panel.parquet` | **Framed** modelling handoff — [`specs/05`](05-causal-monthly-panel.md) |
+| `data/03_processed/modelling_panel_species.parquet` | Long species composition (unit × `scientific_name`); input to optional late pivot |
+| `data/03_processed/vectors_species_monthly.parquet` | H3 × month × species vector effort aggregate (notebook `08d`; causal input) |
+| `data/03_processed/virus_monthly.parquet` | H3 × month × pathogen × host detection aggregate (notebook `09d`; causal input) |
+| Species manifest fields | `H3_RESOLUTION`; `eligibility=from_first_vector`; `tier1_key` / `tier2_key` (unit keys, no `pathogen_name`); **species side-table path + row count**; date range; training filter (**vector coverage**, any interim `source`); SHA-256 from VectorNet **and** SPVECTORSURV raw manifests when available |
 
-Consumers: `notebooks/02_eda/` (EDA stratified by `pathogen_name`), `notebooks/03_features/` (locked unit-grain species pivot + feature handoff), `notebooks/04_modeling/` (model selection), `train.py` (load panel / species table or rebuild via the same pipeline; mirror the late pivot rule).
+Consumers: `notebooks/02_eda/` / `03_features/` / `04_modeling/` / `train.py` load the **causal** panel ([`specs/05`](05-causal-monthly-panel.md)) with a declared `pathogen_within_2y_*` target; species table remains available for optional composition / late pivot.
 
 ## Non-goals (remaining pipeline)
 
-- Changing `H3_RESOLUTION` without re-running notebook `07` and rebuilding interim + panel + species side table
+- Changing `H3_RESOLUTION` without re-running notebook `07` and rebuilding interim + species + causal panel
 - Shipping full NUTS polygon dumps or calling live geocoders for unmatched free-text
 - Committing `data/01_raw/` extracts
-- Dual group-only and pathogen-long panel artifacts (single replaced panel)
+- Recreating the retired pathogen-long `modelling_panel.parquet`
 - Hard species–pathogen competence matrix as a join filter (priority taxa are late-pivot features only)
-- Putting wide `vector_count_*` back on the merge panel, or using a frequency-open species column set as the modelling handoff
-- Consuming `host_group` in merge notebook `10`, splitting panel labels by host role, or adding normalized `host_vector_taxon` / persisting `isolation_source` on interim viruses (deferred)
-- Defining ML architecture beyond the panel + locked late-pivot species contract above
+- Putting wide `vector_count_*` on notebook `10` outputs, or using a frequency-open species column set as the modelling handoff
+- Adding normalized `host_vector_taxon` / persisting `isolation_source` on interim viruses (deferred)
+- Defining ML architecture beyond the causal panel + optional late-pivot species helpers above
 
 ## Status
 
-Pipeline through the **B2 pathogen-long / A3** modelling panel and the **long species side table** contract is locked (`03`–`10`; `H3_RESOLUTION=4`). The **vectors species-monthly** H3 aggregate contract is locked (notebook `08d` → `vectors_species_monthly.parquet`). The **virus monthly** H3 aggregate contract is locked (notebook `09d` → `virus_monthly.parquet`). Virus interim `host_group` classification is locked (`06b` reference + `09` resolve); merge does not consume it yet. Vector interim is **multi-source** (VectorNet + SPVECTORSURV) with closed `source`; training filter is **vector coverage** from that interim. Consumers (`notebooks/02_eda` → `03_features` → `04_modeling`, later `train.py`) use `pathogen_within_5y` stratified by `pathogen_name`, with priority `vector_count_<slug>` attached via unit-grain late pivot. Further EDA, models, and `train.py` are tracked in [`ROADMAP.md`](../ROADMAP.md).
+Pipeline through the **long species side table** (notebook `10`), **monthly aggregates** (`08d` / `09d`), and **causal monthly panel** (notebook `12` / [`specs/05`](05-causal-monthly-panel.md)) is locked (`H3_RESOLUTION=4`). Virus interim `host_group` classification is locked (`06b` reference + `09` resolve) and consumed by the causal panel via `virus_monthly`. Vector interim is **multi-source** (VectorNet + SPVECTORSURV) with closed `source`. Framed consumers use a declared `pathogen_within_2y_*` target. Further EDA, models, and `train.py` are tracked in [`ROADMAP.md`](../ROADMAP.md).
 
 ## Related project files
 
 | Path | Role |
 |------|------|
-| [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md) | Tier geometry, Path A/B into H3, ecological link, pathogen-long B2 principles |
+| [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md) | Tier geometry, Path A/B into H3, ecological link, framed panel principles |
+| [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md) | Framed causal monthly modelling handoff |
 | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) | Multi-source virus feeds, unified schema, pathogen ↔ vector_group |
 | [`notebooks/01_sources/06b_reference_host_groups.ipynb`](../notebooks/01_sources/06b_reference_host_groups.ipynb) | Host → `host_groups.csv` reference |

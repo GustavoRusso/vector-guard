@@ -10,7 +10,6 @@
 - Locked inputs present:
   - `data/03_processed/vectors_species_monthly.parquet`
   - `data/03_processed/virus_monthly.parquet`
-- Optional: snapshot hash or mtime of `data/03_processed/modelling_panel.parquet` before rebuild (B2 stability check)
 
 ## Rebuild
 
@@ -27,7 +26,6 @@
 - Output row count (= unique PK count)
 - Share of rows with `follow_up_complete == False`
 - Non-null positive rates for `pathogen_within_2y_vector_host` and `pathogen_within_2y_final_host`
-- Confirmation that B2 `modelling_panel.parquet` was not written
 
 ## Automated checks
 
@@ -49,7 +47,7 @@ Re-run the notebook; expect identical `row_count` and positive rates within 0.1 
 
 ## Training gate (before any supervised fit)
 
-1. Load **only** the causal handoff (do not union with B2).
+1. Load **only** the causal handoff.
 2. Declare one target: `pathogen_within_2y_vector_host` **or** `pathogen_within_2y_final_host`.
 3. Keep rows with `follow_up_complete` and non-null chosen label.
 4. Record panel id + 24-calendar-month horizon in run notes.
@@ -59,5 +57,3 @@ See also [`notebooks/04_modeling/README.md`](../../notebooks/04_modeling/README.
 ## Out of scope for this quickstart
 
 - Training models on the new panel (`04_modeling`)
-- Changing default consumers from B2 to causal
-- Editing `specs/04` B2 contract

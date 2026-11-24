@@ -1,12 +1,12 @@
 # Dataset construction (`01_sources`)
 
-Rebuild the modelling panel used by staged analysis notebooks (`02_eda` → `03_features` → `04_modeling`) and [`train.py`](../../train.py).
+Rebuild the **causal monthly** modelling panel used by staged analysis notebooks (`02_eda` → `03_features` → `04_modeling`) and [`train.py`](../../train.py), plus supporting aggregates and the species side table.
 
-**Output:** [`data/03_processed/modelling_panel.parquet`](../../data/03_processed/) + [`modelling_panel_species.parquet`](../../data/03_processed/) (+ `modelling_panel_manifest.json`).
+**Primary modelling output:** [`data/03_processed/causal_monthly_panel.parquet`](../../data/03_processed/) (+ `causal_monthly_panel_manifest.json`) — notebook `12`, contract [`specs/05`](../../specs/05-causal-monthly-panel.md).
 
-Panel grain, labels, and species side table: [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) ([Panel columns](../../specs/04-reference-data-and-panel-pipeline.md#panel-columns)).
+**Also produced here:** [`modelling_panel_species.parquet`](../../data/03_processed/) (+ slim `modelling_panel_manifest.json`) from notebook `10`; monthly aggregates from `08d` / `09d`.
 
-This folder supports **Reproducibility** / Data. It is **not** the EDA deliverable area — EDA, feature prep, and model training use the panel (+ species table) under `notebooks/02_eda/`, `03_features/`, and `04_modeling/`.
+This folder supports **Reproducibility** / Data. It is **not** the EDA deliverable area — EDA, feature prep, and model training use the causal panel under `notebooks/02_eda/`, `03_features/`, and `04_modeling/`.
 
 Design decisions live in [`specs/`](../../specs/). Do not invent join rules, schemas, or pipeline contracts here; update the relevant spec when a decision changes.
 
@@ -17,8 +17,8 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/01`](../../specs/01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/02`](../../specs/02-virus-dataset-selection.md) | Multi-source virus extract |
 | [`specs/03`](../../specs/03-spatial-temporal-matching-strategy.md) | Spatial–temporal join |
-| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Reference data, resolve, B2 panel contract ([Panel columns](../../specs/04-reference-data-and-panel-pipeline.md#panel-columns)) |
-| [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly parallel handoff (grain, TIME-F, host-class labels) |
+| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Reference data, resolve, species side table, monthly aggregates |
+| [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 
 ## Notebook sequence
@@ -44,8 +44,8 @@ Run in order when rebuilding from scratch (or re-run from the step that changed)
 | [`09b-virus_h3_coverage.ipynb`](virus_h3_coverage.ipynb) | Virus H3 / spatial coverage exploration |
 | [`09c-viruses-source-visualization.ipynb`](09c-viruses-source-visualization.ipynb) | Interim virus source visualization |
 | [`09d_aggregate_virus_monthly.ipynb`](09d_aggregate_virus_monthly.ipynb) | H3 × month × pathogen × host aggregate | `data/03_processed/virus_monthly.parquet` |
-| [`10_merge_modelling_panel.ipynb`](10_merge_modelling_panel.ipynb) | Merge supervised panel + species side table | `modelling_panel.parquet` + `modelling_panel_species.parquet` + `modelling_panel_manifest.json` |
-| [`12_merge_causal_monthly_panel.ipynb`](12_merge_causal_monthly_panel.ipynb) | Parallel causal monthly handoff (species-month × pathogen; host-class 2y labels) | `causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` — see [`specs/05`](../../specs/05-causal-monthly-panel.md) |
+| [`10_merge_modelling_panel.ipynb`](10_merge_modelling_panel.ipynb) | Long species composition side table | `modelling_panel_species.parquet` + `modelling_panel_manifest.json` |
+| [`12_merge_causal_monthly_panel.ipynb`](12_merge_causal_monthly_panel.ipynb) | Causal monthly modelling handoff (species-month × pathogen; host-class 2y labels) | `causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` — see [`specs/05`](../../specs/05-causal-monthly-panel.md) |
 
 ## Refresh raw extracts
 
@@ -78,11 +78,11 @@ vectors = load_all_vector_detections()  # both, with source
 viruses = load_virus_detections()
 ```
 
-## Rebuild the modelling panel end-to-end
+## Rebuild the modelling handoff end-to-end
 
 1. Refresh raw extracts (`01`, `01b`, `03`) if sources changed.
 2. Refresh reference tables (`05`, `06`, `06b`) if country/region aliases, taxon maps, or host → `host_group` aliases changed.
-3. Re-run clean steps (`08`, `09`), then merge (`10`). Optionally run `08d` after `08` for `vectors_species_monthly.parquet`, and `09d` after `09` for `virus_monthly.parquet`. (`08` unions VectorNet + SPVECTORSURV with `source`; `09` applies `host_groups.csv`; merge does not consume `host_group` yet.)
-4. Confirm `data/03_processed/modelling_panel.parquet` and `modelling_panel_species.parquet` exist, then open [`../02_eda/`](../02_eda/) (then [`03_features`](../03_features/), [`04_modeling`](../04_modeling/)).
+3. Re-run clean steps (`08`, `09`), then monthly aggregates (`08d`, `09d`), species side table (`10`), and causal merge (`12`).
+4. Confirm `data/03_processed/causal_monthly_panel.parquet` and `modelling_panel_species.parquet` exist, then open [`../02_eda/`](../02_eda/) (then [`03_features`](../03_features/), [`04_modeling`](../04_modeling/)).
 
-How to load the panel / species table: root [`README.md`](../../README.md) Dataset section and stage runbooks under `02_eda` / `03_features`.
+How to load the causal panel: root [`README.md`](../../README.md) Dataset section and stage runbooks under `02_eda` / `03_features` / `04_modeling`.

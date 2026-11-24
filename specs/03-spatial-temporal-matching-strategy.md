@@ -4,8 +4,8 @@ Design specification for joining **virus detections** (multi-source extract unde
 
 | Field | Value |
 |-------|-------|
-| Status | Design locked through merge (`07`–`10`); `H3_RESOLUTION=4`; **B2 pathogen-long** panel (A3 zone clock); long species composition + late priority pivot; group-only virus labels superseded |
-| Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (B2 panel rows + A3 zone eligibility + forward virus labels); 2026-11 (B2 pathogen-long grain + pathogen-specific labels); 2026-11 (long species side table + late priority pivot) |
+| Status | Design locked through merge (`07`–`12`); `H3_RESOLUTION=4`; **framed modelling** = causal monthly panel ([`specs/05`](05-causal-monthly-panel.md)); A3 zone clock retained for species unit construction; long species composition + late priority pivot |
+| Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (A3 zone eligibility); 2026-11 (long species side table + late priority pivot); 2026-11 (causal monthly panel / host-class 2y labels) |
 | Spec order | `03` (after vector and virus source selection) |
 | Depends on | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) |
 
@@ -162,7 +162,7 @@ Parse VectorNet `eventDate` and virus `collection_date` (all sources) into compa
 
 **Panel row grain (locked):** each supervised row is an observed VectorNet unit at **`year` × `month`**, plus spatial key, `vector_group`, and **`pathogen_name`**. Do not match on exact calendar days.
 
-**Pathogen label timing (locked — B2):** pathogen outcomes are **not** required to share the same calendar month as the vector row. Labels look **forward and backward from the vector row timestamp** within the same `h3_cell` × **`pathogen_name`** (Tier 1) — see [Aggregation into modelling units](#aggregation-into-modelling-units). Same-month co-occurrence remains a QA column only (`pathogen_same_month` in spec `04`).
+**Pathogen label timing (locked — causal):** pathogen outcomes are **not** required to share the same calendar month as the vector row. Framed host-class labels use inclusive `[T, T+24]` in the same `h3_cell` × **`pathogen_name`**; history features use months strictly before T — see [Aggregation into modelling units](#aggregation-into-modelling-units) and [`specs/05`](05-causal-monthly-panel.md).
 
 Pipeline ownership and exclusion rules for missing month: [`specs/04-reference-data-and-panel-pipeline.md`](04-reference-data-and-panel-pipeline.md).
 
@@ -178,48 +178,34 @@ Do **not** join every pathogen to every vector taxon.
 
 ## Aggregation into modelling units
 
-### Panel row semantics (B2 — locked)
+### Panel row semantics (framed — causal monthly)
 
-Each supervised panel row is a **VectorNet observation unit crossed with one pathogen**:
+Framed supervised rows are defined in [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md):
 
-`(h3_cell | country_iso2, year, month, vector_group, pathogen_name)`
+`(h3_cell, year, month, scientific_name, pathogen_name)`
 
-Construction:
+Construction outline (canonical detail in `specs/05`):
 
-1. Aggregate observed VectorNet months at `(spatial key, year, month, vector_group)` (no synthetic empty months).
-2. Left-merge explode onto every `pathogen_name` mapped to that `vector_group` in `VIRUS_VECTOR_TAXON_MAP`.
-3. Attach pathogen-specific labels relative to the row timestamp `T`, using Tier‑1 virus events in the **same spatial key and same `pathogen_name` only** (also require matching `vector_group` for safety).
+1. Start from locked `vectors_species_monthly` (H3 × month × species effort).
+2. Explode onto every `pathogen_name` mapped to the row’s `vector_group` in `VIRUS_VECTOR_TAXON_MAP`.
+3. Attach host-class labels and history from locked `virus_monthly` under TIME-F (features strictly before T; labels in `[T, T+24]`).
 
-Do **not** synthesize empty calendar months after the first vector hit; the panel skeleton stays observed VectorNet months. Group-level “any virus in `vector_group`” labels are **not** part of the panel (derivable via `groupby` max over pathogens if needed).
+Do **not** synthesize empty calendar months after the first vector hit; skeletons stay observed vector months. Group-level “any virus in `vector_group`” labels are **not** part of the framed panel.
 
 ### Zone eligibility (A3 — locked)
 
-Per `(h3_cell, vector_group)` (Tier 1), compute the first VectorNet detection time (`first_vector_year` / `first_vector_month`). The zone is treated as vector-eligible **from that first hit onward**. A3 is a **vector establishment** clock — **not** per pathogen. It does **not** fill months without traps.
+Per `(h3_cell, vector_group)` (Tier 1), compute the first VectorNet detection time (`first_vector_year` / `first_vector_month`). The zone is treated as vector-eligible **from that first hit onward**. A3 is a **vector establishment** clock — **not** per pathogen. It does **not** fill months without traps. Used when building unit aggregates / the species side table ([`specs/04`](04-reference-data-and-panel-pipeline.md)).
 
-### Pathogen labels relative to row time `T` (locked)
+### Pathogen labels relative to row time `T` (framed)
 
-All labels below refer to Tier‑1 events of **this row’s** `pathogen_name` only (not any pathogen in the `vector_group`).
+Canonical host-class labels live in [`specs/05`](05-causal-monthly-panel.md):
 
 | Label family | Rule |
 |--------------|------|
-| Primary supervised target | `pathogen_within_5y` — any Tier‑1 detection of this `pathogen_name` in the same cell with time in `(T, T+5 years]` |
-| Secondary / sensitivity | `pathogen_within_10y` — same, horizon **10 years** |
-| Ever flags (always 0/1) | `pathogen_ever_before` — any event of this pathogen with time **&lt; T**; `pathogen_ever_after` — any with time **&gt; T** |
-| Delay (nullable) | `years_to_first_pathogen_after` — years to earliest later event of this pathogen (**null** if none); `years_since_last_pathogen_before` — years since latest earlier event (**null** if none) |
-| QA | `pathogen_same_month` — strict same `year`×`month` co-occurrence of this pathogen |
+| Supervised targets (declare one per run) | `pathogen_within_2y_vector_host` or `pathogen_within_2y_final_host` — detection of this `pathogen_name` in the same cell within **[T, T+24 calendar months]** in the corresponding host class |
+| History features | Host-class `ever_before_*`, `months_since_last_prior_*`, `prior_12m_detection_count_*` using virus months **strictly before** T |
 
-Country-only virus rows (`geo_precision=country_only`) do **not** invent H3 and do **not** contribute to Tier‑1 forward / ever / delay labels. Column-level contract: [`specs/04`](04-reference-data-and-panel-pipeline.md#panel-columns).
-
-**Worked examples** (same `h3` + **same `pathogen_name`**; other pathogens in the cell do not flip these flags):
-
-| Situation | `pathogen_ever_before` | `pathogen_ever_after` | `pathogen_within_5y` | `pathogen_within_10y` |
-|-----------|------------------------|-----------------------|----------------------|-----------------------|
-| This pathogen only before `T`, never again | 1 | 0 | 0 | 0 |
-| No event before `T`; first event of this pathogen 3y after `T` | 0 | 1 | 1 | 1 |
-| Event before `T` **and** again 3y after `T` | 1 | 1 | 1 | 1 |
-| No event before `T`; only event 12y after `T` | 0 | 1 | 0 | 0 |
-| No events of this pathogen in cell at all | 0 | 0 | 0 | 0 |
-| Other pathogen in cell within 5y; this pathogen never | 0 | 0 | 0 | 0 |
+Country-only virus rows (`geo_precision=country_only`) do **not** invent H3 and do **not** contribute to Tier‑1 framed labels.
 
 ### Vector features (examples)
 
@@ -260,7 +246,7 @@ They are **not** a substitute for the multi-source virus dataset in [`specs/02-v
 
 ## Implemented in
 
-Join design from this spec is implemented through reference, H3 density, clean, and merge notebooks (`05`–`10`) with `H3_RESOLUTION=4` and the **B2 pathogen-long / A3** panel. Detailed artifacts, resolve rules, and the modelling-panel contract: [`specs/04-reference-data-and-panel-pipeline.md`](04-reference-data-and-panel-pipeline.md). Build status: [`ROADMAP.md`](../ROADMAP.md).
+Join design from this spec is implemented through reference, H3 density, clean, species, and causal merge notebooks (`05`–`12`) with `H3_RESOLUTION=4`. Artifacts / resolve / species side table: [`specs/04-reference-data-and-panel-pipeline.md`](04-reference-data-and-panel-pipeline.md). Framed modelling panel: [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md). Build status: [`ROADMAP.md`](../ROADMAP.md).
 
 ## Related project files
 
