@@ -11,15 +11,44 @@ Existing tools often fall into two categories:
 1. **Suitability / outbreak risk** — Can this place support transmission of a given pathogen *if* introduction occurs? This is relatively tractable with entomological, environmental, and epidemiological signals.
 2. **Exact introduction timing** — *When* will a pathogen first arrive at a given location? That is highly stochastic: it depends on rare human mobility events (for example an infected traveler) and is much harder to predict reliably.
 
-**Vector Guard** focuses on the first problem. The project estimates a **pathogen-specific risk score** for geographic locations by relating vector presence patterns (group aggregates, richness, and late-pivoted priority species/genus counts) to detection patterns of each target pathogen over space and time.
+**Vector Guard** focuses on the first problem: pathogen-specific forward risk from observed vector activity, scored for human prioritization—not automated clinical or operational action.
 
 ### How the solution will be used
 
-The intended output is an **early-warning / prioritization aid** for surveillance and control planning:
+**Users:** public-health / epidemiological surveillance operations teams.
 
-- Flag locations with high estimated risk for a **named pathogen** given observed vector activity
-- Help compare relative risk across pathogens, regions, or time windows
-- Support decisions on where to intensify trapping, testing, or outreach
+**Decision improved:** where to intensify trapping, testing, or outreach for a **named pathogen**, relative to current judgment and simple establishment heuristics.
+
+**Prediction timing:** ad-hoc place–time queries. At query time `(h3_cell, year, month, scientific_name, pathogen_name)`, the model may use only information allowed under the causal feature time rule (TIME-F in [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md)): vector effort at that place-month and virus-derived features from months **strictly before** the query month.
+
+**Output role:** estimated **binary forward-risk probability**; places (or query rows) are **ranked by score** for human review. The model does not prescribe an automated action.
+
+### ML task
+
+| Element | Definition |
+|---------|------------|
+| Task type | Supervised **binary classification** with scored ranking |
+| Modelling panel | Causal monthly panel only ([`causal_monthly_panel.parquet`](data/03_processed/); contract [`specs/05`](specs/05-causal-monthly-panel.md)) |
+| Unit of observation | One row per `(h3_cell, year, month, scientific_name, pathogen_name)` |
+| Features `X` | Causal features available at the query place-month (vector effort at T; host-class virus history before T). Grain and columns: [`specs/05`](specs/05-causal-monthly-panel.md) |
+| Targets `y` (separate runs; never OR-pooled) | `pathogen_within_2y_final_host` and `pathogen_within_2y_vector_host` — pathogen reported in-cell within **24 calendar months** in the corresponding host class |
+| Horizon | Inclusive `[T, T+24 calendar months]` per [`specs/05`](specs/05-causal-monthly-panel.md) |
+
+The legacy B2 panel / `pathogen_within_5y` label is **not** the framed modelling target (construction artifact only; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md)).
+
+### Success criteria and constraints
+
+| Element | Choice |
+|---------|--------|
+| Primary metric | **PR-AUC** (class imbalance; false alarms costlier than misses) |
+| Supporting metrics | ROC-AUC; precision@K and recall@K (K = review capacity). Prefer precision@K for ops reporting |
+| Domain baseline | Score = years since first in-cell detection of the row’s `scientific_name` (from monthly vectors, causal time rule). Higher = more established. Same continuous score for both targets; optional 10y / 20y cutpoints are diagnostics only |
+| Trivial baseline | Constant score = training positive rate for that pathogen × chosen host-class label |
+| Acceptance | Beat the domain baseline on PR-AUC for each declared target; choose operating thresholds to favor precision over recall |
+| Error cost | False alarms (wasted surveillance effort) are worse operationally than misses |
+| Must not be used for | Clinical diagnosis; exact introduction timing; automated action without human review |
+
+Additional limits (label quality, presence ≠ absence): [Known limitations](#known-limitations--next-steps).
 
 ### Project layout
 
@@ -71,20 +100,17 @@ Dataset construction under `notebooks/01_sources/` maps to **Reproducibility** /
 
 ## Dataset description
 
-The modelling handoff is a pathogen-long panel plus a long species composition table:
+The **framed modelling handoff** is the causal monthly panel:
 
 | Item | Path |
 |------|------|
-| Panel | [`data/03_processed/modelling_panel.parquet`](data/03_processed/) |
-| Species (long) | [`data/03_processed/modelling_panel_species.parquet`](data/03_processed/) |
+| Causal monthly (primary) | [`data/03_processed/causal_monthly_panel.parquet`](data/03_processed/) (+ `causal_monthly_panel_manifest.json`) |
 | Vectors species-monthly | [`data/03_processed/vectors_species_monthly.parquet`](data/03_processed/) |
 | Virus monthly | [`data/03_processed/virus_monthly.parquet`](data/03_processed/) |
-| Manifest | `data/03_processed/modelling_panel_manifest.json` |
-| Causal monthly (parallel) | [`data/03_processed/causal_monthly_panel.parquet`](data/03_processed/) (+ `causal_monthly_panel_manifest.json`) |
 
-B2 panel grain, labels, species side table, vectors species-monthly, virus monthly, and coverage contract: [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md). Causal parallel handoff: [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md). Pathogen ↔ `vector_group` taxonomy: [`specs/02-virus-dataset-selection.md`](specs/02-virus-dataset-selection.md) § [Target virus taxonomy](specs/02-virus-dataset-selection.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV `data/external/pathogen_vector_group.csv`). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md).
+Contract: [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md). Pathogen ↔ `vector_group` taxonomy: [`specs/02-virus-dataset-selection.md`](specs/02-virus-dataset-selection.md) § [Target virus taxonomy](specs/02-virus-dataset-selection.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV `data/external/pathogen_vector_group.csv`). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates and the legacy B2 construction panel: [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) (B2 is not the framed modelling target).
 
-Load it in a notebook (same pattern as notebooks under [`02_eda`](notebooks/02_eda/) / [`03_features`](notebooks/03_features/)):
+Load the causal panel (same pattern as notebooks under [`02_eda`](notebooks/02_eda/) / [`03_features`](notebooks/03_features/) / [`04_modeling`](notebooks/04_modeling/)):
 
 ```python
 from pathlib import Path
@@ -93,11 +119,10 @@ from vector_guard.data import default_processed_dir, find_repo_root
 
 REPO_ROOT = find_repo_root(Path.cwd())
 PROCESSED = default_processed_dir(REPO_ROOT)
-panel = pd.read_parquet(PROCESSED / "modelling_panel.parquet")
-species = pd.read_parquet(PROCESSED / "modelling_panel_species.parquet")
+causal = pd.read_parquet(PROCESSED / "causal_monthly_panel.parquet")
 ```
 
-To regenerate the panel / species table or read how they were designed, see [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) (links to specs `01`–`05`).
+To regenerate the causal panel or read how it was designed, see [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) (links to specs `01`–`05`).
 
 ## Architecture
 
@@ -117,23 +142,24 @@ flowchart LR
 ```
 
 ```text
-data/03_processed/modelling_panel.parquet
-data/03_processed/modelling_panel_species.parquet
+data/03_processed/causal_monthly_panel.parquet
   → notebooks/02_eda → notebooks/03_features → notebooks/04_modeling
   → train.py → predict.py → Docker
 ```
 
 ## EDA summary
 
-Primary EDA lives under [`notebooks/02_eda/`](notebooks/02_eda/) on the modelling panel + species side table (missingness, coverage, target, spatial/temporal plots). Locked late priority species pivot and the modelling feature handoff live under [`notebooks/03_features/`](notebooks/03_features/). Source-inspect notebooks under `notebooks/01_sources/` are construction QA only.
+Primary EDA lives under [`notebooks/02_eda/`](notebooks/02_eda/) on the causal monthly panel (missingness, coverage, dual host-class targets, spatial/temporal plots). Feature prep and modelling handoff live under [`notebooks/03_features/`](notebooks/03_features/). Source-inspect notebooks under `notebooks/01_sources/` are construction QA only.
 
 *Coming soon* — short findings once distribution, target, and importance analyses are complete.
 
 ## Modeling approach & metrics
 
-Train multiple models (linear and tree-based), tune hyperparameters, and select the best performer under [`notebooks/04_modeling/`](notebooks/04_modeling/); export the final fit via [`train.py`](train.py).
+Train multiple models (linear and tree-based) on the causal panel, tune hyperparameters, and select the best performer under [`notebooks/04_modeling/`](notebooks/04_modeling/); export the final fit via [`train.py`](train.py). Declare exactly one host-class target per run (`pathogen_within_2y_final_host` or `pathogen_within_2y_vector_host`).
 
-*Coming soon* — chosen models, metrics (e.g. ROC-AUC / PR-AUC / calibration), and comparison results.
+Primary selection metric: **PR-AUC** (see [Success criteria and constraints](#success-criteria-and-constraints)); supporting ROC-AUC and precision@K / recall@K. Compare against the domain establishment-duration baseline and the trivial prevalence baseline.
+
+*Coming soon* — chosen models, recorded scores, and comparison results.
 
 ## How to run locally and via Docker
 
@@ -151,7 +177,7 @@ Until then: rebuild the panel via [`notebooks/01_sources/README.md`](notebooks/0
 # Placeholder — endpoint and payload TBD
 curl -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
-  -d '{"h3_cell": "...", "year": 2023, "month": 7, "vector_group": "mosquito", "pathogen_name": "West Nile virus"}'
+  -d '{"h3_cell": "...", "year": 2023, "month": 7, "scientific_name": "...", "pathogen_name": "West Nile virus"}'
 ```
 
 ## Known limitations / next steps

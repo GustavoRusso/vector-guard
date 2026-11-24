@@ -17,7 +17,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 
 | Feature / deliverable | Status | Notes |
 |-----------------------|--------|-------|
-| README problem statement and intended use | Done | [`README.md`](README.md) |
+| README problem statement and intended use | Done | Full ML frame in [`README.md`](README.md) § Problem statement: ops users, ad-hoc place–time query, causal dual targets (`pathogen_within_2y_*`), PR-AUC primary, establishment-duration + prevalence baselines; B2 / `pathogen_within_5y` not framed target |
 | Run instructions for setup, train, predict, Docker | Planned | Fill README stub as components land |
 | Link data download / inclusion instructions in README | Done | [`README.md`](README.md); rebuild runbook [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |
 
