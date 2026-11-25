@@ -2,7 +2,7 @@
 
 **Status**: Ratified from notebook evidence (2026-11-25)  
 **Date**: 2026-11-25  
-**Panel contract**: [`specs/001-causal-monthly-panel/spec.md`](001-causal-monthly-panel/spec.md)  
+**Panel contract**: [`specs/008-causal-monthly-panel/spec.md`](008-causal-monthly-panel/spec.md)  
 **Deliverable**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](../notebooks/02_eda/01_causal_panel_eda.ipynb)
 
 ## Scope

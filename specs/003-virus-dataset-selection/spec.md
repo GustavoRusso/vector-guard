@@ -6,7 +6,7 @@
 
 **Status**: Complete (implemented — multi-source extract, 6 feeds, 26-pathogen taxonomy, unified 19-column TSV)
 
-**Input**: User description: "Document the virus detections multi-source extract as currently implemented using former specs/02-virus-dataset-selection.md as the definition. Do not change code. Clarify: absorb all of that document into this Speckit feature and remove the standalone 02 file so this spec is the single source of truth; do not edit specs/001-causal-monthly-panel or specs/002-causal-panel-eda."
+**Input**: User description: "Document the virus detections multi-source extract as currently implemented using former specs/02-virus-dataset-selection.md as the definition. Do not change code. Clarify: absorb all of that document into this Speckit feature and remove the standalone 02 file so this spec is the single source of truth; do not edit specs/008-causal-monthly-panel or specs/002-causal-panel-eda."
 
 | Field | Value |
 |-------|-------|
@@ -19,7 +19,7 @@
 ### Session 2026-11-25
 
 - Q: Where is the single source of truth for virus dataset selection, feeds, unified schema, and pathogen↔vector-group taxonomy? → A: This Speckit feature (`specs/003-virus-dataset-selection/spec.md`). Absorb every contract detail formerly in `specs/02-virus-dataset-selection.md`, then remove that standalone file.
-- Q: Should Speckit features `001-causal-monthly-panel` or `002-causal-panel-eda` be edited as part of this consolidation? → A: No — leave them untouched.
+- Q: Should Speckit features `008-causal-monthly-panel` or `002-causal-panel-eda` be edited as part of this consolidation? → A: No — leave them untouched.
 - Q: Must this spec define feed endpoints, candidate comparison, column meanings, dedupe rules, full taxonomy table, tax-id corrections, deferred local-vs-imported work, and related file map (not only high-level FRs)? → A: Yes — full definition lives here so other docs only link.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -99,7 +99,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 - **FR-011**: Stable `record_id` values MUST be `{source}:{native_id}` within the unified extract.
 - **FR-012**: Downstream stages MUST load the unified table via `vector_guard.data.load_virus_detections()` without re-parsing individual feeds. Shared schema/dedupe helpers live in `vector_guard.virus_extract` (`VIRUS_RAW_COLUMNS`, normalize / dedupe).
 - **FR-013**: This feature MUST NOT implement spatial-temporal joins, clinical diagnosis, exact introduction-date prediction, or systematic local-vs-imported acquisition classification (deferred; see [Candidates for future additions](#candidates-for-future-additions)).
-- **FR-014**: This document is the **sole** living canonical owner for virus feed choice, taxonomy, unified raw schema, and dedupe rules. Other project docs MUST link here and MUST NOT restate the contract tables. Speckit features `001-causal-monthly-panel` and `002-causal-panel-eda` are out of scope for edits driven by this consolidation.
+- **FR-014**: This document is the **sole** living canonical owner for virus feed choice, taxonomy, unified raw schema, and dedupe rules. Other project docs MUST link here and MUST NOT restate the contract tables. Speckit features `008-causal-monthly-panel` and `002-causal-panel-eda` are out of scope for edits driven by this consolidation.
 - **FR-015**: Extract rebuild MUST follow the steps in [Extract implementation](#extract-implementation) (wipe raw virus dir preserving `.gitkeep`, fetch six feeds, normalize, dedupe, write TSV + manifest, smoke-check loader).
 
 ### Key Entities
@@ -126,7 +126,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 ## Assumptions
 
 - The multi-source extract is already implemented; this specification documents that behavior. Code changes are out of scope unless a later command explicitly authorizes them.
-- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../001-causal-monthly-panel/spec.md).
+- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`008`](../008-causal-monthly-panel/spec.md).
 - Upstream public APIs remain account-free for the implemented feeds; transient upstream outages are operational issues, not schema changes.
 - “Presence in feeds” is not proof of pathogen absence elsewhere; labels built later remain presence-only.
 - Local-vs-imported acquisition typing and VectorNet embedded pathogen strings are deferred and out of scope for the v1 extract.
@@ -363,7 +363,7 @@ from vector_guard.data import load_virus_detections
 df = load_virus_detections()
 ```
 
-Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../001-causal-monthly-panel/spec.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
+Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`008`](../008-causal-monthly-panel/spec.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
 
 **Interim host classification:** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Alias table `host_groups.csv` is owned by [`specs/005`](../005-reference-external-data/spec.md); classify ladder / interim write is locked in [`specs/006`](../006-interim-resolve-normalize/spec.md). Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. The causal panel consumes `host_group` via `virus_monthly`.
 
@@ -386,7 +386,7 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 - Spatial-temporal join implementation and subnational centroid promotion (design in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) and [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md))
 - Clinical diagnosis or exact introduction-date prediction
 - Systematic local-vs-imported case classification in the v1 extract (deferred; see [Candidates for future additions](#candidates-for-future-additions))
-- Edits to Speckit features [`001-causal-monthly-panel`](../001-causal-monthly-panel/) or [`002-causal-panel-eda`](../002-causal-panel-eda/) as part of consolidating this SSoT
+- Edits to Speckit features [`008-causal-monthly-panel`](../008-causal-monthly-panel/) or [`002-causal-panel-eda`](../002-causal-panel-eda/) as part of consolidating this SSoT
 
 ## Related project files
 

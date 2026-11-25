@@ -2,11 +2,11 @@
 Sync Impact Report
 - Version change: 1.1.5 → 1.1.6
 - Modified principles:
-  - I. Canonical Single Source of Truth — framed causal monthly panel owner is `specs/001-causal-monthly-panel/spec.md` (absorb + delete former flat decision file); `specs/04` retains storage ladder / full DAG only
+  - I. Canonical Single Source of Truth — framed causal monthly panel owner is `specs/008-causal-monthly-panel/spec.md` (renumbered from `001-causal-monthly-panel`); `specs/04` retains storage ladder / full DAG only
 - Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
-- Rationale (2026-11-25): Promote flat causal-panel decision into Speckit feature SSoT; no dual owners for that topic.
+- Rationale (2026-11-26): Path-only renumber 001→008 so Speckit id follows pipeline order after processed monthlies; living pointers retargeted; no behaviour change.
 -->
 
 # Vector Guard Constitution
@@ -28,7 +28,7 @@ contract, decision table, or grain definition.
   `specs/005-reference-external-data/spec.md` (`data/external/` reference tables),
   `specs/006-interim-resolve-normalize/spec.md` (interim resolve & normalize),
   `specs/007-processed-monthlies/spec.md` (processed monthly aggregates),
-  `specs/001-causal-monthly-panel/spec.md` (framed causal monthly modelling panel),
+  `specs/008-causal-monthly-panel/spec.md` (framed causal monthly modelling panel),
   `specs/04` (remaining storage ladder / notebook DAG / pipeline orchestration),
   `specs/06-eda-findings.md` (EDA findings),
   stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
@@ -107,7 +107,7 @@ Stage ownership MUST match the deliverable map in `README.md`:
 
 - Modelling handoff artifacts live under `data/03_processed/` as documented in
   `README.md`, `specs/007-processed-monthlies/spec.md` (monthlies),
-  `specs/001-causal-monthly-panel/spec.md` (causal panel), and
+  `specs/008-causal-monthly-panel/spec.md` (causal panel), and
   `specs/04-reference-data-and-panel-pipeline.md` (ladder / DAG). Committed
   `data/external/` reference tables are owned by
   `specs/005-reference-external-data/spec.md`.
@@ -148,4 +148,4 @@ development and agent behavior.
   and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
   notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.1.5 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25
+**Version**: 1.1.6 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-26

@@ -2,7 +2,7 @@
 
 Rebuild the **causal monthly** modelling panel used by staged analysis notebooks (`02_eda` → `03_features` → `04_modeling`) and [`train.py`](../../train.py), plus supporting monthly aggregates.
 
-**Primary modelling output:** [`data/03_processed/causal_monthly_panel.parquet`](../../data/03_processed/) (+ `causal_monthly_panel_manifest.json`) — notebook `12`, contract [`specs/001`](../../specs/001-causal-monthly-panel/spec.md).
+**Primary modelling output:** [`data/03_processed/causal_monthly_panel.parquet`](../../data/03_processed/) (+ `causal_monthly_panel_manifest.json`) — notebook `12`, contract [`specs/008`](../../specs/008-causal-monthly-panel/spec.md).
 
 **Also produced here:** monthly aggregates from `08d` / `09d` (`vectors_species_monthly.parquet`, `virus_monthly.parquet`) — contract [`specs/007`](../../specs/007-processed-monthlies/spec.md).
 
@@ -21,7 +21,7 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/006`](../../specs/006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (notebooks `08` / `09`) |
 | [`specs/007`](../../specs/007-processed-monthlies/spec.md) | Processed monthly aggregates (notebooks `08d` / `09d`) |
 | [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Storage ladder / notebook DAG / pipeline orchestration |
-| [`specs/001`](../../specs/001-causal-monthly-panel/spec.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
+| [`specs/008`](../../specs/008-causal-monthly-panel/spec.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 
 ## Notebook sequence
@@ -48,7 +48,7 @@ Run in order when rebuilding from scratch (or re-run from the step that changed)
 | [`09c-viruses-source-visualization.ipynb`](09c-viruses-source-visualization.ipynb) | Interim virus source visualization |
 | [`09d_aggregate_virus_monthly.ipynb`](09d_aggregate_virus_monthly.ipynb) | H3 × month × pathogen × host aggregate | `data/03_processed/virus_monthly.parquet` |
 | [`11-modelling_panel_visualization.ipynb`](11-modelling_panel_visualization.ipynb) | Preview processed monthlies | `vectors_species_monthly` / `virus_monthly` heads |
-| [`12_merge_causal_monthly_panel.ipynb`](12_merge_causal_monthly_panel.ipynb) | Causal monthly modelling handoff (species-month × pathogen; host-class 2y labels) | `causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` — see [`specs/001`](../../specs/001-causal-monthly-panel/spec.md) |
+| [`12_merge_causal_monthly_panel.ipynb`](12_merge_causal_monthly_panel.ipynb) | Causal monthly modelling handoff (species-month × pathogen; host-class 2y labels) | `causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` — see [`specs/008`](../../specs/008-causal-monthly-panel/spec.md) |
 
 ## Refresh raw extracts
 

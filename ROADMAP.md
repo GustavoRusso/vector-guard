@@ -40,8 +40,8 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Pathogen mirror reference | Done | Notebook `06` → `pathogen_vector_group.csv` — [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
 | Species composition side table + late priority pivot | Retired | Removed; framed handoff is causal monthly only — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
-| Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/001`](specs/001-causal-monthly-panel/spec.md) |
-| Framed host-class labels on causal panel | Done | Specs `004` / `04` / [`001`](specs/001-causal-monthly-panel/spec.md); labels are `pathogen_within_2y_*`; species side table retired |
+| Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/008`](specs/008-causal-monthly-panel/spec.md) |
+| Framed host-class labels on causal panel | Done | Specs `004` / `04` / [`001`](specs/008-causal-monthly-panel/spec.md); labels are `pathogen_within_2y_*`; species side table retired |
 | Commit data or publish reproducible download steps | Done | Rebuild: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |
 | Distinguish local vs imported virus detections | Later | Label quality: filter/down-weight travel-related cases so they do not imply an established local cycle; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) § Candidates for future additions |
 

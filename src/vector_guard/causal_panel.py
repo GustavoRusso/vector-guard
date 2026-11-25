@@ -3,7 +3,7 @@
 Inputs (read-only): ``vectors_species_monthly`` and ``virus_monthly`` only,
 plus the pathogen↔vector_group map.
 
-Canonical contract: ``specs/001-causal-monthly-panel/spec.md``.
+Canonical contract: ``specs/008-causal-monthly-panel/spec.md``.
 """
 
 from __future__ import annotations

@@ -10,8 +10,8 @@
 
 | Path | Notes |
 |------|-------|
-| `data/03_processed/vectors_species_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/001`](../spec.md) |
-| `data/03_processed/virus_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/001`](../spec.md) |
+| `data/03_processed/vectors_species_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/008`](../spec.md) |
+| `data/03_processed/virus_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/008`](../spec.md) |
 | Pathogen↔group map | `VIRUS_VECTOR_TAXON_MAP` or `data/external/pathogen_vector_group.csv` |
 
 MUST NOT read interim raw tables or any other modelling-panel parquet as merge inputs.

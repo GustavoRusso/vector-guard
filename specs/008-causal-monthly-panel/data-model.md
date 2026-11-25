@@ -7,11 +7,11 @@
 
 ### 1. VectorsSpeciesMonthly (input, locked)
 
-**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`vectors_species_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes keys + effort fields named in [`specs/001`](spec.md).
+**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`vectors_species_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes keys + effort fields named in [`specs/008`](spec.md).
 
 ### 2. VirusMonthly (input, locked)
 
-**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`virus_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes columns named in [`specs/001`](spec.md) (incl. host-group attach).
+**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`virus_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes columns named in [`specs/008`](spec.md) (incl. host-group attach).
 
 ### 3. VirusMonthlyHostAgg (derived)
 

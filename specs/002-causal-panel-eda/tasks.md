@@ -23,7 +23,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 - Notebook: `notebooks/02_eda/01_causal_panel_eda.ipynb`
 - Library: `src/vector_guard/` (`data.py`, `viz.py`, optional `eda.py`)
 - Decision SSoT: `specs/06-eda-findings.md`
-- Panel contract: `specs/001-causal-monthly-panel/spec.md` (read-only unless a finding forces change)
+- Panel contract: `specs/008-causal-monthly-panel/spec.md` (read-only unless a finding forces change)
 - Input: `data/03_processed/causal_monthly_panel.parquet`
 
 ---

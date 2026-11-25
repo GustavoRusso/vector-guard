@@ -8,7 +8,7 @@
 
 - DevContainer / `.venv` with `uv sync` complete (Python 3.12+)
 - Locked input present: `data/03_processed/causal_monthly_panel.parquet`  
-  (rebuild via `notebooks/01_sources/` notebook `12` if missing; contract [`specs/001`](../001-causal-monthly-panel/spec.md))
+  (rebuild via `notebooks/01_sources/` notebook `12` if missing; contract [`specs/008`](../008-causal-monthly-panel/spec.md))
 
 ## Run
 

@@ -3,7 +3,7 @@
 **Feature**: `002-causal-panel-eda`  
 **Consumers**: humans / agents running EDA; `03_features` and `04_modeling` (cite path + narrative)  
 **Decision SSoT for findings**: [`specs/06-eda-findings.md`](../../06-eda-findings.md)  
-**Panel SSoT**: [`specs/001-causal-monthly-panel/spec.md`](../../001-causal-monthly-panel/spec.md)
+**Panel SSoT**: [`specs/008-causal-monthly-panel/spec.md`](../../008-causal-monthly-panel/spec.md)
 
 ## Artifact
 

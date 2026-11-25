@@ -77,7 +77,7 @@ src/vector_guard/
 └── eda.py                       # NEW (required): supervised_eligible(+ optional profile/association helpers)
 
 specs/
-├── 001-causal-monthly-panel/spec.md   # INPUT contract (unchanged unless finding forces change)
+├── 008-causal-monthly-panel/spec.md   # INPUT contract (unchanged unless finding forces change)
 └── 06-eda-findings.md           # NEW decision SSoT (split deferral, findings, open questions)
 
 README.md / ROADMAP.md / AGENTS.md

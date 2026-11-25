@@ -19,7 +19,7 @@ Existing tools often fall into two categories:
 
 **Decision improved:** where to intensify trapping, testing, or outreach for a **named pathogen**, relative to current judgment and simple establishment heuristics.
 
-**Prediction timing:** ad-hoc place–time queries. At query time `(h3_cell, year, month, scientific_name, pathogen_name)`, the model may use only information allowed under the causal feature time rule (TIME-F in [`specs/001-causal-monthly-panel/spec.md`](specs/001-causal-monthly-panel/spec.md)): vector effort at that place-month and virus-derived features from months **strictly before** the query month.
+**Prediction timing:** ad-hoc place–time queries. At query time `(h3_cell, year, month, scientific_name, pathogen_name)`, the model may use only information allowed under the causal feature time rule (TIME-F in [`specs/008-causal-monthly-panel/spec.md`](specs/008-causal-monthly-panel/spec.md)): vector effort at that place-month and virus-derived features from months **strictly before** the query month.
 
 **Output role:** estimated **binary forward-risk probability**; places (or query rows) are **ranked by score** for human review. The model does not prescribe an automated action.
 
@@ -28,11 +28,11 @@ Existing tools often fall into two categories:
 | Element | Definition |
 |---------|------------|
 | Task type | Supervised **binary classification** with scored ranking |
-| Modelling panel | Causal monthly panel only ([`causal_monthly_panel.parquet`](data/03_processed/); contract [`specs/001`](specs/001-causal-monthly-panel/spec.md)) |
+| Modelling panel | Causal monthly panel only ([`causal_monthly_panel.parquet`](data/03_processed/); contract [`specs/008`](specs/008-causal-monthly-panel/spec.md)) |
 | Unit of observation | One row per `(h3_cell, year, month, scientific_name, pathogen_name)` |
-| Features `X` | Causal features available at the query place-month (vector effort at T; host-class virus history before T). Grain and columns: [`specs/001`](specs/001-causal-monthly-panel/spec.md) |
+| Features `X` | Causal features available at the query place-month (vector effort at T; host-class virus history before T). Grain and columns: [`specs/008`](specs/008-causal-monthly-panel/spec.md) |
 | Targets `y` (separate runs; never OR-pooled) | `pathogen_within_2y_final_host` and `pathogen_within_2y_vector_host` — pathogen reported in-cell within **24 calendar months** in the corresponding host class |
-| Horizon | Inclusive `[T, T+24 calendar months]` per [`specs/001`](specs/001-causal-monthly-panel/spec.md) |
+| Horizon | Inclusive `[T, T+24 calendar months]` per [`specs/008`](specs/008-causal-monthly-panel/spec.md) |
 
 ### Success criteria and constraints
 
@@ -106,7 +106,7 @@ The **framed modelling handoff** is the causal monthly panel:
 | Vectors species-monthly | [`data/03_processed/vectors_species_monthly.parquet`](data/03_processed/) |
 | Virus monthly | [`data/03_processed/virus_monthly.parquet`](data/03_processed/) |
 
-Contract: [`specs/001-causal-monthly-panel/spec.md`](specs/001-causal-monthly-panel/spec.md). Pathogen ↔ `vector_group` taxonomy: [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) § [Target virus taxonomy](specs/003-virus-dataset-selection/spec.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV owned by [`specs/005`](specs/005-reference-external-data/spec.md)). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates: [`specs/007-processed-monthlies/spec.md`](specs/007-processed-monthlies/spec.md).
+Contract: [`specs/008-causal-monthly-panel/spec.md`](specs/008-causal-monthly-panel/spec.md). Pathogen ↔ `vector_group` taxonomy: [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) § [Target virus taxonomy](specs/003-virus-dataset-selection/spec.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV owned by [`specs/005`](specs/005-reference-external-data/spec.md)). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates: [`specs/007-processed-monthlies/spec.md`](specs/007-processed-monthlies/spec.md).
 
 Load the causal panel (same pattern as notebooks under [`02_eda`](notebooks/02_eda/) / [`03_features`](notebooks/03_features/) / [`04_modeling`](notebooks/04_modeling/)):
 
