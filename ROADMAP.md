@@ -32,14 +32,14 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Select and document vector detection source(s) | Done | [`specs/01`](specs/01-vector-dataset-selection.md) — VectorNet primary + SPVECTORSURV secondary |
 | Select and document virus detection source(s) | Done | [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Document spatial join (H3 + subnational centroids) | Done | [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
-| Document reference data + panel pipeline | Done | [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) — DAG / monthlies; reference CSVs → [`specs/005`](specs/005-reference-external-data/spec.md); interim resolve → [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
+| Document reference data + panel pipeline | Done | Ladder / DAG → [`specs/001-panel-pipeline`](specs/001-panel-pipeline/spec.md); monthlies → [`specs/007`](specs/007-processed-monthlies/spec.md); reference CSVs → [`specs/005`](specs/005-reference-external-data/spec.md); interim resolve → [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Build vector dataset (geo + time) | Done | Notebooks `01` / `01b` → raw; `08` unions + tags `source` → interim; see [`specs/01`](specs/01-vector-dataset-selection.md) / [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Upgrade virus raw extract (multi-source + taxonomy) | Done | Notebook `03`; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Build virus dataset (geo + time, clean) | Done | Notebook `09` → interim; see [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Pathogen mirror reference | Done | Notebook `06` → `pathogen_vector_group.csv` — [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
-| Species composition side table + late priority pivot | Retired | Removed; framed handoff is causal monthly only — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
+| Species composition side table + late priority pivot | Retired | Removed; framed handoff is causal monthly only — [`specs/001-panel-pipeline`](specs/001-panel-pipeline/spec.md) / [`specs/008`](specs/008-causal-monthly-panel/spec.md) |
 | Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/008`](specs/008-causal-monthly-panel/spec.md) |
 | Framed host-class labels on causal panel | Done | Specs `004` / `04` / [`001`](specs/008-causal-monthly-panel/spec.md); labels are `pathogen_within_2y_*`; species side table retired |
 | Commit data or publish reproducible download steps | Done | Rebuild: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |

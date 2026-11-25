@@ -4,23 +4,23 @@
 
 **Created**: 2026-11-25
 
-**Status**: Complete (implemented — notebooks `08d` / `09d` + `vector_guard.vectors_agg` / `vector_guard.virus_agg`; contracts absorbed from monthly-aggregate sections of [`specs/04`](../04-reference-data-and-panel-pipeline.md))
+**Status**: Complete (implemented — notebooks `08d` / `09d` + `vector_guard.vectors_agg` / `vector_guard.virus_agg`; contracts absorbed from monthly-aggregate sections of flat `specs/04-reference-data-and-panel-pipeline.md`)
 
 **Input**: User description: "Documentation-only extract for a Speckit-only layout: create a Speckit feature whose spec.md is the single source of truth for processed monthly aggregates — the generation and contracts of vectors_species_monthly.parquet and virus_monthly.parquet — as already implemented and documented in specs/04-reference-data-and-panel-pipeline.md. Do not change implementation. Absorb locked monthly decisions and the full Processed aggregates section from specs/04 into this feature; thin specs/04 to pointers; update living pointers. Suggested short name: processed-monthlies."
 
 | Field | Value |
 |-------|-------|
 | Decision date | 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate) |
-| Spec order | After interim resolve ([`specs/006`](../006-interim-resolve-normalize/spec.md)); before causal monthly handoff ([`specs/008`](../008-causal-monthly-panel/spec.md)); alongside remaining pipeline DAG owner [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
+| Spec order | After interim resolve ([`specs/006`](../006-interim-resolve-normalize/spec.md)); before causal monthly handoff ([`specs/008`](../008-causal-monthly-panel/spec.md)); alongside remaining pipeline DAG owner [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) |
 | Depends on | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) (interim inputs), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (`H3_RESOLUTION` / join principles), [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Canonical owner | **This document** (`specs/007-processed-monthlies/spec.md`) — generation and contracts of `vectors_species_monthly.parquet` and `virus_monthly.parquet` (grain, inclusion rules, columns, helpers, producer notebooks) |
-| Out of ownership | Interim resolve & normalize (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); H3 resolution / join principles / A3 → [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md); `data/external/` reference CSVs → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); causal monthly panel grain / TIME-F / host-class labels / notebook `12` → [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md); storage ladder, full notebook DAG (`01`–`12`), pipeline-scope orchestration, retired side-table decisions → [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) until a later extract |
+| Out of ownership | Interim resolve & normalize (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); H3 resolution / join principles / A3 → [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md); `data/external/` reference CSVs → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); causal monthly panel grain / TIME-F / host-class labels / notebook `12` → [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md); storage ladder, full notebook DAG (`01`–`12`), pipeline-scope orchestration, retired side-table decisions → [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) |
 
 ## Clarifications
 
 ### Session 2026-11-25
 
-- Q: Where is the single source of truth for processed monthly aggregates (`vectors_species_monthly` / `virus_monthly`)? → A: This Speckit feature. Absorb locked “Vectors species-monthly” / “Virus monthly” decisions and the full “Processed aggregates (from interim)” section from [`specs/04`](../04-reference-data-and-panel-pipeline.md); leave `specs/04` as short pointers for that topic (no dual owners).
+- Q: Where is the single source of truth for processed monthly aggregates (`vectors_species_monthly` / `virus_monthly`)? → A: This Speckit feature. Absorb locked “Vectors species-monthly” / “Virus monthly” decisions and the full “Processed aggregates (from interim)” section from former flat `specs/04` (no dual owners). **Done (2026-11-26):** residual ladder / DAG owner is [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md); flat `04` deleted.
 - Q: Must notebooks, code, or data files change? → A: No — documentation-only absorb; as-built behaviour stays locked.
 - Q: Are these monthlies only causal-panel intermediates? → A: No — they are **reusable products**: required inputs to the causal panel ([`specs/008`](../008-causal-monthly-panel/spec.md)) and valuable as standalone analysis / feature inputs.
 - Q: Outside this feature, what may other specs still say about `vectors_species_monthly` / `virus_monthly`? → A: Paths/names + link here; consumers may cite columns they use in *their* contract, but must not redefine monthly grain, inclusion rules, or full column tables (clarify Option B).
@@ -81,7 +81,7 @@ An analyst needs the same locked monthlies as standalone analysis / feature inpu
 - Virus rows with empty `pathogen_name` / `host_group` / `host` / `country_iso2` but valid H3 + time → kept as group keys; causal consumers may drop empty keys later per [`specs/008`](../008-causal-monthly-panel/spec.md).
 - `individual_count`: numeric-coerce DwC `individualCount`; NaNs skipped by sum (not inventing zeros from non-numeric strings beyond coerce).
 - `sampling_protocol_count`: distinct non-null `sampling_protocol` values only.
-- Changing `H3_RESOLUTION` without rebuilding interim + monthlies → out of scope here; forbidden by pipeline non-goals in [`specs/04`](../04-reference-data-and-panel-pipeline.md) / [`specs/004`](../004-spatial-temporal-matching/spec.md).
+- Changing `H3_RESOLUTION` without rebuilding interim + monthlies → out of scope here; forbidden by pipeline non-goals in [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) / [`specs/004`](../004-spatial-temporal-matching/spec.md).
 
 ## Requirements *(mandatory)*
 
@@ -93,8 +93,8 @@ An analyst needs the same locked monthlies as standalone analysis / feature inpu
 - **FR-004**: Both monthlies MUST be treated as **reusable products**: required inputs to the causal panel ([`specs/008`](../008-causal-monthly-panel/spec.md)) and valid standalone analysis / feature inputs. Consumers MUST NOT invent parallel aggregates with different grain or inclusion rules.
 - **FR-005**: Neither monthly MUST perform pathogen explode, panel label construction, or Tier-2 country-only aggregation (those remain with [`specs/008`](../008-causal-monthly-panel/spec.md) / join principles in [`specs/004`](../004-spatial-temporal-matching/spec.md)).
 - **FR-006**: Interim input schemas and resolve ladders MUST defer to [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md). Locked `H3_RESOLUTION` and join / A3 principles MUST defer to [`specs/004`](../004-spatial-temporal-matching/spec.md). Reference CSV contracts MUST defer to [`specs/005`](../005-reference-external-data/spec.md).
-- **FR-007**: Storage ladder, full `01`–`12` notebook DAG, pipeline-scope orchestration, and retired side-table decisions MUST remain out of ownership (link only) in [`specs/04`](../04-reference-data-and-panel-pipeline.md) until a later extract.
-- **FR-008**: Other project docs MAY name monthly paths / artifact names and MUST link here. They MAY cite individual columns they consume when defining *their own* contracts (e.g. causal merge). They MUST NOT redefine monthly grain, inclusion rules, or full column tables. [`specs/04`](../04-reference-data-and-panel-pipeline.md) keeps short pointers only for monthly topics. Dual ownership of monthly grain / inclusion / full columns is forbidden.
+- **FR-007**: Storage ladder, full `01`–`12` notebook DAG, pipeline-scope orchestration, and retired side-table decisions MUST remain out of ownership (link only) in [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md).
+- **FR-008**: Other project docs MAY name monthly paths / artifact names and MUST link here. They MAY cite individual columns they consume when defining *their own* contracts (e.g. causal merge). They MUST NOT redefine monthly grain, inclusion rules, or full column tables. Ladder / DAG owner [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) may name monthly paths in the DAG and MUST link here. Dual ownership of monthly grain / inclusion / full columns is forbidden.
 
 ### Key Entities
 
@@ -119,7 +119,7 @@ An analyst needs the same locked monthlies as standalone analysis / feature inpu
 - `H3_RESOLUTION=4` is locked in [`specs/004`](../004-spatial-temporal-matching/spec.md); monthlies inherit cells assigned at clean time.
 - Documentation absorb does not alter notebook `08d` / `09d` behaviour or helper signatures.
 - Causal merge semantics stay in [`specs/008`](../008-causal-monthly-panel/spec.md); this feature only supplies the monthly inputs.
-- Eventual deletion of flat `specs/04` (after further Speckit extracts of DAG / storage ladder) is out of scope for this pass.
+- Flat `specs/04` residual ladder / DAG was extracted to [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) and deleted (2026-11-26).
 
 ## Locked decisions (monthlies only)
 
@@ -202,14 +202,14 @@ Helper: `vector_guard.virus_agg.aggregate_virus_monthly`.
 | Aggregate vectors species-monthly | `notebooks/01_sources/08d_aggregate_vectors_species_monthly.ipynb` | `data/03_processed/vectors_species_monthly.parquet` | `data/02_interim/vectors_normalized.parquet` |
 | Aggregate virus monthly | `notebooks/01_sources/09d_aggregate_virus_monthly.ipynb` | `data/03_processed/virus_monthly.parquet` | `data/02_interim/viruses_normalized.parquet` |
 
-Full end-to-end `01`–`12` DAG remains in [`specs/04`](../04-reference-data-and-panel-pipeline.md) / [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md).
+Full end-to-end `01`–`12` DAG remains in [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) / [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md).
 
 ## Non-goals
 
-- Changing `H3_RESOLUTION` or rebuilding policy beyond linking to [`specs/004`](../004-spatial-temporal-matching/spec.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md)
+- Changing `H3_RESOLUTION` or rebuilding policy beyond linking to [`specs/004`](../004-spatial-temporal-matching/spec.md) / [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md)
 - Owning interim resolve contracts ([`specs/006`](../006-interim-resolve-normalize/spec.md)) or `data/external/` CSVs ([`specs/005`](../005-reference-external-data/spec.md))
 - Owning causal monthly grain / TIME-F / host-class labels / notebook `12` ([`specs/008`](../008-causal-monthly-panel/spec.md))
-- Owning storage ladder, full notebook DAG, pipeline-scope orchestration, or retired side-table decisions ([`specs/04`](../04-reference-data-and-panel-pipeline.md))
+- Owning storage ladder, full notebook DAG, pipeline-scope orchestration, or retired side-table decisions ([`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md))
 - Pathogen explode, panel labels, or Tier-2 country-only monthly products
 - EDA / features / modeling stage contracts
 
@@ -221,7 +221,7 @@ Full end-to-end `01`–`12` DAG remains in [`specs/04`](../04-reference-data-and
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join principles + locked `H3_RESOLUTION` / A3 |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | `data/external/` lookups used upstream of interim |
 | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) | Primary consumer of both monthlies |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Storage ladder / full DAG / retired side tables; short pointer to this spec for monthlies |
+| [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) | Storage ladder / full DAG / pipeline orchestration; links here for monthlies |
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector raw extracts feeding interim → species-monthly |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Virus raw extract + pathogen ↔ `vector_group` authority |
 | [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) | Runbook order including `08d` / `09d` |

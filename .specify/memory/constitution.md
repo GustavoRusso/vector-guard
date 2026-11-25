@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.5 → 1.1.6
+- Version change: 1.1.6 → 1.1.7
 - Modified principles:
-  - I. Canonical Single Source of Truth — framed causal monthly panel owner is `specs/008-causal-monthly-panel/spec.md` (renumbered from `001-causal-monthly-panel`); `specs/04` retains storage ladder / full DAG only
+  - I. Canonical Single Source of Truth — storage ladder / notebook DAG / pipeline orchestration owner is `specs/001-panel-pipeline/spec.md` (absorbed from flat `specs/04-reference-data-and-panel-pipeline.md`, deleted)
 - Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
-- Rationale (2026-11-26): Path-only renumber 001→008 so Speckit id follows pipeline order after processed monthlies; living pointers retargeted; no behaviour change.
+- Rationale (2026-11-26): Documentation-only Speckit extract of residual ladder / DAG / orchestration into `001-panel-pipeline`; living pointers retargeted; flat `04` deleted; no behaviour change.
 -->
 
 # Vector Guard Constitution
@@ -29,7 +29,7 @@ contract, decision table, or grain definition.
   `specs/006-interim-resolve-normalize/spec.md` (interim resolve & normalize),
   `specs/007-processed-monthlies/spec.md` (processed monthly aggregates),
   `specs/008-causal-monthly-panel/spec.md` (framed causal monthly modelling panel),
-  `specs/04` (remaining storage ladder / notebook DAG / pipeline orchestration),
+  `specs/001-panel-pipeline/spec.md` (storage ladder / notebook DAG / pipeline orchestration),
   `specs/06-eda-findings.md` (EDA findings),
   stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
   `04_modeling`; **EDA exception** — how-to for `02_eda` lives in the primary
@@ -108,7 +108,7 @@ Stage ownership MUST match the deliverable map in `README.md`:
 - Modelling handoff artifacts live under `data/03_processed/` as documented in
   `README.md`, `specs/007-processed-monthlies/spec.md` (monthlies),
   `specs/008-causal-monthly-panel/spec.md` (causal panel), and
-  `specs/04-reference-data-and-panel-pipeline.md` (ladder / DAG). Committed
+  `specs/001-panel-pipeline/spec.md` (ladder / DAG). Committed
   `data/external/` reference tables are owned by
   `specs/005-reference-external-data/spec.md`.
 - Feature / deliverable status is tracked only in `ROADMAP.md`.
@@ -148,4 +148,4 @@ development and agent behavior.
   and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
   notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.1.6 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-26
+**Version**: 1.1.7 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-26

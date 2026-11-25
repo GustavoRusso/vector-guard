@@ -92,7 +92,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 - **FR-004**: Every retained row MUST carry canonical `pathogen_name` and `vector_group` from the project taxonomy (`mosquito` \| `tick` \| `biting_midge` \| `sandfly`).
 - **FR-005**: The locked taxonomy MUST cover **26** pathogens with live-verified taxonomy identifiers for sequence queries, plus legacy identifiers where needed for curated lineage recall ([Target virus taxonomy](#target-virus-taxonomy)); outbreak rows MUST use the same pathogen vocabulary even without a taxonomy id.
 - **FR-006**: The unified raw schema MUST be exactly the columns in [Canonical columns (`VIRUS_RAW_COLUMNS`)](#canonical-columns-virus_raw_columns).
-- **FR-007**: Coordinate provenance at extract time MUST be one of `exact_gps`, `sample_backfill`, or `none`. Centroid promotion and H3 assignment MUST NOT occur in this extract (owned by [`specs/004`](../004-spatial-temporal-matching/spec.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md)).
+- **FR-007**: Coordinate provenance at extract time MUST be one of `exact_gps`, `sample_backfill`, or `none`. Centroid promotion and H3 assignment MUST NOT occur in this extract (owned by [`specs/004`](../004-spatial-temporal-matching/spec.md) / [`specs/006`](../006-interim-resolve-normalize/spec.md)).
 - **FR-008**: For sequence-backed sources, dedupe MUST follow [Deduplication rules](#deduplication-rules-implemented) (accession, else sample accession + pathogen; richest metadata; source priority).
 - **FR-009**: Outbreak / surveillance sources MUST NOT collapse into sequence-accession groups; they MUST key by native event id when published, else by `(source, pathogen_name, nuts_id | lat/lon, collection_date)`.
 - **FR-010**: Sample coordinate/date backfill MUST run before the keep filter; the keep filter MUST retain rows with usable place and/or time after source-specific parsing.
@@ -126,7 +126,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 ## Assumptions
 
 - The multi-source extract is already implemented; this specification documents that behavior. Code changes are out of scope unless a later command explicitly authorizes them.
-- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`008`](../008-causal-monthly-panel/spec.md).
+- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`001-panel-pipeline`](../001-panel-pipeline/spec.md), and [`008`](../008-causal-monthly-panel/spec.md).
 - Upstream public APIs remain account-free for the implemented feeds; transient upstream outages are operational issues, not schema changes.
 - “Presence in feeds” is not proof of pathogen absence elsewhere; labels built later remain presence-only.
 - Local-vs-imported acquisition typing and VectorNet embedded pathogen strings are deferred and out of scope for the v1 extract.
@@ -163,7 +163,7 @@ Virus records must be joinable later to VectorNet on space and time (join design
 4. **Free access** with a **reproducible programmatic download** (prefer no logged-in user or manual browser export).
 5. Alignment with VectorNet’s four vector groups (mosquito, tick, biting midge, sandfly), not a single US-only clinical network.
 6. Preference for **lab-backed detections** (sequence / isolate metadata), with official outbreak / admin surveillance allowed as a complementary geolocalized feed when sequences are sparse.
-7. Enough **Tier 1 (H3)** candidates after cleaning that Europe/Med modelling is not forced almost entirely to country Tier 2 (see coordinate and subnational rules in specs [`004`](../004-spatial-temporal-matching/spec.md) / [`04`](../04-reference-data-and-panel-pipeline.md)).
+7. Enough **Tier 1 (H3)** candidates after cleaning that Europe/Med modelling is not forced almost entirely to country Tier 2 (see coordinate and subnational rules in specs [`004`](../004-spatial-temporal-matching/spec.md) / [`006`](../006-interim-resolve-normalize/spec.md)).
 
 ## Candidate comparison
 
@@ -244,7 +244,7 @@ Virus records must be joinable later to VectorNet on space and time (join design
 2. **Coverage:** Europe-strong + worldwide sequences, plus Europe/Med outbreak and NUTS3 densification.
 3. **Schema:** One unified `data/01_raw/virus/virus_detections.tsv` shape with an explicit `source` column.
 4. **Taxon breadth:** One `VIRUS_VECTOR_TAXON_MAP` drives sequence/run queries and pathogen tagging across feeds.
-5. **Geo density:** Multi-source + sample backfill + curated coords address the sparse ENA `location` field without inventing street-level precision at extract time (centroid promotion is specified in specs [`004`](../004-spatial-temporal-matching/spec.md) / [`04`](../04-reference-data-and-panel-pipeline.md)).
+5. **Geo density:** Multi-source + sample backfill + curated coords address the sparse ENA `location` field without inventing street-level precision at extract time (centroid promotion is specified in specs [`004`](../004-spatial-temporal-matching/spec.md) / [`006`](../006-interim-resolve-normalize/spec.md)).
 6. **Do not replace ENA wholesale:** Secondary portals overlap INSDC; outbreak feeds complement rather than substitute sequence detections.
 
 ## Unified raw schema and deduplication
@@ -272,7 +272,7 @@ Output of the extract: `data/01_raw/virus/virus_detections.tsv` plus `manifest.j
 | `lon` | Decimal longitude when known at extract time |
 | `coord_source` | `exact_gps` \| `sample_backfill` \| `none` (centroid promotion happens in cleaning, not here) |
 | `collection_date` | Collection / observation / reporting date string as published |
-| `host` | Host organism when available (free text; interim cleaning adds closed `host_group` — alias table [`specs/005`](../005-reference-external-data/spec.md); classify ladder [`specs/04`](../04-reference-data-and-panel-pipeline.md#host--host_group-virus-interim-only)) |
+| `host` | Host organism when available (free text; interim cleaning adds closed `host_group` — alias table [`specs/005`](../005-reference-external-data/spec.md); classify ladder [`specs/006`](../006-interim-resolve-normalize/spec.md)) |
 | `isolation_source` | Isolation / specimen source when available (kept on raw extract; used as classify fallback in `09_clean_viruses`, then dropped from interim) |
 
 ### Deduplication rules (implemented)
@@ -363,7 +363,7 @@ from vector_guard.data import load_virus_detections
 df = load_virus_detections()
 ```
 
-Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`008`](../008-causal-monthly-panel/spec.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
+Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`007`](../007-processed-monthlies/spec.md), [`008`](../008-causal-monthly-panel/spec.md), and ladder/DAG [`001-panel-pipeline`](../001-panel-pipeline/spec.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
 
 **Interim host classification:** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Alias table `host_groups.csv` is owned by [`specs/005`](../005-reference-external-data/spec.md); classify ladder / interim write is locked in [`specs/006`](../006-interim-resolve-normalize/spec.md). Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. The causal panel consumes `host_group` via `virus_monthly`.
 
@@ -383,7 +383,7 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 
 ## Out of scope for this decision
 
-- Spatial-temporal join implementation and subnational centroid promotion (design in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) and [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md))
+- Spatial-temporal join implementation and subnational centroid promotion (design in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) and [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md))
 - Clinical diagnosis or exact introduction-date prediction
 - Systematic local-vs-imported case classification in the v1 extract (deferred; see [Candidates for future additions](#candidates-for-future-additions))
 - Edits to Speckit features [`008-causal-monthly-panel`](../008-causal-monthly-panel/) or [`002-causal-panel-eda`](../002-causal-panel-eda/) as part of consolidating this SSoT
@@ -395,7 +395,9 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Paired vector source (VectorNet) |
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join design (H3 + country; subnational Tier 1 path) |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | Committed `data/external/` reference tables (incl. pathogen mirror CSV, host aliases) |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Virus clean/resolve (incl. `host` → `host_group` ladder), modelling panel |
+| [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) | Storage ladder / notebook DAG / pipeline orchestration |
+| [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Virus clean/resolve (incl. `host` → `host_group` ladder) |
+| [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) | Framed causal monthly modelling panel |
 | [`README.md`](../../README.md) | Published virus data table and refresh steps |
 | [`ROADMAP.md`](../../ROADMAP.md) | Build status for multi-source extract / taxonomy |
 | [`notebooks/01_sources/03_extract_viruses.ipynb`](../../notebooks/01_sources/03_extract_viruses.ipynb) | Multi-source virus extract |

@@ -20,7 +20,7 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/005`](../../specs/005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
 | [`specs/006`](../../specs/006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (notebooks `08` / `09`) |
 | [`specs/007`](../../specs/007-processed-monthlies/spec.md) | Processed monthly aggregates (notebooks `08d` / `09d`) |
-| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Storage ladder / notebook DAG / pipeline orchestration |
+| [`specs/001-panel-pipeline`](../../specs/001-panel-pipeline/spec.md) | Storage ladder / notebook DAG / pipeline orchestration |
 | [`specs/008`](../../specs/008-causal-monthly-panel/spec.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 

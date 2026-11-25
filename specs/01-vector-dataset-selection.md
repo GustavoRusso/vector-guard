@@ -12,7 +12,7 @@ Both are ingested as separate IPT DwC-A extracts, tagged with a closed `source` 
 | Primary | VectorNet observations | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `data/01_raw/vector/` | [`01_extract_vectors.ipynb`](../notebooks/01_sources/01_extract_vectors.ipynb) |
 | Secondary | SPVECTORSURV | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | `data/01_raw/vector_spvectorsurv/` | [`01b_extract_spvectorsurv.ipynb`](../notebooks/01_sources/01b_extract_spvectorsurv.ipynb) |
 
-Interim / panel semantics (including `source` and the training filter): [`specs/04`](04-reference-data-and-panel-pipeline.md).
+Interim `source` vocabulary: [`specs/006`](006-interim-resolve-normalize/spec.md). Training filter / causal panel: [`specs/008`](008-causal-monthly-panel/spec.md). Storage ladder / notebook DAG: [`specs/001-panel-pipeline`](001-panel-pipeline/spec.md).
 
 ## Requirements that drove the choice
 

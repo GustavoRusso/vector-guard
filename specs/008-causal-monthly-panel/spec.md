@@ -14,7 +14,7 @@
 | Spec order | After processed monthlies ([`specs/007`](../007-processed-monthlies/spec.md)); framed modelling handoff; directory id **`008-causal-monthly-panel`** (formerly `001-causal-monthly-panel`) |
 | Depends on | [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (monthly aggregates), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (H3 resolution), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) (pathogen↔`vector_group` map) |
 | Canonical owner | **This document** — framed causal monthly panel (grain, TIME-F, host-class labels, history, censoring, artifacts, output column order, consumer rules) |
-| Out of ownership | Monthly aggregate grain / inclusion / full columns → [`specs/007`](../007-processed-monthlies/spec.md); H3 resolution / join principles / A3 → [`specs/004`](../004-spatial-temporal-matching/spec.md); interim resolve → [`specs/006`](../006-interim-resolve-normalize/spec.md); storage ladder / full notebook DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
+| Out of ownership | Monthly aggregate grain / inclusion / full columns → [`specs/007`](../007-processed-monthlies/spec.md); H3 resolution / join principles / A3 → [`specs/004`](../004-spatial-temporal-matching/spec.md); interim resolve → [`specs/006`](../006-interim-resolve-normalize/spec.md); storage ladder / full notebook DAG → [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) |
 
 Monthly artifact contracts (grain, inclusion, full columns) are owned solely by [`specs/007`](../007-processed-monthlies/spec.md); this document cites input columns only as causal merge/use rules.
 
@@ -185,5 +185,5 @@ A modeller wants to train or evaluate risk models on the framed causal panel, de
 - v1 past-virus history feature list is locked in FR-015; richer history is out of scope until a later amendment.
 - This promote is **documentation-only**: absorb the locked contract into this `spec.md`, delete the former flat decision file, retarget living pointers, and strip competing-panel wording from **all** repo markdown that mentions it; do not change notebooks, library code, tests, or data files.
 - Renumber **001→008** is **path-only** (FR-019 / SC-008): move the feature directory and retarget living pointers + code/notebook path comments; no behaviour change; no git branch rename required for this renumber.
-- Durable decision record: **this document**. Pipeline DAG / storage ladder remain in [`specs/04`](../04-reference-data-and-panel-pipeline.md) (link only for causal contract).
+- Durable decision record: **this document**. Pipeline DAG / storage ladder remain in [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) (link only for causal contract).
 - Rebuild how-to: [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) (notebook `12`) and [`quickstart.md`](quickstart.md) (link only; contract lives here).
