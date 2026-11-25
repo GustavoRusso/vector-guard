@@ -17,7 +17,8 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/01`](../../specs/01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/003`](../../specs/003-virus-dataset-selection/spec.md) | Multi-source virus extract |
 | [`specs/004`](../../specs/004-spatial-temporal-matching/spec.md) | Spatial–temporal join |
-| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Reference data, resolve, species side table, monthly aggregates |
+| [`specs/005`](../../specs/005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
+| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Resolve, species side table, monthly aggregates, pipeline DAG |
 | [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 

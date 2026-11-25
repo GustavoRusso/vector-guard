@@ -1,13 +1,13 @@
 # Reference data and modelling-panel pipeline
 
-Decision record for **reference / master data**, how each side is **resolved** onto join keys, and the **merge** step that produces the final modelling panel used for analysis and training.
+Decision record for how each side is **resolved** onto join keys, interim / processed **artifact contracts**, and the **merge** steps that produce the species side table and feed the causal monthly panel. **Committed `data/external/` reference / master / lookup tables** (columns, generation, commit policy) are owned by [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md) — this document only points and lists consumers.
 
 | Field | Value |
 |-------|-------|
 | Status | **Long species side table** + monthly aggregates locked (`H3_RESOLUTION=4`, A3 clock); notebook `10` → `modelling_panel_species.parquet` (+ slim manifest); **framed modelling panel** = causal monthly ([`specs/05`](05-causal-monthly-panel.md), notebook `12`); **vectors species-monthly** (`08d`) and **virus monthly** (`09d`) locked; pathogen-long `modelling_panel.parquet` **retired**; virus interim `host_group` locked (consumed by causal panel, not by notebook `10`); **vector interim multi-source** (VectorNet primary + SPVECTORSURV secondary) with closed `source` column |
 | Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (Path B lookup parity + virus spelling aliases); 2026-11 (virus ENA / ISO-week date parsing); 2026-11 (A3 zone clock); 2026-11 (long species composition side table + late priority pivot); 2026-11 (virus `host` → `host_group`); 2026-11 (SPVECTORSURV secondary vector source → interim `source`); 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate); 2026-11 (retire pathogen-long modelling_panel; framed handoff = causal) |
 | Spec order | `04` (after spatial-temporal matching strategy) |
-| Depends on | [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md), [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) |
+| Depends on | [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md), [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md) (`data/external/`), [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) |
 
 ## Locked pipeline decisions
 
@@ -31,14 +31,14 @@ Decision record for **reference / master data**, how each side is **resolved** o
 | Virus `host_group`      | Interim classification of free-text `host` (+ `isolation_source` fallback when unresolved) into a closed vocabulary on `viruses_normalized.parquet`; notebook `10` (species) does **not** consume it; causal panel (`12` / [`specs/05`](05-causal-monthly-panel.md)) does via `virus_monthly`                                                                                   |
 | Pipeline scope          | Virus extract + reference + H3 + clean + species + causal merge (`03`–`12`); framed modelling panel at `data/03_processed/causal_monthly_panel.parquet`                                                                                                                                                                                                                        |
 
-Join geometry and tier rules remain defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). This spec owns **artifacts, storage, notebook ownership, resolve rules, and the merge contract**.
+Join geometry and tier rules remain defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). This spec owns **interim/processed artifacts, storage ladder, notebook DAG, resolve rules, and the merge / species-side-table contract**. Committed `data/external/` reference CSVs are owned by [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md).
 
 ## Data ladder
 
 ```text
 data/
   01_raw/        # extracts only (gitignored); notebooks 01, 01b, 03
-  external/      # committed master/lookup tables; notebooks 05, 06, 06b
+  external/      # committed master/lookup tables; notebooks 05, 06, 06b — see specs/005
   02_interim/    # normalized vector / virus row tables; notebooks 08, 09
   03_processed/  # causal monthly panel + species side table + manifests; vectors species-monthly; virus monthly; notebooks 08d, 09d, 10, 12
 ```
@@ -46,157 +46,26 @@ data/
 | Layer | Contents | Commit? |
 |-------|----------|---------|
 | `01_raw/` | VectorNet DwC-A (`vector/`); SPVECTORSURV DwC-A (`vector_spvectorsurv/`); multi-source `virus_detections.tsv` (+ per-extract `manifest.json`) | No (re-fetch documented in README) |
-| `external/` | Countries, subnational centroids, vector taxon → group maps, host → `host_group` aliases, priority taxa, pathogen ↔ group mirror (small) | Yes |
+| `external/` | Countries, subnational centroids, vector taxon → group maps, host → `host_group` aliases, priority taxa, pathogen ↔ group mirror (small) — contract [`specs/005`](005-reference-external-data/spec.md) | Yes |
 | `02_interim/` | Per-side normalized detections (+ rebuildable unmatched region / host lists); vectors carry `source` | Usually no (rebuildable) |
 | `03_processed/` | Causal monthly panel + long species composition table + manifests; vectors species-monthly; virus monthly | Prefer commit if small; else document rebuild |
 
-## What counts as reference data
+## Reference data (`data/external/`) — pointer
 
-**Uber H3 is not a downloaded master table.** Cell IDs are computed from `(lat, lon)` with the `h3` library at a fixed resolution. Do not store a worldwide H3 geometry dump for the join.
+**Canonical owner:** [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md) (what counts as reference data, commit policy, columns, generation notebooks `05` / `06` / `06b`, unmatched-region / unmatched-host curation handoffs).
 
-**ISO-2 countries, subnational / NUTS3 centroid lookups, name aliases, vector_group maps, host →** `host_group` **aliases, pathogen ↔ group mirror, and priority vector taxa are reference data** and live under `data/external/`.
+This pipeline spec **consumes** those tables; it does **not** redefine their column or generation contracts.
 
-| Artifact | Nature | Path | How generated | Used to resolve |
-|----------|--------|------|---------------|-----------------|
-| Countries + aliases + scope flags | Static reference CSV | `data/external/countries.csv` | Curated from ISO 3166-1 + virus / VectorNet name aliases observed in EDA | Virus `country` → `country_iso2`; validate VectorNet ISO-2; QA / scope flags |
-| Subnational / NUTS3 centroids | Static reference CSV | `data/external/subnational_locations.csv` (~7.8k rows incl. virus spelling aliases) | Distinct virus region strings + European NUTS3/NE admin1 centroids + original spelling aliases | `(country_iso2, subnational_region \| nuts_id)` → centroid `(lat, lon)` → Tier 1 H3 |
-| Pathogen ↔ `vector_group` | Project config (code) + committed mirror | [`src/vector_guard/data.py`](../src/vector_guard/data.py) `VIRUS_VECTOR_TAXON_MAP`; mirror `data/external/pathogen_vector_group.csv` | From [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md); mirror written by notebook `06` | Tag virus rows; ecological join filter; **panel pathogen explosion** |
-| Vector taxon → `vector_group` | Static reference CSV | `data/external/vector_taxon_groups.csv` | Curated from VectorNet + SPVECTORSURV `scientificName` inventory (notebook `06`) | Tag interim vector rows before aggregate / join |
-| Host → `host_group` aliases | Static reference CSV | `data/external/host_groups.csv` | Curated from virus `host` inventory + VectorNet / global vector taxa seeds (notebook `06b`) | Tag virus interim rows with closed `host_group` (EDA / future label splits; **not** a merge key) |
-| Priority vector taxa (EDA / prep) | Static reference CSV | `data/external/priority_vector_taxa.csv` | Top / competent genera–species per `vector_group` from VectorNet frequency (notebook `06`) | **Locked** closed set for late unit-grain pivot → `vector_count_<feature_slug>` in EDA/prep / `train.py` handoff — **not** merge panel columns |
-| H3 resolution choice | Decision + code constant | This spec + `vector_guard.resolve.H3_RESOLUTION` (`4`) | Density-check notebook `07_h3_resolution_density.ipynb` | `lat/lon` → `h3_cell` |
-| Causal modelling panel | Output contract | `data/03_processed/causal_monthly_panel.parquet` | Notebook `12` + `vector_guard.causal_panel` ([`specs/05`](05-causal-monthly-panel.md)) | `notebooks/02_eda` / `03_features` / `04_modeling` / `train.py` |
-| Species composition (long) | Output contract | `data/03_processed/modelling_panel_species.parquet` | Notebook `10`, from interim vector unit aggregates | Unit × `scientific_name` counts for optional late pivot in EDA/prep |
-| Vectors species-monthly | Output contract | `data/03_processed/vectors_species_monthly.parquet` | Notebook `08d` from `vectors_normalized.parquet` | H3 × month × species effort aggregates for vector-only training / analysis |
-| Virus monthly | Output contract | `data/03_processed/virus_monthly.parquet` | Notebook `09d` from `viruses_normalized.parquet` | H3 × month × pathogen × host detection aggregates for virus-side analysis |
+| Artifact | Consumed here for |
+|----------|-------------------|
+| `countries.csv` | Country → `country_iso2` resolve; VectorNet ISO-2 validation; QA / scope flags |
+| `subnational_locations.csv` | Path B `(country_iso2, region_key \| nuts_id)` → centroid → Tier 1 H3 |
+| `vector_taxon_groups.csv` | Tag interim vectors; arthropod host heuristics |
+| `pathogen_vector_group.csv` | Ecological filter / pathogen explosion (mirror of code map; authority remains [`specs/003`](003-virus-dataset-selection/spec.md) + `VIRUS_VECTOR_TAXON_MAP`) |
+| `host_groups.csv` | Virus interim `host_group` classify (ladder below); not merge notebook `10` |
+| `priority_vector_taxa.csv` | Late EDA/prep pivot only — **not** merge panel columns |
 
-**Out of reference scope (v1):** full NUTS polygon geometry dumps; on-the-fly geocoders for unmatched free-text; committing raw extracts. NUTS **centroids** (and equivalent admin centroids) **are** in scope via `subnational_locations.csv`.
-
-### `countries.csv` — generation rules
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `iso2` | ISO 3166-1 alpha-2 code |
-| `name` | Canonical English short name |
-| `name_aliases` | Pipe- or semicolon-separated alternate spellings seen in virus feeds / VectorNet (e.g. `Czech Republic` / `Czechia`, `Russia` / `Russian Federation`) |
-| `in_vectornet_scope` | Boolean / `0|1` — country appears (or is expected) in VectorNet Europe / Mediterranean coverage; used for QA and optional filters, **not** as the sole training gate |
-| `europe_med` | Boolean / `0|1` — Europe / Mediterranean basin flag for descriptive splits (replaces hardcoded notebook sets) |
-
-Generation process (notebook `notebooks/01_sources/05_reference_countries.ipynb`):
-
-1. Start from a complete ISO 3166-1 alpha-2 list (library or authoritative public table).
-2. Add aliases from unmatched virus `country` tokens (after stripping `Country: region…`) found across all multi-source feeds (ENA, BV-BRC, Pathoplexus, EMPRES-i, ECDC).
-3. Mark `in_vectornet_scope` / `europe_med` from VectorNet country inventory (`02_inspect_vectors`) plus the known VectorNet geographic remit.
-4. Write `data/external/countries.csv` and note row count / alias coverage in a short cell or sidecar note (optional `manifest` fields later).
-
-### `subnational_locations.csv` — generation rules
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `country_iso2` | ISO 3166-1 alpha-2 of the parent country |
-| `region_key` | Normalized match key: lowercased / trimmed region string **or** NUTS/GAUL code (e.g. `emilia-romagna`, `iti43`) |
-| `region_type` | One of `admin1`, `admin2`, `nuts3`, `locality` |
-| `canonical_name` | Human-readable name for QA / docs |
-| `lat` | Representative centroid latitude (WGS84) |
-| `lon` | Representative centroid longitude (WGS84) |
-| `source_authority` | Provenance of the centroid, e.g. `NUTS_2024`, `GADM`, `GeoNames` |
-
-Generation process (same notebook family as countries — `notebooks/01_sources/05_reference_countries.ipynb`, with a dedicated section or follow-on cells for subnational rows):
-
-1. Inventory distinct `(country, subnational_region)` / `nuts_id` values from the virus raw extract (ENA-style `Country: region`, Pathoplexus `division`, BV-BRC place strings, ECDC NUTS3 codes) and optionally VectorNet `higherGeographyID` for Europe consistency.
-2. Normalize to `region_key` under a documented rule (casefold, strip punctuation, map common aliases).
-3. Resolve each key to a trusted centroid from NUTS (Europe), GADM admin1/admin2, or GeoNames—**only** when the administrative scale is comparable to H3 res 4–5 (~50–150 km). Skip or leave unmatched ambiguous micro-localities.
-4. Write `data/external/subnational_locations.csv` (committed). When a free-text region resolves via a secondary candidate, also persist the **original** normalized virus spelling as an alias row (same centroid). Extend curated `REGION_ALIASES` for high-frequency VectorNet-scope misses. Unmatched virus region strings remain country-only until a curated row is added—**never** invent a centroid in `09_clean_viruses` without updating this file. Notebook `09` writes rebuildable `data/02_interim/virus_unmatched_regions.csv` (with `in_vectornet_scope`) to guide follow-up curation.
-
-### `vector_taxon_groups.csv` — generation rules
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `scientific_name` | Exact or normalized vector `scientificName` string (VectorNet bare names and SPVECTORSURV authored forms after normalize) |
-| `vector_group` | One of `mosquito`, `tick`, `biting_midge`, `sandfly` |
-| `notes` | Optional (genus-level rule, uncertain taxa) |
-
-Generation process (notebook `notebooks/01_sources/06_reference_vector_groups.ipynb`):
-
-1. Inventory distinct `scientificName` values from **both** vector raw extracts (VectorNet + SPVECTORSURV).
-2. Map each name (or genus rule) into the four `vector_group` values used by the virus taxonomy table.
-3. Leave unmapped taxa out of the ecological join (or flag for manual review); do not invent a fifth group for v1.
-4. Write `data/external/vector_taxon_groups.csv`.
-
-### `pathogen_vector_group.csv` — generation rules
-
-Committed mirror of the pathogen ↔ `vector_group` map for transparency and merge inputs. **Authoritative source remains** `VIRUS_VECTOR_TAXON_MAP` in [`src/vector_guard/data.py`](../src/vector_guard/data.py) / spec `02`. The CSV must not drift from the code map without an explicit dual update.
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `pathogen_name` | Canonical pathogen name (same vocabulary as the virus extract) |
-| `vector_group` | One of `mosquito`, `tick`, `biting_midge`, `sandfly` |
-
-Generation process (notebook `06`, same family as vector taxon groups):
-
-1. Export one row per entry in `VIRUS_VECTOR_TAXON_MAP`.
-2. Write `data/external/pathogen_vector_group.csv`.
-3. Merge notebook uses this table (or the code map) to **explode** observed vector units to pathogen-long panel rows.
-
-### `host_groups.csv` — generation rules
-
-Committed alias table mapping free-text virus host strings to a closed `host_group` vocabulary. Used only when cleaning viruses into interim rows; merge notebook `10` does **not** read this file in this milestone.
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `host_key` | Normalized match key via `norm_key()` (unique, non-empty) |
-| `host_group` | One of the locked vocabulary values **except** `unknown` (unresolved hosts stay `unknown` at classify time) |
-| `notes` | Provenance tag (e.g. `vectornet_taxon`, `global_vector_genus`, `curated_vertebrate`, `ecdc_token`, `lab_line`) |
-
-**Locked** `host_group` **vocabulary:**
-
-| Value | Meaning |
-|-------|---------|
-| `mosquito`, `tick`, `biting_midge`, `sandfly` | Arthropod vector groups (same names as VectorNet `vector_group`) |
-| `human` | Human / *Homo sapiens* |
-| `livestock` | Non-human domestic mammals (incl. `Domestic - unspecified mammal` and domestic companion mammals) |
-| `bird` | Avian hosts (incl. wild birds and avian outbreak tokens) |
-| `wildlife_mammal` | Wild non-avian mammals |
-| `lab` | Cell lines / culture / clone / vaccine material |
-| `unknown` | Blank, placeholder, or unresolved after the full ladder (not stored as a curated CSV target) |
-
-Generation process (notebook `notebooks/01_sources/06b_reference_host_groups.ipynb`):
-
-1. Inventory distinct `host` / `isolation_source` strings and frequencies from raw `virus_detections.tsv`.
-2. Seed arthropod aliases from `vector_taxon_groups.csv` plus global non-European vector genera / higher taxa present in virus feeds (`Haemaphysalis`, `Amblyomma`, `Ochlerotatus`, `Culicidae`, `Ixodoidea`, …).
-3. Curate high-frequency vertebrate, outbreak-feed (`ecdc_atlas`, `empres_i`), and lab-line aliases into `host_key` → `host_group` rows.
-4. Write `data/external/host_groups.csv` (committed). Assert unique `host_key` and valid `host_group` values. Residual frequent unmatched hosts guide follow-up curation; notebook `09` also writes rebuildable `data/02_interim/virus_unmatched_hosts.csv`.
-
-### `priority_vector_taxa.csv` — generation rules
-
-Closed list of VectorNet taxa used as the **locked modelling feature set** after the EDA/prep unit-grain pivot. Do **not** one-hot all ~200+ `scientific_name` values into the panel, and do **not** substitute a frequency-selected open set for the modelling handoff. Merge does **not** read this file.
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `scientific_name` | Exact VectorNet `scientific_name` string to match (genus- or species-level as published) |
-| `vector_group` | One of `mosquito`, `tick`, `biting_midge`, `sandfly` — must match the taxon’s group in `vector_taxon_groups.csv` |
-| `feature_slug` | Stable snake_case token used as late-pivot column suffix (`vector_count_<feature_slug>`); unique within the file |
-| `notes` | Optional (e.g. frequency rank, competent genus) |
-
-Generation process (notebook `06`):
-
-1. From VectorNet (or interim vectors), rank `scientific_name` frequency **within each** `vector_group`.
-2. Keep roughly **10–15** taxa per group: highest-frequency names plus dominant competent genera that already appear as rows (`Culex`, `Aedes`, `Anopheles`, `Ixodes`, `Culicoides`, `Phlebotomus`, …).
-3. Assign a unique `feature_slug` per row (e.g. `culex_pipiens`, `aedes`, `ixodes_ricinus`).
-4. Write `data/external/priority_vector_taxa.csv` (committed).
-5. At **EDA / prep** (not merge): after filtering the pathogen-long panel, restrict `modelling_panel_species` to those unit keys, pivot this closed set to `vector_count_<feature_slug>` (0 if absent), and left-merge onto pathogen-long rows. Unmatched taxa remain in the long side table and still contribute to panel `vector_detection_count` / `species_richness` at merge.
+**Also owned here (not reference CSVs):** H3 resolution choice + code constant; causal / species / monthly **output** contracts (see locked decisions and sections below).
 
 ### H3 resolution — selection process (not a static dump)
 
@@ -219,7 +88,7 @@ Notebook `07_h3_resolution_density.ipynb` chooses one integer resolution and rec
 
 **Decision (2026-11):** `H3_RESOLUTION = 4`. Under `exact_plus_centroid`, res 4 retains ~3× the hex×month×`vector_group` co-occurring virus rows of res 5 (~128 vs ~45) with stable median occupancy (~3–4 virus detections per occupied cell). Res 5 over-fragments relative to VectorNet coverage. Res 3 was probed as a coarser neighbor (~335 co-occurring rows) but is outside the primary candidate band; production stays at 4. Absolute co-occurrence remains sparse (Europe/Med vector extract vs worldwide virus extract); the **vector-coverage** training filter still applies at merge (any selected interim vector source). Details: [`notebooks/01_sources/07_h3_resolution_density.ipynb`](../notebooks/01_sources/07_h3_resolution_density.ipynb).
 
-**Path B lookup parity (locked):** Runtime `lookup_subnational_centroid` in [`src/vector_guard/resolve.py`](../src/vector_guard/resolve.py) uses the same trailing-first `region_candidate_keys` / `strip_admin_suffix` logic as notebook `05` (comma / `-` / `;` segments). Notebook `05` persists original virus spelling aliases into `subnational_locations.csv` and curated `REGION_ALIASES` for high-frequency VectorNet-scope misses. Unmatched keys go to rebuildable `data/02_interim/virus_unmatched_regions.csv` for follow-up curation—never invent centroids in `09_clean_viruses`.
+**Path B lookup parity (locked):** Runtime `lookup_subnational_centroid` in [`src/vector_guard/resolve.py`](../src/vector_guard/resolve.py) uses the same trailing-first `region_candidate_keys` / `strip_admin_suffix` logic as notebook `05` (comma / `-` / `;` segments). Alias rows / `REGION_ALIASES` curation into `subnational_locations.csv` and the unmatched-region handoff are owned by [`specs/005`](005-reference-external-data/spec.md)—never invent centroids in `09_clean_viruses`.
 
 **Virus date formats (locked):** `parse_collection_sort_key` / `parse_year_month_virus` in [`src/vector_guard/virus_extract.py`](../src/vector_guard/virus_extract.py) and [`src/vector_guard/resolve.py`](../src/vector_guard/resolve.py) accept ISO `YYYY-MM(-DD)`, ENA `dd-Mon-yyyy` / `Mon-yyyy`, and ISO week `YYYY-Www` (Monday of that week → calendar month). Bare years lack month and stay panel-excluded (grain remains `year × month`; season fallback deferred).
 
@@ -283,9 +152,9 @@ flowchart TD
 | Extract viruses | `notebooks/01_sources/03_extract_viruses.ipynb` | `data/01_raw/virus/virus_detections.tsv` + `manifest.json` | Multi-source feeds — contract in [`specs/003`](003-virus-dataset-selection/spec.md) |
 | Source inspect vectors | `notebooks/01_sources/02_inspect_vectors.ipynb` | Insights / cleaning rules only | raw VectorNet (+ SPVECTORSURV when present) |
 | Source inspect viruses | `notebooks/01_sources/04_inspect_viruses.ipynb` | Insights / cleaning rules only | raw viruses |
-| Country + subnational reference | `notebooks/01_sources/05_reference_countries.ipynb` | `data/external/countries.csv`, `data/external/subnational_locations.csv` | ISO list + alias / region / NUTS needs from multi-source extract; unmatched list from `09` |
-| Vector group map + pathogen mirror + priority taxa | `notebooks/01_sources/06_reference_vector_groups.ipynb` | `data/external/vector_taxon_groups.csv`; `pathogen_vector_group.csv`; `priority_vector_taxa.csv` | VectorNet + SPVECTORSURV `scientificName` inventory; `VIRUS_VECTOR_TAXON_MAP` |
-| Host → `host_group` aliases | `notebooks/01_sources/06b_reference_host_groups.ipynb` | `data/external/host_groups.csv` | Virus `host` / `isolation_source` inventory; `vector_taxon_groups.csv`; global vector genus seeds |
+| Country + subnational reference | `notebooks/01_sources/05_reference_countries.ipynb` | `data/external/countries.csv`, `data/external/subnational_locations.csv` | Contract [`specs/005`](005-reference-external-data/spec.md); unmatched list from `09` |
+| Vector group map + pathogen mirror + priority taxa | `notebooks/01_sources/06_reference_vector_groups.ipynb` | `data/external/vector_taxon_groups.csv`; `pathogen_vector_group.csv`; `priority_vector_taxa.csv` | Contract [`specs/005`](005-reference-external-data/spec.md) |
+| Host → `host_group` aliases | `notebooks/01_sources/06b_reference_host_groups.ipynb` | `data/external/host_groups.csv` | Contract [`specs/005`](005-reference-external-data/spec.md) |
 | H3 density check | `07_h3_resolution_density.ipynb` | Decision in this spec + `vector_guard.resolve.H3_RESOLUTION`; no world H3 dump | lat/lon from both sides under exact-only and exact+centroid modes |
 | Clean vectors | `notebooks/01_sources/08_clean_vectors.ipynb` | `data/02_interim/vectors_normalized.parquet` (incl. `source`) | VectorNet + SPVECTORSURV raw + `countries` + optional `subnational_locations` + `vector_taxon_groups` + `H3_RESOLUTION` |
 | Aggregate vectors species-monthly | `notebooks/01_sources/08d_aggregate_vectors_species_monthly.ipynb` | `data/03_processed/vectors_species_monthly.parquet` | `vectors_normalized.parquet` |

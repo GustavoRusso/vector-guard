@@ -32,12 +32,12 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Select and document vector detection source(s) | Done | [`specs/01`](specs/01-vector-dataset-selection.md) — VectorNet primary + SPVECTORSURV secondary |
 | Select and document virus detection source(s) | Done | [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Document spatial join (H3 + subnational centroids) | Done | [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
-| Document reference data + panel pipeline | Done | [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) — multi-source vector interim `source` |
+| Document reference data + panel pipeline | Done | [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) — resolve / DAG / panel; reference CSVs → [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Build vector dataset (geo + time) | Done | Notebooks `01` / `01b` → raw; `08` unions + tags `source` → interim; see [`specs/01`](specs/01-vector-dataset-selection.md) / [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Upgrade virus raw extract (multi-source + taxonomy) | Done | Notebook `03`; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Build virus dataset (geo + time, clean) | Done | Notebook `09` → interim; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
-| Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
-| Pathogen mirror + priority vector taxa reference | Done | Notebook `06` → `pathogen_vector_group.csv`; `priority_vector_taxa.csv` is **EDA/prep** closed late-pivot set (not merge panel columns) |
+| Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/005`](specs/005-reference-external-data/spec.md) |
+| Pathogen mirror + priority vector taxa reference | Done | Notebook `06` → `pathogen_vector_group.csv`; `priority_vector_taxa.csv` is **EDA/prep** closed late-pivot set — [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Species composition side table | Done | Notebook `10` → `modelling_panel_species.parquet` + slim manifest; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/05`](specs/05-causal-monthly-panel.md) |
