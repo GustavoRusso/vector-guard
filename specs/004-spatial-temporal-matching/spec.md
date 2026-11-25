@@ -371,12 +371,13 @@ Country-only virus rows (`geo_precision=country_only`) do **not** invent H3 and 
 #### Vector features (examples)
 
 - Presence / absence or count of detections in the row’s month (`vector_group` aggregates)
-- `species_richness` — distinct VectorNet `scientific_name` values in the unit (on the panel)
-- Species composition via `vectors_species_monthly` (H3 × month × `scientific_name`) — see spec `04`
+- Species composition via `vectors_species_monthly` (H3 × month × `scientific_name`) — causal skeleton input; see [`specs/04`](../04-reference-data-and-panel-pipeline.md) and [`specs/05`](../05-causal-monthly-panel.md)
 - Share of positive vs zero `individualCount` where meaningful
 - Establishment signals when published
 - Sampling effort proxies (`samplingProtocol`, `sampleSizeValue`) when usable
 - A3 zone clock: `first_vector_year` / `first_vector_month` (per cell × `vector_group`)
+
+Do **not** recreate the retired unit-level `species_richness` panel column, long `modelling_panel_species` side table, or late `priority_vector_taxa` → `vector_count_*` pivot path.
 
 #### Caveats
 

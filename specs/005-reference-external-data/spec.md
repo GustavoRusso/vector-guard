@@ -114,7 +114,7 @@ A modeller needs committed scientific_name → `vector_group` and host_key → `
 
 **Uber H3 is not a downloaded master table.** Cell IDs are computed from `(lat, lon)` with the `h3` library at a fixed resolution owned by [`specs/004`](../004-spatial-temporal-matching/spec.md). Do not store a worldwide H3 geometry dump for the join under `data/external/`.
 
-**ISO-2 countries, subnational / NUTS3 centroid lookups, name aliases, vector_group maps, host →** `host_group` **aliases, pathogen ↔ group mirror, and priority vector taxa are reference data** and live under `data/external/`.
+**ISO-2 countries, subnational / NUTS3 centroid lookups, name aliases, vector_group maps, host →** `host_group` **aliases, and the pathogen ↔ group mirror are reference data** and live under `data/external/`. The former `priority_vector_taxa.csv` late-pivot set is **retired** (not reference data).
 
 **Commit policy:** `data/external/` reference CSVs **are committed**.
 
