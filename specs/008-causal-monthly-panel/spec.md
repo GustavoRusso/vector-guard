@@ -1,17 +1,17 @@
 # Feature Specification: Causal Monthly Modelling Panel
 
-**Feature Branch**: `001-causal-monthly-panel`
+**Feature Branch**: `008-causal-monthly-panel`
 
 **Created**: 2026-11-18
 
-**Status**: Complete (implemented 2026-11-20; Speckit SSoT — framed causal monthly panel)
+**Status**: Complete (implemented 2026-11-20; Speckit SSoT — framed causal monthly panel; renumbered 001→008)
 
 **Input**: User description: "Framed modelling panel built only from locked vectors_species_monthly and virus_monthly. Must not use future information relative to each row’s time. This Speckit feature spec.md is the sole living owner."
 
 | Field | Value |
 |-------|-------|
 | Decision date | 2026-11-20 |
-| Spec order | After processed monthlies ([`specs/007`](../007-processed-monthlies/spec.md)); framed modelling handoff |
+| Spec order | After processed monthlies ([`specs/007`](../007-processed-monthlies/spec.md)); framed modelling handoff; directory id **`008-causal-monthly-panel`** (formerly `001-causal-monthly-panel`) |
 | Depends on | [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (monthly aggregates), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (H3 resolution), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) (pathogen↔`vector_group` map) |
 | Canonical owner | **This document** — framed causal monthly panel (grain, TIME-F, host-class labels, history, censoring, artifacts, output column order, consumer rules) |
 | Out of ownership | Monthly aggregate grain / inclusion / full columns → [`specs/007`](../007-processed-monthlies/spec.md); H3 resolution / join principles / A3 → [`specs/004`](../004-spatial-temporal-matching/spec.md); interim resolve → [`specs/006`](../006-interim-resolve-normalize/spec.md); storage ladder / full notebook DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
@@ -19,6 +19,11 @@
 Monthly artifact contracts (grain, inclusion, full columns) are owned solely by [`specs/007`](../007-processed-monthlies/spec.md); this document cites input columns only as causal merge/use rules.
 
 ## Clarifications
+
+### Session 2026-11-26
+
+- Q: When renaming `specs/001-causal-monthly-panel/` to `specs/008-causal-monthly-panel/`, what must be retargeted in the same change? → A: **Option B** — Directory rename + retarget all living pointers (constitution, `AGENTS.md`, `README`, `ROADMAP`, `specs/04`, sibling Speckit specs, feature aids) and code/notebook path comments; documentation/path-only, no behaviour change.
+- Q: After this path renumber to `008-causal-monthly-panel`, how should Speckit/git feature-branch identity be handled? → A: **Option A** — Path-only: stay on the current git branch; Feature Branch header is documentary `008-…`; no new/renamed git branch required for this renumber.
 
 ### Session 2026-11-25
 
@@ -131,7 +136,8 @@ A modeller wants to train or evaluate risk models on the framed causal panel, de
 - **FR-009**: Because grain already includes `scientific_name`, vector effort fields from the species-monthly source MUST attach at that taxon place-month; `vector_group` remains an attribute used for pathogen explosion.
 - **FR-010**: Virus monthly aggregation before label/feature use MUST retain `host_group` as a key dimension: sum `detections_count` within `(h3_cell, year, month, pathogen_name, host_group)`. Aggregation MUST NOT collapse different `host_group` values into one pathogen-only total for the primary label.
 - **FR-011**: The handoff MUST ship with a short manifest at `data/03_processed/causal_monthly_panel_manifest.json` (sources used, grain, feature time rule, host-aware label definition, generation timestamp or rebuild pointer).
-- **FR-012**: This document (`specs/001-causal-monthly-panel/spec.md`) is the **sole** living canonical owner for the framed causal monthly panel contract (grain, TIME-F, host-class labels, history, censoring, artifacts, output column order, consumer rules). Other project docs MUST link here and MUST NOT restate those contracts. The former flat decision file is removed after absorb. Living documentation MUST present causal monthly as the only framed modelling panel. Status MUST remain trackable on the project roadmap.
+- **FR-012**: This document (`specs/008-causal-monthly-panel/spec.md`, formerly `specs/001-causal-monthly-panel/spec.md`) is the **sole** living canonical owner for the framed causal monthly panel contract (grain, TIME-F, host-class labels, history, censoring, artifacts, output column order, consumer rules). Other project docs MUST link here and MUST NOT restate those contracts. The former flat decision file is removed after absorb. Living documentation MUST present causal monthly as the only framed modelling panel. Status MUST remain trackable on the project roadmap.
+- **FR-019**: **Renumber 001→008 (path-only):** The feature directory MUST be `specs/008-causal-monthly-panel/`. The same change MUST retarget all living pointers (constitution, `AGENTS.md`, `README`, `ROADMAP`, `specs/04`, sibling Speckit specs, feature aids) and one-line code/notebook path comments to that path. Historical Speckit aids (`plan.md`, `tasks.md`, `research.md`) MAY keep archival `001` path strings. MUST NOT change notebooks, library behaviour, tests, or data files beyond path-comment updates. Git/Speckit branch rename is **not** required for this renumber; the Feature Branch header is documentary. A matching `008-causal-monthly-panel` git branch MAY be created later when actively developing this feature.
 - **FR-013**: **Right-censoring:** If the inclusive end month (T + 24 calendar months) is after the last available virus monthly year-month, both primary label fields MUST be **null** (unlabeled), `follow_up_complete` MUST be **false**, and the row MUST be kept. Supervised training MUST exclude rows where the chosen primary label is null. The handoff MUST NOT invent a 0/1 label from a partial follow-up window. Audit columns MUST include `label_window_end_year`, `label_window_end_month`, and `follow_up_complete` (true iff end ≤ max virus year-month).
 - **FR-014**: **Host-class labels on fixed grain:** Keep primary key `(h3_cell, year, month, scientific_name, pathogen_name)`. The handoff MUST include at least these two label columns (each 1 / 0 / null per FR-013):
   - **`pathogen_within_2y_vector_host`**: 1 iff any virus monthly detection of this `pathogen_name` in the same `h3_cell` falls in `[T, T+24 calendar months]` with `host_group` equal to the row’s **`vector_group`** (one of `mosquito` \| `tick` \| `biting_midge` \| `sandfly`).
@@ -163,7 +169,8 @@ A modeller wants to train or evaluate risk models on the framed causal panel, de
 - **SC-001**: 100% of audited sample rows (minimum 50 stratified by pathogen) show **no feature** inputs from virus at month T or later, and no vector inputs after T.
 - **SC-002**: For audited sample rows with non-null host-aware primary label(s), each label matches an independent recomputation that requires the same `pathogen_name`, cell, 24-month window, **and** the label’s `host_group` context in 100% of those rows; incomplete follow-up yields nulls and `follow_up_complete == false`.
 - **SC-003**: A second rebuild from the same two source tables matches the published primary-key row count exactly and matches host-aware primary-label positive rates within 0.1 percentage points per pathogen (and per host context as defined).
-- **SC-004**: After the promote, living docs present causal monthly as the sole framed modelling panel; ownership pointers target only this `spec.md`; no competing panel contract is advertised (including in `001/plan.md`, `tasks.md`, `research.md`).
+- **SC-004**: After the promote, living docs present causal monthly as the sole framed modelling panel; ownership pointers target only this `spec.md` under `specs/008-causal-monthly-panel/`; no competing panel contract is advertised (including in this feature’s `plan.md`, `tasks.md`, `research.md`).
+- **SC-008**: After renumber, no living pointer (constitution, `AGENTS.md`, `README`, `ROADMAP`, `specs/04`, sibling Speckit specs, feature aids, code/notebook path comments) still cites `specs/001-causal-monthly-panel/` as the canonical owner.
 - **SC-005**: A modeller can complete a single-pathogen train/evaluate pass using only the causal handoff and one declared host-aware primary label.
 - **SC-006**: Grain, join keys, feature time rule, host-aware labels, audit columns, and output column order are each stated in this `spec.md` and are testable by checklist review in under 15 minutes. No living pointer still treats a deleted flat decision file as owner.
 - **SC-007**: Feature aids (`data-model.md`, `contracts/`, `quickstart.md`) link to this `spec.md` as SSoT and do not redefine grain, TIME-F, labels, column order, or artifact paths.
@@ -177,5 +184,6 @@ A modeller wants to train or evaluate risk models on the framed causal panel, de
 - Host-class buckets follow the locked virus `host_group` vocabulary ([`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md)).
 - v1 past-virus history feature list is locked in FR-015; richer history is out of scope until a later amendment.
 - This promote is **documentation-only**: absorb the locked contract into this `spec.md`, delete the former flat decision file, retarget living pointers, and strip competing-panel wording from **all** repo markdown that mentions it; do not change notebooks, library code, tests, or data files.
+- Renumber **001→008** is **path-only** (FR-019 / SC-008): move the feature directory and retarget living pointers + code/notebook path comments; no behaviour change; no git branch rename required for this renumber.
 - Durable decision record: **this document**. Pipeline DAG / storage ladder remain in [`specs/04`](../04-reference-data-and-panel-pipeline.md) (link only for causal contract).
 - Rebuild how-to: [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) (notebook `12`) and [`quickstart.md`](quickstart.md) (link only; contract lives here).

@@ -1,6 +1,6 @@
 # Quickstart: Validate Causal Monthly Panel
 
-**Feature**: `001-causal-monthly-panel`  
+**Feature**: `008-causal-monthly-panel`  
 **SSoT**: [spec.md](./spec.md)  
 **Contract aid**: [contracts/causal-panel-schema.md](./contracts/causal-panel-schema.md)  
 **Data model aid**: [data-model.md](./data-model.md)
