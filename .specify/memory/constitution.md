@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0
+- Version change: 1.1.0 → 1.1.1
 - Modified principles:
-  - I. Canonical Single Source of Truth — living owners: `specs/01`–`06`; EDA how-to → primary notebook (not stage README)
+  - I. Canonical Single Source of Truth — virus feeds / taxonomy owner is `specs/003-virus-dataset-selection/spec.md` (standalone `specs/02-virus-dataset-selection.md` removed)
 - Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
-- Rationale (2026-11-25): Feature `002-causal-panel-eda` clarification B — EDA stage how-to lives in `notebooks/02_eda/01_causal_panel_eda.ipynb`; decisions in `specs/06-eda-findings.md`. Other stages keep `notebooks/*/README.md` runbooks.
+- Rationale (2026-11-25): Feature `003-virus-dataset-selection` clarify — absorb former `specs/02` into Speckit feature SSoT; leave `001` / `002` Speckit dirs untouched.
 -->
 
 # Vector Guard Constitution
@@ -22,11 +22,13 @@ contract, decision table, or grain definition.
 - Canonical doc **defines**; non-canonical docs **link**.
 - To change a concept, edit the canonical owner first; then fix links elsewhere.
 - Living owners: `README.md` (problem / layout / run), `ROADMAP.md` (status),
-  `specs/01`–`06` (dataset, panel, and EDA-finding decisions, including causal
-  monthly handoff and `specs/06-eda-findings.md`),
-  stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
-  `04_modeling`; **EDA exception** — how-to for `02_eda` lives in the primary
-  notebook `notebooks/02_eda/01_causal_panel_eda.ipynb` (no stage README).
+  `specs/01-vector-dataset-selection.md` (vectors),
+  `specs/003-virus-dataset-selection/spec.md` (virus feeds / taxonomy / raw schema),
+  `specs/03`–`06` (spatial-temporal join, panel pipeline, causal monthly handoff,
+  EDA findings), stage how-to: `notebooks/*/README.md` for `01_sources` /
+  `03_features` / `04_modeling`; **EDA exception** — how-to for `02_eda` lives
+  in the primary notebook `notebooks/02_eda/01_causal_panel_eda.ipynb` (no stage
+  README).
 
 Rationale: Duplicate definitions drift and agents treat conflicting text as
 equally authoritative.
@@ -137,4 +139,4 @@ development and agent behavior.
   and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
   notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25
+**Version**: 1.1.1 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25

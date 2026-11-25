@@ -1,7 +1,7 @@
 """Normalize and deduplicate multi-source virus detection extracts.
 
 Helpers for ``notebooks/01_sources/03_extract_viruses.ipynb`` that implement the unified
-raw schema and merge rules from ``specs/02-virus-dataset-selection.md``.
+raw schema and merge rules from ``specs/003-virus-dataset-selection/spec.md``.
 """
 
 from __future__ import annotations

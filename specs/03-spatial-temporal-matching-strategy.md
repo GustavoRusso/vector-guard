@@ -7,7 +7,7 @@ Design specification for joining **virus detections** (multi-source extract unde
 | Status | Design locked through merge (`07`–`12`); `H3_RESOLUTION=4`; **framed modelling** = causal monthly panel ([`specs/05`](05-causal-monthly-panel.md)); A3 zone clock retained for species unit construction; long species composition + late priority pivot |
 | Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (A3 zone eligibility); 2026-11 (long species side table + late priority pivot); 2026-11 (causal monthly panel / host-class 2y labels) |
 | Spec order | `03` (after vector and virus source selection) |
-| Depends on | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) |
+| Depends on | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) |
 
 ## Purpose
 
@@ -22,9 +22,9 @@ This document is the decision record for *how* the join works (tiers, Path A/B, 
 | Side | Source | Key raw fields |
 |------|--------|----------------|
 | Vectors | VectorNet DwC-A (`data/01_raw/vector/occurrence.txt`) | `scientificName`, `countryCode` (or derived from `higherGeographyID`), `higherGeographyID`, `decimalLatitude`, `decimalLongitude`, `eventDate`, `individualCount`, sampling effort fields; optional `dynamicProperties` when present |
-| Viruses | Multi-source extract (`data/01_raw/virus/virus_detections.tsv`) — see [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) | `source`, `pathogen_name` / `tax_id`, `country`, `subnational_region`, `nuts_id`, `lat`, `lon`, `coord_source`, `collection_date`, `host`, `isolation_source`, accessions |
+| Viruses | Multi-source extract (`data/01_raw/virus/virus_detections.tsv`) — see [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) | `source`, `pathogen_name` / `tax_id`, `country`, `subnational_region`, `nuts_id`, `lat`, `lon`, `coord_source`, `collection_date`, `host`, `isolation_source`, accessions |
 
-Pathogen ↔ vector-group mapping is defined in [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) (target virus taxonomy table).
+Pathogen ↔ vector-group mapping is defined in [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) (target virus taxonomy table).
 
 ## High-level flow
 
@@ -234,7 +234,7 @@ Sparse VectorNet rows may embed pathogen JSON (e.g. `{"pathogen": "West Nile vir
 - Optional **validation** against multi-source pathogen-specific labels in overlapping H3 / country units, or
 - Enrichment flags
 
-They are **not** a substitute for the multi-source virus dataset in [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md).
+They are **not** a substitute for the multi-source virus dataset in [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md).
 
 ## Non-goals (this strategy)
 
@@ -253,7 +253,7 @@ Join design from this spec is implemented through reference, H3 density, clean, 
 | Path | Role |
 |------|------|
 | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md) | VectorNet source |
-| [`specs/02-virus-dataset-selection.md`](02-virus-dataset-selection.md) | Multi-source virus feeds + pathogen ↔ vector_group table |
+| [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) | Multi-source virus feeds + pathogen ↔ vector_group table |
 | [`specs/04-reference-data-and-panel-pipeline.md`](04-reference-data-and-panel-pipeline.md) | Reference data (incl. subnational centroids, priority taxa), resolve steps, merge modelling panel |
 | [`README.md`](../README.md) | Intended approach (join to common geo–temporal units) |
 | [`ROADMAP.md`](../ROADMAP.md) | Build status (data foundation Done; EDA / models next) |

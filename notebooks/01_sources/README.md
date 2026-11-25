@@ -15,7 +15,7 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | Spec | Topic |
 |------|-------|
 | [`specs/01`](../../specs/01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
-| [`specs/02`](../../specs/02-virus-dataset-selection.md) | Multi-source virus extract |
+| [`specs/003`](../../specs/003-virus-dataset-selection/spec.md) | Multi-source virus extract |
 | [`specs/03`](../../specs/03-spatial-temporal-matching-strategy.md) | Spatial–temporal join |
 | [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Reference data, resolve, species side table, monthly aggregates |
 | [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
@@ -49,7 +49,7 @@ Run in order when rebuilding from scratch (or re-run from the step that changed)
 
 ## Refresh raw extracts
 
-Raw extracts under `data/01_raw/` are not committed. Source URLs, licenses, and schema: [`specs/01`](../../specs/01-vector-dataset-selection.md) (vectors), [`specs/02`](../../specs/02-virus-dataset-selection.md) (viruses).
+Raw extracts under `data/01_raw/` are not committed. Source URLs, licenses, and schema: [`specs/01`](../../specs/01-vector-dataset-selection.md) (vectors), [`specs/003`](../../specs/003-virus-dataset-selection/spec.md) (viruses).
 
 ```bash
 # Wipes and replaces data/01_raw/vector/
