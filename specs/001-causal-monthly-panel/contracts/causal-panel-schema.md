@@ -8,10 +8,10 @@
 
 ## Inputs (read-only)
 
-| Path | Required columns |
-|------|------------------|
-| `data/03_processed/vectors_species_monthly.parquet` | `h3_cell`, `year`, `month`, `scientific_name`, `vector_group`, `individual_count`, `observation_count`, `sampling_protocol_count` |
-| `data/03_processed/virus_monthly.parquet` | `h3_cell`, `year`, `month`, `pathogen_name`, `host_group`, `detections_count` |
+| Path | Notes |
+|------|-------|
+| `data/03_processed/vectors_species_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/05`](../../05-causal-monthly-panel.md) |
+| `data/03_processed/virus_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/05`](../../05-causal-monthly-panel.md) |
 | Pathogen↔group map | `VIRUS_VECTOR_TAXON_MAP` or `data/external/pathogen_vector_group.csv` |
 
 MUST NOT read `modelling_panel.parquet` or interim raw tables as merge inputs.

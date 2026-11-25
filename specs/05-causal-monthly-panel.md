@@ -1,7 +1,7 @@
 # Causal monthly modelling panel
 
 Decision record for the **framed** causal monthly modelling handoff built only from locked
-`vectors_species_monthly` and `virus_monthly`.
+`vectors_species_monthly` and `virus_monthly`. Monthly artifact contracts (grain, inclusion, full columns) are owned solely by [`specs/007-processed-monthlies/spec.md`](007-processed-monthlies/spec.md); this file cites input columns only as causal merge/use rules.
 
 | Field | Value |
 |-------|-------|
@@ -15,8 +15,8 @@ Decision record for the **framed** causal monthly modelling handoff built only f
 
 | Role | Path |
 |------|------|
-| Input | `data/03_processed/vectors_species_monthly.parquet` |
-| Input | `data/03_processed/virus_monthly.parquet` |
+| Input | `data/03_processed/vectors_species_monthly.parquet` — contract [`specs/007`](007-processed-monthlies/spec.md) |
+| Input | `data/03_processed/virus_monthly.parquet` — contract [`specs/007`](007-processed-monthlies/spec.md) |
 | Reference | `VIRUS_VECTOR_TAXON_MAP` / `data/external/pathogen_vector_group.csv` |
 | Output | `data/03_processed/causal_monthly_panel.parquet` |
 | Manifest | `data/03_processed/causal_monthly_panel_manifest.json` |
@@ -27,9 +27,9 @@ Writers MUST use **only** the locked monthly aggregates (+ pathogen↔`vector_gr
 ## Grain and join keys
 
 - **Primary key:** `(h3_cell, year, month, scientific_name, pathogen_name)`
-- **Vector skeleton:** `(h3_cell, year, month, scientific_name)` with attribute `vector_group` and effort fields `individual_count`, `observation_count`, `sampling_protocol_count`
+- **Vector skeleton:** `(h3_cell, year, month, scientific_name)` with attribute `vector_group` and effort fields `individual_count`, `observation_count`, `sampling_protocol_count` (column meanings: [`specs/007`](007-processed-monthlies/spec.md))
 - **Pathogen explode (full factorial):** all pathogens mapped to the row’s `vector_group`; vector groups with no mapped pathogens produce no rows
-- **Virus attach:** same `h3_cell` + `pathogen_name`; compare virus `(year, month)` to clock T; pre-aggregate virus to `(h3_cell, year, month, pathogen_name, host_group)` summing `detections_count` (drop empty `h3_cell` / `pathogen_name`)
+- **Virus attach:** same `h3_cell` + `pathogen_name`; compare virus `(year, month)` to clock T; pre-aggregate virus to `(h3_cell, year, month, pathogen_name, host_group)` summing `detections_count` (drop empty `h3_cell` / `pathogen_name`; monthly source contract: [`specs/007`](007-processed-monthlies/spec.md))
 - **Training eligibility:** vector-covered place-months only (virus-only cells excluded from the skeleton)
 
 ## Feature time rule (TIME-F)

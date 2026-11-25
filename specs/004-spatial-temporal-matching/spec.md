@@ -347,9 +347,9 @@ Framed supervised rows are defined in [`specs/05-causal-monthly-panel.md`](../05
 
 Construction outline (canonical detail in `specs/05`):
 
-1. Start from locked `vectors_species_monthly` (H3 × month × species effort).
+1. Start from locked `vectors_species_monthly` ([`specs/007`](../007-processed-monthlies/spec.md)).
 2. Explode onto every `pathogen_name` mapped to the row’s `vector_group` in `VIRUS_VECTOR_TAXON_MAP`.
-3. Attach host-class labels and history from locked `virus_monthly` under TIME-F (features strictly before T; labels in `[T, T+24]`).
+3. Attach host-class labels and history from locked `virus_monthly` ([`specs/007`](../007-processed-monthlies/spec.md)) under TIME-F (features strictly before T; labels in `[T, T+24]` — [`specs/05`](../05-causal-monthly-panel.md)).
 
 Do **not** synthesize empty calendar months after the first vector hit; skeletons stay observed vector months. Group-level “any virus in `vector_group`” labels are **not** part of the framed panel.
 
@@ -371,7 +371,7 @@ Country-only virus rows (`geo_precision=country_only`) do **not** invent H3 and 
 #### Vector features (examples)
 
 - Presence / absence or count of detections in the row’s month (`vector_group` aggregates)
-- Species composition via `vectors_species_monthly` (H3 × month × `scientific_name`) — causal skeleton input; see [`specs/007`](../007-processed-monthlies/spec.md) and [`specs/05`](../05-causal-monthly-panel.md)
+- Species composition via `vectors_species_monthly` — causal skeleton input; contracts [`specs/007`](../007-processed-monthlies/spec.md) / [`specs/05`](../05-causal-monthly-panel.md)
 - Share of positive vs zero `individualCount` where meaningful
 - Establishment signals when published
 - Sampling effort proxies (`samplingProtocol`, `sampleSizeValue`) when usable

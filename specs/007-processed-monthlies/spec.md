@@ -23,6 +23,7 @@
 - Q: Where is the single source of truth for processed monthly aggregates (`vectors_species_monthly` / `virus_monthly`)? → A: This Speckit feature. Absorb locked “Vectors species-monthly” / “Virus monthly” decisions and the full “Processed aggregates (from interim)” section from [`specs/04`](../04-reference-data-and-panel-pipeline.md); leave `specs/04` as short pointers for that topic (no dual owners).
 - Q: Must notebooks, code, or data files change? → A: No — documentation-only absorb; as-built behaviour stays locked.
 - Q: Are these monthlies only causal-panel intermediates? → A: No — they are **reusable products**: required inputs to the causal panel ([`specs/05`](../05-causal-monthly-panel.md)) and valuable as standalone analysis / feature inputs.
+- Q: Outside this feature, what may other specs still say about `vectors_species_monthly` / `virus_monthly`? → A: Paths/names + link here; consumers may cite columns they use in *their* contract, but must not redefine monthly grain, inclusion rules, or full column tables (clarify Option B).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,14 +87,14 @@ An analyst needs the same locked monthlies as standalone analysis / feature inpu
 
 ### Functional Requirements
 
-- **FR-001**: This document MUST be the sole living canonical owner for processed monthly aggregates (`vectors_species_monthly.parquet` / `virus_monthly.parquet` — grain, inclusion rules, columns, helpers, producer notebooks `08d` / `09d`). Other docs MUST link here and MUST NOT restate those contracts. **No implementation code, notebook behaviour, or data file contents are changed by this documentation absorb.**
+- **FR-001**: This document MUST be the sole living canonical owner for processed monthly aggregates (`vectors_species_monthly.parquet` / `virus_monthly.parquet` — grain, inclusion rules, full column contracts, helpers, producer notebooks `08d` / `09d`). **No implementation code, notebook behaviour, or data file contents are changed by this documentation absorb.**
 - **FR-002**: Vectors species-monthly MUST follow [Vectors species-monthly contract](#vectors-species-monthly-contract-vectors_species_monthlyparquet): additive H3-only training / analysis aggregate from interim vectors; grain `(h3_cell, year, month, scientific_name, vector_group)`; path `data/03_processed/vectors_species_monthly.parquet`; producer notebook `08d` + helper `vector_guard.vectors_agg.aggregate_vectors_species_monthly`.
 - **FR-003**: Virus monthly MUST follow [Virus monthly contract](#virus-monthly-contract-virus_monthlyparquet): additive H3-only analysis aggregate from interim viruses; grain `(h3_cell, country_iso2, year, month, pathogen_name, host_group, host)`; path `data/03_processed/virus_monthly.parquet`; producer notebook `09d` + helper `vector_guard.virus_agg.aggregate_virus_monthly`.
 - **FR-004**: Both monthlies MUST be treated as **reusable products**: required inputs to the causal panel ([`specs/05`](../05-causal-monthly-panel.md)) and valid standalone analysis / feature inputs. Consumers MUST NOT invent parallel aggregates with different grain or inclusion rules.
 - **FR-005**: Neither monthly MUST perform pathogen explode, panel label construction, or Tier-2 country-only aggregation (those remain with [`specs/05`](../05-causal-monthly-panel.md) / join principles in [`specs/004`](../004-spatial-temporal-matching/spec.md)).
 - **FR-006**: Interim input schemas and resolve ladders MUST defer to [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md). Locked `H3_RESOLUTION` and join / A3 principles MUST defer to [`specs/004`](../004-spatial-temporal-matching/spec.md). Reference CSV contracts MUST defer to [`specs/005`](../005-reference-external-data/spec.md).
 - **FR-007**: Storage ladder, full `01`–`12` notebook DAG, pipeline-scope orchestration, and retired pathogen-long / species side-table decisions MUST remain out of ownership (link only) in [`specs/04`](../04-reference-data-and-panel-pipeline.md) until a later extract.
-- **FR-008**: [`specs/04`](../04-reference-data-and-panel-pipeline.md) MUST keep only short pointers for monthly-aggregate topics after absorb (locked-decision rows + Processed aggregates section → this feature). Dual ownership of monthly grain / columns is forbidden.
+- **FR-008**: Other project docs MAY name monthly paths / artifact names and MUST link here. They MAY cite individual columns they consume when defining *their own* contracts (e.g. causal merge). They MUST NOT redefine monthly grain, inclusion rules, or full column tables. [`specs/04`](../04-reference-data-and-panel-pipeline.md) keeps short pointers only for monthly topics. Dual ownership of monthly grain / inclusion / full columns is forbidden.
 
 ### Key Entities
 
@@ -106,7 +107,7 @@ An analyst needs the same locked monthlies as standalone analysis / feature inpu
 
 ### Measurable Outcomes
 
-- **SC-001**: An auditor can name exactly one canonical document for processed monthly aggregates (this spec); [`specs/04`](../04-reference-data-and-panel-pipeline.md) does not restate monthly grain / inclusion / column contracts.
+- **SC-001**: An auditor can name exactly one canonical document for processed monthly aggregates (this spec); other specs do not redefine monthly grain / inclusion / full column contracts (paths + links + consumer column citations only).
 - **SC-002**: 100% of locked “Vectors species-monthly” / “Virus monthly” decision content and the former “Processed aggregates (from interim)” section from `specs/04` are recorded here without behaviour change.
 - **SC-003**: Living pointers (`AGENTS.md`, constitution living-owners, `notebooks/01_sources/README.md`, Related / Out-of-ownership in `004` / `005` / `006` / `05`) attribute monthly aggregates to this feature rather than to `specs/04`.
 - **SC-004**: Both parquet paths remain independently loadable as reusable products for causal merge and for standalone analysis / feature work.

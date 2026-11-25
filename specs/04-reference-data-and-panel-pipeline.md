@@ -167,8 +167,8 @@ The pathogen-long supervised table formerly written by notebook `10` (`modelling
 | Path | Role |
 |------|------|
 | `data/03_processed/causal_monthly_panel.parquet` | **Framed** modelling handoff — [`specs/05`](05-causal-monthly-panel.md) |
-| `data/03_processed/vectors_species_monthly.parquet` | H3 × month × species vector effort aggregate — [`specs/007`](007-processed-monthlies/spec.md) |
-| `data/03_processed/virus_monthly.parquet` | H3 × month × pathogen × host detection aggregate — [`specs/007`](007-processed-monthlies/spec.md) |
+| `data/03_processed/vectors_species_monthly.parquet` | Locked monthly aggregate — [`specs/007`](007-processed-monthlies/spec.md) |
+| `data/03_processed/virus_monthly.parquet` | Locked monthly aggregate — [`specs/007`](007-processed-monthlies/spec.md) |
 
 Consumers: `notebooks/02_eda/` / `03_features/` / `04_modeling/` / `train.py` load the **causal** panel ([`specs/05`](05-causal-monthly-panel.md)) with a declared `pathogen_within_2y_*` target.
 

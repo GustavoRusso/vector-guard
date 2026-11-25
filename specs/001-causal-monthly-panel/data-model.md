@@ -7,30 +7,11 @@
 
 ### 1. VectorsSpeciesMonthly (input, locked)
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `h3_cell` | string | H3 at project resolution |
-| `year` | int | |
-| `month` | int | 1–12 |
-| `scientific_name` | string | Taxon |
-| `vector_group` | string | `mosquito` \| `tick` \| `biting_midge` \| `sandfly` |
-| `individual_count` | number | Effort |
-| `observation_count` | number | Effort |
-| `sampling_protocol_count` | number | Effort |
-
-**PK**: `(h3_cell, year, month, scientific_name, vector_group)` as produced by notebook `08d`.
+**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`vectors_species_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes keys + effort fields named in [`specs/05`](../05-causal-monthly-panel.md).
 
 ### 2. VirusMonthly (input, locked)
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `h3_cell` | string | |
-| `country_iso2` | string | Not a join key for causal panel |
-| `year`, `month` | int | |
-| `pathogen_name` | string | |
-| `host_group` | string | Closed vocabulary |
-| `host` | string | Dropped after host_group agg |
-| `detections_count` | number | |
+**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`virus_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes columns named in [`specs/05`](../05-causal-monthly-panel.md) (incl. host-group attach).
 
 ### 3. VirusMonthlyHostAgg (derived)
 
