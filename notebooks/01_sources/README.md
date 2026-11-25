@@ -18,7 +18,8 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/003`](../../specs/003-virus-dataset-selection/spec.md) | Multi-source virus extract |
 | [`specs/004`](../../specs/004-spatial-temporal-matching/spec.md) | Spatial–temporal join (incl. H3 resolution) |
 | [`specs/005`](../../specs/005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
-| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Resolve, species side table, monthly aggregates, pipeline DAG |
+| [`specs/006`](../../specs/006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (notebooks `08` / `09`) |
+| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Species side table, monthly aggregates, pipeline DAG |
 | [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 

@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.2 → 1.1.3
+- Version change: 1.1.3 → 1.1.4
 - Modified principles:
-  - I. Canonical Single Source of Truth — add `specs/005-reference-external-data/spec.md` as owner of committed `data/external/` reference tables; `specs/04` remains panel / resolve / pipeline
+  - I. Canonical Single Source of Truth — add `specs/006-interim-resolve-normalize/spec.md` as owner of interim resolve & normalize (08/09); `specs/04` retains monthlies / species / DAG until later extract
 - Added sections: none
 - Removed sections: none
-- Follow-up TODOs: none
-- Rationale (2026-11-25): Feature `005-reference-external-data` specify — absorb reference-data contracts from `specs/04` into Speckit feature SSoT; do not leave dual owners for that topic.
+- Follow-up TODOs: none (absorbed resolve sections in `specs/04` pointer-thinned to `specs/006` on 2026-11-25)
+- Rationale (2026-11-25): Feature `006-interim-resolve-normalize` specify — absorb interim-resolve contracts from `specs/04` into Speckit feature SSoT; do not leave dual owners for that topic.
 -->
 
 # Vector Guard Constitution
@@ -26,7 +26,8 @@ contract, decision table, or grain definition.
   `specs/003-virus-dataset-selection/spec.md` (virus feeds / taxonomy / raw schema),
   `specs/004-spatial-temporal-matching/spec.md` (spatial-temporal join),
   `specs/005-reference-external-data/spec.md` (`data/external/` reference tables),
-  `specs/04`–`06` (panel pipeline / resolve, causal monthly handoff, EDA findings),
+  `specs/006-interim-resolve-normalize/spec.md` (interim resolve & normalize),
+  `specs/04`–`06` (remaining panel pipeline / monthlies / species / DAG, causal monthly handoff, EDA findings),
   stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
   `04_modeling`; **EDA exception** — how-to for `02_eda` lives in the primary
   notebook `notebooks/02_eda/01_causal_panel_eda.ipynb` (no stage README).
@@ -142,4 +143,4 @@ development and agent behavior.
   and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
   notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.1.3 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25
+**Version**: 1.1.4 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25

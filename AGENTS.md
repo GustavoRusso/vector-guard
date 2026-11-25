@@ -48,7 +48,8 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Virus taxonomy / pathogen↔group | [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) (+ code `VIRUS_VECTOR_TAXON_MAP`) |
 | Spatial-temporal join (tiers, Path A/B, A3, H3 res) | [`specs/004-spatial-temporal-matching/spec.md`](specs/004-spatial-temporal-matching/spec.md) |
 | Reference / master / lookup tables (`data/external/`) | [`specs/005-reference-external-data/spec.md`](specs/005-reference-external-data/spec.md) |
-| Panel contract, resolve, pipeline | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
+| Interim resolve & normalize (08/09) | [`specs/006-interim-resolve-normalize/spec.md`](specs/006-interim-resolve-normalize/spec.md) |
+| Panel contract, monthlies, species, pipeline DAG | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
 | EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
 | Stage how-to (commands, notebook order) | `notebooks/*/README.md` for `01_sources` / `03_features` / `04_modeling`; **EDA**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (no stage README) |

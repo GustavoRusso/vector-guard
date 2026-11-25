@@ -14,7 +14,7 @@
 | Spec order | After vector / virus source selection and spatial-temporal matching strategy; alongside (not replacing) the panel pipeline contract in [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Canonical owner | **This document** (`specs/005-reference-external-data/spec.md`) — what counts as reference data under `data/external/`, commit policy, and per-artifact path / columns / generation / consume |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders, interim schemas, monthly aggregates, species side table, notebook DAG for clean/merge → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthly aggregates, species side table, notebook DAG for clean/merge → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
 
 ## Clarifications
 
@@ -92,12 +92,12 @@ A feature-prep practitioner needs a committed closed list of priority vector tax
 - **FR-003**: The system MUST NOT treat the following as reference data under `data/external/`: worldwide H3 geometry dumps; full NUTS polygon geometry dumps; live / on-the-fly geocoders for unmatched free-text; raw extracts (those stay under `data/01_raw/` and are not committed).
 - **FR-004**: Uber H3 MUST NOT be a downloaded master table. Cell IDs are computed from `(lat, lon)` at a fixed resolution. This feature only notes that H3 is computed; selection narrative and code constant remain owned by [`specs/004`](../004-spatial-temporal-matching/spec.md).
 - **FR-005**: `countries.csv` MUST follow the column contract and generation process in [`countries.csv`](#countriescsv).
-- **FR-006**: `subnational_locations.csv` MUST follow the column contract and generation / curation process in [`subnational_locations.csv`](#subnational_locationscsv), including alias rows for original virus spellings and the unmatched-region curation handoff from `data/02_interim/virus_unmatched_regions.csv`. Resolve ladders themselves MUST remain defined in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+- **FR-006**: `subnational_locations.csv` MUST follow the column contract and generation / curation process in [`subnational_locations.csv`](#subnational_locationscsv), including alias rows for original virus spellings and the unmatched-region curation handoff from `data/02_interim/virus_unmatched_regions.csv`. Resolve ladders themselves MUST remain defined in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md).
 - **FR-007**: `vector_taxon_groups.csv` MUST map scientific names from VectorNet + SPVECTORSURV inventories to `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} per [`vector_taxon_groups.csv`](#vector_taxon_groupscsv).
 - **FR-008**: `pathogen_vector_group.csv` MUST be a committed mirror only. Authoritative pathogen↔`vector_group` remains `VIRUS_VECTOR_TAXON_MAP` in `src/vector_guard/data.py` and [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md). The CSV MUST NOT drift from the code map without an explicit dual update ([`pathogen_vector_group.csv`](#pathogen_vector_groupcsv)).
 - **FR-009**: `host_groups.csv` MUST map `host_key` → locked `host_group` vocabulary **except** `unknown`, which is a classify-time residual and MUST NOT be a curated CSV target ([`host_groups.csv`](#host_groupscsv)).
 - **FR-010**: `priority_vector_taxa.csv` MUST be the locked closed late-pivot feature set (`feature_slug`); MUST NOT be merge panel columns; merge notebook `10` MUST NOT read it ([`priority_vector_taxa.csv`](#priority_vector_taxacsv)).
-- **FR-011**: Generation notebooks MUST be `05_reference_countries.ipynb` (countries + subnational), `06_reference_vector_groups.ipynb` (taxon groups + pathogen mirror + priority taxa), and `06b_reference_host_groups.ipynb` (host groups). Consumers are documented at one-line level per artifact; full resolve / merge contracts stay in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+- **FR-011**: Generation notebooks MUST be `05_reference_countries.ipynb` (countries + subnational), `06_reference_vector_groups.ipynb` (taxon groups + pathogen mirror + priority taxa), and `06b_reference_host_groups.ipynb` (host groups). Consumers are documented at one-line level per artifact; full interim resolve contracts stay in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); merge / monthlies / species contracts stay in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
 - **FR-012**: This document is the **sole** living canonical owner for `data/external/` reference artifacts and how they are generated. Other project docs MUST link here and MUST NOT restate column / generation contracts. [`specs/04`](../04-reference-data-and-panel-pipeline.md) keeps a short pointer + consume list only for this topic. **No implementation code, notebook behaviour, or data file contents are changed by this documentation absorb.**
 
 ### Key Entities
@@ -193,7 +193,7 @@ Generation process (same notebook family as countries — `notebooks/01_sources/
 3. Resolve each key to a trusted centroid from NUTS (Europe), GADM admin1/admin2, or GeoNames—**only** when the administrative scale is comparable to H3 res 4–5 (~50–150 km). Skip or leave unmatched ambiguous micro-localities.
 4. Write `data/external/subnational_locations.csv` (committed). When a free-text region resolves via a secondary candidate, also persist the **original** normalized virus spelling as an alias row (same centroid). Extend curated `REGION_ALIASES` for high-frequency VectorNet-scope misses. Unmatched virus region strings remain country-only until a curated row is added—**never** invent a centroid in `09_clean_viruses` without updating this file.
 
-**Curation handoff (not a resolve-ladder redefine):** notebook `09` writes rebuildable `data/02_interim/virus_unmatched_regions.csv` (with `in_vectornet_scope`) to guide follow-up curation back into this file / aliases. Field-by-field Path B lookup ladders remain in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+**Curation handoff (not a resolve-ladder redefine):** notebook `09` writes rebuildable `data/02_interim/virus_unmatched_regions.csv` (with `in_vectornet_scope`) to guide follow-up curation back into this file / aliases. Field-by-field Path B lookup ladders remain in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md).
 
 **Consumes:** virus region inventory; NUTS / GADM / GeoNames centroids; unmatched list from `09`.  
 **Consumed by:** virus (and optional vector) clean / resolve for Path B centroid → H3.
@@ -270,7 +270,7 @@ Generation process (notebook `notebooks/01_sources/06b_reference_host_groups.ipy
 4. Write `data/external/host_groups.csv` (committed). Assert unique `host_key` and valid `host_group` values. Residual frequent unmatched hosts guide follow-up curation; notebook `09` also writes rebuildable `data/02_interim/virus_unmatched_hosts.csv`.
 
 **Consumes:** virus host / isolation_source inventory; `vector_taxon_groups.csv`; global vector genus seeds.  
-**Consumed by:** virus clean (`09`) to write interim `host_group`; classify-time ladder details remain in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+**Consumed by:** virus clean (`09`) to write interim `host_group`; classify-time ladder details remain in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md).
 
 ### `priority_vector_taxa.csv`
 
@@ -300,7 +300,8 @@ Generation process (notebook `06`):
 
 | Path | Role relative to this feature |
 |------|-------------------------------|
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Panel / resolve / DAG owner; short pointer to this spec for `data/external/` |
+| [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (consumes these lookups; owns classify / Path B ladders) |
+| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Monthlies / species / DAG owner; short pointer to this spec for `data/external/` |
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join strategy that consumes subnational centroids / group maps |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Pathogen taxonomy authority mirrored by `pathogen_vector_group.csv` |
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector source inventories feeding taxon mapping |
