@@ -1,14 +1,14 @@
 # Data Model: Causal Panel Exploratory Data Analysis
 
 **Feature**: `002-causal-panel-eda` | **Date**: 2026-11-24  
-**Panel contract (SSoT)**: [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md)  
+**Panel contract (SSoT)**: [`specs/001-causal-monthly-panel/spec.md`](../001-causal-monthly-panel/spec.md)  
 **EDA decisions (SSoT)**: [`specs/06-eda-findings.md`](../06-eda-findings.md) — created during implement; this file must not diverge
 
 ## Entities
 
 ### 1. CausalMonthlyPanelRow (input, locked)
 
-Owned by `specs/05`. EDA consumes rows as-is.
+Owned by `specs/001`. EDA consumes rows as-is.
 
 **PK**: `(h3_cell, year, month, scientific_name, pathogen_name)`
 

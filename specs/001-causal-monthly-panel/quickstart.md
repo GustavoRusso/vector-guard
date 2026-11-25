@@ -1,8 +1,9 @@
 # Quickstart: Validate Causal Monthly Panel
 
 **Feature**: `001-causal-monthly-panel`  
-**Contract**: [contracts/causal-panel-schema.md](./contracts/causal-panel-schema.md)  
-**Data model**: [data-model.md](./data-model.md)
+**SSoT**: [spec.md](./spec.md)  
+**Contract aid**: [contracts/causal-panel-schema.md](./contracts/causal-panel-schema.md)  
+**Data model aid**: [data-model.md](./data-model.md)
 
 ## Prerequisites
 
@@ -52,7 +53,7 @@ Re-run the notebook; expect identical `row_count` and positive rates within 0.1 
 3. Keep rows with `follow_up_complete` and non-null chosen label.
 4. Record panel id + 24-calendar-month horizon in run notes.
 
-See also [`notebooks/04_modeling/README.md`](../../notebooks/04_modeling/README.md) § Causal panel consumer and [`specs/05`](../05-causal-monthly-panel.md).
+See also [`notebooks/04_modeling/README.md`](../../notebooks/04_modeling/README.md) § Causal panel consumer and [`spec.md`](spec.md).
 
 ## Out of scope for this quickstart
 

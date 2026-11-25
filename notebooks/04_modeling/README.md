@@ -4,7 +4,7 @@ Train, tune, and compare candidate models on the feature handoff from `03_featur
 
 **Framed default:** causal monthly panel with one declared host-class target (`pathogen_within_2y_final_host` or `pathogen_within_2y_vector_host`). Primary metric **PR-AUC** (see [`README.md`](../../README.md) § Problem statement).
 
-**Inputs:** cleaned feature matrix from [`../03_features/README.md`](../03_features/README.md) built from the causal handoff ([`specs/05`](../../specs/05-causal-monthly-panel.md)).
+**Inputs:** cleaned feature matrix from [`../03_features/README.md`](../03_features/README.md) built from the causal handoff ([`specs/001`](../../specs/001-causal-monthly-panel/spec.md)).
 
 **Outputs / handoff:** chosen model definition and metrics → [`train.py`](../../train.py) → [`predict.py`](../../predict.py).
 
@@ -36,7 +36,7 @@ causal = pd.read_parquet(PROCESSED / "causal_monthly_panel.parquet")
 
 ## Causal panel consumer
 
-Framed path: load **only** [`causal_monthly_panel.parquet`](../../data/03_processed/) (contract: [`specs/05`](../../specs/05-causal-monthly-panel.md)).
+Framed path: load **only** [`causal_monthly_panel.parquet`](../../data/03_processed/) (contract: [`specs/001`](../../specs/001-causal-monthly-panel/spec.md)).
 
 Required identity / feature / label columns include the PK `(h3_cell, year, month, scientific_name, pathogen_name)`, vector effort at T, host-class history features, and exactly one declared supervised target:
 

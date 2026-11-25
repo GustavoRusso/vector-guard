@@ -23,7 +23,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 - Notebook: `notebooks/02_eda/01_causal_panel_eda.ipynb`
 - Library: `src/vector_guard/` (`data.py`, `viz.py`, optional `eda.py`)
 - Decision SSoT: `specs/06-eda-findings.md`
-- Panel contract: `specs/05-causal-monthly-panel.md` (read-only unless a finding forces change)
+- Panel contract: `specs/001-causal-monthly-panel/spec.md` (read-only unless a finding forces change)
 - Input: `data/03_processed/causal_monthly_panel.parquet`
 
 ---
@@ -32,9 +32,9 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 **Purpose**: Fix deliverable paths and empty shells so later phases have stable targets. Living-doc/constitution SSoT for EDA how-to was remediated 2026-11-25 (constitution 1.1.0 + `AGENTS.md` + root README pointers); verify then delete stage README.
 
-- [X] T001 Create notebook stub `notebooks/02_eda/01_causal_panel_eda.ipynb` with title + how-to markdown only (purpose, input path, next stage `03_features`, links to `specs/05` and future `specs/06`; no analysis yet; note panel is read-only — MUST NOT rebuild — FR-001)
+- [X] T001 Create notebook stub `notebooks/02_eda/01_causal_panel_eda.ipynb` with title + how-to markdown only (purpose, input path, next stage `03_features`, links to `specs/001` and future `specs/06`; no analysis yet; note panel is read-only — MUST NOT rebuild — FR-001)
 - [X] T002 [P] Verify constitution 1.1.0 + `AGENTS.md` + root `README.md` already point EDA how-to at `notebooks/02_eda/01_causal_panel_eda.ipynb` and decisions at `specs/06-eda-findings.md`; fix any remaining drift, then delete `notebooks/02_eda/README.md` (FR-012); keep or remove `notebooks/02_eda/.gitkeep` once the notebook exists
-- [X] T003 [P] Create skeleton `specs/06-eda-findings.md` with status/date, scope pointer to `specs/05`, empty ratified-findings and unresolved-questions sections, and deliverable pointer to `notebooks/02_eda/01_causal_panel_eda.ipynb` per `contracts/eda-findings-decision.md` (findings filled in US3)
+- [X] T003 [P] Create skeleton `specs/06-eda-findings.md` with status/date, scope pointer to `specs/001`, empty ratified-findings and unresolved-questions sections, and deliverable pointer to `notebooks/02_eda/01_causal_panel_eda.ipynb` per `contracts/eda-findings-decision.md` (findings filled in US3)
 
 ---
 
@@ -62,7 +62,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 ### Implementation for User Story 1
 
-- [X] T009 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, add schema profile: representative sample, dtypes, identity/effort/history/label/audit column groups per `specs/05` roles (FR-004)
+- [X] T009 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, add schema profile: representative sample, dtypes, identity/effort/history/label/audit column groups per `specs/001` roles (FR-004)
 - [X] T010 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, summarize numeric ranges, categorical levels, missing-value rates, and unusual values for candidate features; print every key number; separately print share with `follow_up_complete == False` (FR-005 / Edge Cases)
 - [X] T011 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, for `pathogen_within_2y_final_host` then separately for `pathogen_within_2y_vector_host`, use `supervised_eligible` and print `n_eligible`, `n_positive`, positive rate; if `n_eligible == 0`, print a blocking warning and do not invent rates; NEVER OR-pool the two labels (FR-006 / SC-002)
 - [X] T012 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, add a short markdown note that this EDA uses no row holdout and that modelling must lock a permanent split first (link `specs/06-eda-findings.md`)
@@ -83,7 +83,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 - [X] T014 [US2] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, stratify volumes and positive rates by `pathogen_name` and by `vector_group` for each host-class label (FR-007) — sequential with T013 (same notebook; do not mark parallel)
 - [X] T015 [US2] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, compute H3 cell coverage counts and call `choropleth_h3_values` for volume and/or positive rate aggregates (no country/region atlas) (FR-007 / clarification B)
 - [X] T016 [US2] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, summarize feature–feature associations among candidate numerics/flags and feature–target associations vs each host-class label on supervised-eligible rows; include explicit markdown that association is not causal evidence (FR-008)
-- [X] T017 [US2] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, investigate surprising patterns (effort outliers, meaningful nulls in `months_since_last_prior_*`, rare pathogens) against `specs/05` / source definitions; add an explicit checklist that rejects out-of-contract feature ideas (virus at T or later in features; host-class pooling); record align-vs-open in markdown (FR-009 / Edge Cases)
+- [X] T017 [US2] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, investigate surprising patterns (effort outliers, meaningful nulls in `months_since_last_prior_*`, rare pathogens) against `specs/001` / source definitions; add an explicit checklist that rejects out-of-contract feature ideas (virus at T or later in features; host-class pooling); record align-vs-open in markdown (FR-009 / Edge Cases)
 
 **Checkpoint**: User Stories 1–2 deliver profile + hypothesis-forming coverage/associations
 

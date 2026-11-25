@@ -14,7 +14,7 @@
 | Spec order | After vector / virus source selection and spatial-temporal matching strategy; alongside (not replacing) the panel pipeline contract in [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Canonical owner | **This document** (`specs/005-reference-external-data/spec.md`) — what counts as reference data under `data/external/`, commit policy, and per-artifact path / columns / generation / consume |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthly aggregates (`08d` / `09d`) → [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); storage ladder / notebook DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthly aggregates (`08d` / `09d`) → [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); storage ladder / notebook DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/001`](../001-causal-monthly-panel/spec.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
 
 ## Clarifications
 
@@ -213,7 +213,7 @@ Generation process (notebook `06`, same family as vector taxon groups):
 
 1. Export one row per entry in `VIRUS_VECTOR_TAXON_MAP`.
 2. Write `data/external/pathogen_vector_group.csv`.
-3. Downstream merge / causal construction uses this table (or the code map) to **explode** observed vector units to pathogen-long / framed panel rows — explosion semantics owned by [`specs/05`](../05-causal-monthly-panel.md); monthly inputs owned by [`specs/007`](../007-processed-monthlies/spec.md).
+3. Downstream merge / causal construction uses this table (or the code map) to **explode** observed vector units onto framed causal panel rows — explosion semantics owned by [`specs/001`](../001-causal-monthly-panel/spec.md); monthly inputs owned by [`specs/007`](../007-processed-monthlies/spec.md).
 
 **Consumes:** `VIRUS_VECTOR_TAXON_MAP` only.  
 **Consumed by:** ecological join / pathogen explosion / tagging (never as taxonomy authority over the code map).
@@ -262,5 +262,5 @@ Generation process (notebook `notebooks/01_sources/06b_reference_host_groups.ipy
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join strategy that consumes subnational centroids / group maps |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Pathogen taxonomy authority mirrored by `pathogen_vector_group.csv` |
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector source inventories feeding taxon mapping |
-| [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) | Framed panel that uses pathogen explosion / host-class labels downstream of these tables |
+| [`specs/001-causal-monthly-panel/spec.md`](../001-causal-monthly-panel/spec.md) | Framed panel that uses pathogen explosion / host-class labels downstream of these tables |
 | [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) | Runbook order for notebooks `05` / `06` / `06b` |

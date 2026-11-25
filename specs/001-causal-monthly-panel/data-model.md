@@ -1,17 +1,17 @@
 # Data Model: Causal Monthly Modelling Panel
 
 **Feature**: `001-causal-monthly-panel` | **Date**: 2026-11-20  
-**Canonical decision (SSoT)**: [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) — this file is an implementer aid and must not diverge
+**Canonical decision (SSoT)**: [`specs/001-causal-monthly-panel/spec.md`](spec.md) — this file is an implementer aid and must not diverge
 
 ## Entities
 
 ### 1. VectorsSpeciesMonthly (input, locked)
 
-**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`vectors_species_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes keys + effort fields named in [`specs/05`](../05-causal-monthly-panel.md).
+**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`vectors_species_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes keys + effort fields named in [`specs/001`](spec.md).
 
 ### 2. VirusMonthly (input, locked)
 
-**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`virus_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes columns named in [`specs/05`](../05-causal-monthly-panel.md) (incl. host-group attach).
+**Canonical contract:** [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (`virus_monthly.parquet`). Do not redefine grain / inclusion / full columns here. Causal merge consumes columns named in [`specs/001`](spec.md) (incl. host-group attach).
 
 ### 3. VirusMonthlyHostAgg (derived)
 
@@ -77,7 +77,7 @@ skeleton + VirusMonthlyHostAgg --asof rules--> CausalMonthlyPanelRow
 4. Labels use virus period in `[T, T+24]` only when `follow_up_complete`; else both primary labels null.
 5. `lab` / `unknown` never increment labels or history.
 6. Rows with no mapped pathogens for `vector_group` produce zero exploded rows (dropped from panel).
-7. B2 `modelling_panel.parquet` is not an input or output of this pipeline.
+7. No other modelling-panel parquet is an input or output of this pipeline.
 
 ## State / lifecycle
 

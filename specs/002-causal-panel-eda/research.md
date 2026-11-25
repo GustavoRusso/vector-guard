@@ -45,11 +45,11 @@
 
 **Decision**: Create `specs/06-eda-findings.md` as canonical EDA decision SSoT. Feature `data-model.md` / contracts link to it and must not diverge. Update AGENTS.md concept table to list EDA findings → `specs/06`.
 
-**Rationale**: Locked clarification A; mirrors `specs/05` pattern from causal panel feature.
+**Rationale**: Locked clarification A; mirrors `specs/001` pattern from causal panel feature.
 
 **Alternatives considered**:
 - Keep findings only under `specs/002-…/` — rejected (breaks flat decision convention).
-- Append into `specs/05` — rejected (mixes panel contract with EDA outcomes).
+- Append into `specs/001` — rejected (mixes panel contract with EDA outcomes).
 
 ## R6 — Shared helpers vs notebook-only
 
@@ -74,7 +74,7 @@
 
 **Decision**: For target balance and feature–target association blocks, restrict to rows with `follow_up_complete` and non-null chosen label. Coverage/missingness profile may include incomplete-follow-up rows, with those rates printed separately.
 
-**Rationale**: Spec Assumptions / Edge Cases; matches `02_eda` prior runbook intent and `specs/05` right-censoring.
+**Rationale**: Spec Assumptions / Edge Cases; matches `02_eda` prior runbook intent and `specs/001` right-censoring.
 
 **Alternatives considered**: Drop incomplete rows from all plots — rejected (hides censoring mass).
 

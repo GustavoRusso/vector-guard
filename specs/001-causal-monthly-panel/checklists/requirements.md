@@ -32,5 +32,6 @@
 ## Notes
 
 - Clarifications complete (2026-11-20): grain; full factorial; causal features; 24-mo window; null censoring; host-class labels FR-014; minimal host-class history FR-015.
-- Plan-time deferred items resolved: vector effort columns locked in `data-model.md` / `contracts/`; decision path [`specs/05-causal-monthly-panel.md`](../../05-causal-monthly-panel.md).
+- Plan-time deferred items resolved: vector effort columns locked in `data-model.md` / `contracts/`; SSoT is [`spec.md`](../spec.md).
 - Feature complete: `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` done; all tasks in `tasks.md` checked; `spec.md` status **Complete**.
+- Promote (2026-11-25): this `spec.md` is living SSoT; former flat decision file deleted; competing-panel framing stripped from docs.

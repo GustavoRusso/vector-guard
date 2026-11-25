@@ -26,7 +26,7 @@ Run framed EDA on the locked `causal_monthly_panel.parquet` in **one primary not
 
 **Performance Goals**: Full notebook run on laptop/DevContainer; prefer vectorized pandas + aggregated H3 stats before Folium (avoid per-row map loops)
 
-**Constraints**: Do not rebuild/alter panel grain, TIME-F, or host-class label definitions unless a finding forces a documented contract change in `specs/05` (via `06`); no provisional EDA holdout; no OR-pooling targets; no transforms solely to beautify plots; `docs/` read-only
+**Constraints**: Do not rebuild/alter panel grain, TIME-F, or host-class label definitions unless a finding forces a documented contract change in `specs/001` (via `06`); no provisional EDA holdout; no OR-pooling targets; no transforms solely to beautify plots; `docs/` read-only
 
 **Scale/Scope**: One EDA notebook; one decision doc `specs/06-eda-findings.md`; living-doc link updates (root README, AGENTS, ROADMAP, sibling stage READMEs); **required** `src/vector_guard/eda.py` (`supervised_eligible`); extend `viz.py` with `choropleth_h3_values`
 
@@ -36,7 +36,7 @@ Run framed EDA on the locked `causal_monthly_panel.parquet` in **one primary not
 
 | Gate | Status | Notes |
 |------|--------|-------|
-| I. Single source of truth | PASS | Panel contract stays `specs/05`; EDA decisions → new `specs/06-eda-findings.md`; feature workspace links, does not fork |
+| I. Single source of truth | PASS | Panel contract stays `specs/001`; EDA decisions → new `specs/06-eda-findings.md`; feature workspace links, does not fork |
 | II. Decisions in `specs/` | PASS | FR-013 → `specs/06`; notebook narrative may summarize but must not conflict |
 | III. Shared library over duplication | PASS | Spatial/coverage viz via `vector_guard.viz` (extend as needed); load paths via `vector_guard.data` |
 | IV. Reproducible env / locked deps | PASS | No new dependency planned |
@@ -45,7 +45,7 @@ Run framed EDA on the locked `causal_monthly_panel.parquet` in **one primary not
 | `docs/` read-only | PASS | No writes under `docs/` |
 | Stage how-to convention | PASS | Clarification B + constitution 1.1.0: EDA how-to → primary notebook; other stages keep READMEs; `specs/06` in living owners |
 
-**Post-design re-check**: PASS — research locks notebook-only how-to, deferred split, H3 spatial via aggregated Folium helpers, and `06` as decision SSoT; contracts define findings + notebook deliverable shape without restating `specs/05` column contract.
+**Post-design re-check**: PASS — research locks notebook-only how-to, deferred split, H3 spatial via aggregated Folium helpers, and `06` as decision SSoT; contracts define findings + notebook deliverable shape without restating `specs/001` column contract.
 
 ## Project Structure
 
@@ -77,7 +77,7 @@ src/vector_guard/
 └── eda.py                       # NEW (required): supervised_eligible(+ optional profile/association helpers)
 
 specs/
-├── 05-causal-monthly-panel.md   # INPUT contract (unchanged unless finding forces change)
+├── 001-causal-monthly-panel/spec.md   # INPUT contract (unchanged unless finding forces change)
 └── 06-eda-findings.md           # NEW decision SSoT (split deferral, findings, open questions)
 
 README.md / ROADMAP.md / AGENTS.md

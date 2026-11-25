@@ -1,20 +1,20 @@
 # Contract: Causal Monthly Panel Handoff
 
-**Canonical decision (SSoT)**: [`specs/05-causal-monthly-panel.md`](../../05-causal-monthly-panel.md)  
+**Canonical decision (SSoT)**: [`specs/001-causal-monthly-panel/spec.md`](../spec.md)  
 **Artifact**: `data/03_processed/causal_monthly_panel.parquet`  
 **Manifest**: `data/03_processed/causal_monthly_panel_manifest.json`  
 **Producer**: `vector_guard.causal_panel` + `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb`  
-**Consumers**: future `02_eda` / `03_features` / `04_modeling` runs that opt into this panel (not default B2)
+**Consumers**: framed `02_eda` / `03_features` / `04_modeling` runs (this handoff only)
 
 ## Inputs (read-only)
 
 | Path | Notes |
 |------|-------|
-| `data/03_processed/vectors_species_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/05`](../../05-causal-monthly-panel.md) |
-| `data/03_processed/virus_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/05`](../../05-causal-monthly-panel.md) |
+| `data/03_processed/vectors_species_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/001`](../spec.md) |
+| `data/03_processed/virus_monthly.parquet` | Full contract [`specs/007`](../../007-processed-monthlies/spec.md); merge uses columns cited in [`specs/001`](../spec.md) |
 | Pathogen↔group map | `VIRUS_VECTOR_TAXON_MAP` or `data/external/pathogen_vector_group.csv` |
 
-MUST NOT read `modelling_panel.parquet` or interim raw tables as merge inputs.
+MUST NOT read interim raw tables or any other modelling-panel parquet as merge inputs.
 
 ## Output schema (column order)
 
@@ -52,7 +52,7 @@ MUST NOT read `modelling_panel.parquet` or interim raw tables as merge inputs.
 | HOST-X | `lab` / `unknown` excluded from labels and history |
 | CENSOR | If T+24 &gt; max virus year-month, both label columns are null and `follow_up_complete` is false |
 | FACT | Skeleton × all pathogens mapped to the row’s `vector_group` |
-| STABLE-B2 | Writers MUST NOT modify B2 modelling panel files |
+| FRAMED-ONLY | Writers MUST produce only `causal_monthly_panel.parquet` (+ manifest) as the modelling handoff |
 
 ## Library surface (internal API)
 

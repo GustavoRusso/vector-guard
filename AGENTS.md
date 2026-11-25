@@ -51,7 +51,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Interim resolve & normalize (08/09) | [`specs/006-interim-resolve-normalize/spec.md`](specs/006-interim-resolve-normalize/spec.md) |
 | Processed monthly aggregates (`08d` / `09d`) | [`specs/007-processed-monthlies/spec.md`](specs/007-processed-monthlies/spec.md) |
 | Storage ladder / notebook DAG / pipeline orchestration | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
-| Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
+| Causal monthly modelling panel (framed) | [`specs/001-causal-monthly-panel/spec.md`](specs/001-causal-monthly-panel/spec.md) |
 | EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
 | Stage how-to (commands, notebook order) | `notebooks/*/README.md` for `01_sources` / `03_features` / `04_modeling`; **EDA**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (no stage README) |
 

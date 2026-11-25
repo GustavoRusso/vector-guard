@@ -13,7 +13,7 @@ Single living decision record for EDA outcomes that bind feature prep and modell
 | Section | Requirement |
 |---------|-------------|
 | Status / date | Decision status and date |
-| Scope | Causal panel EDA; pointer to panel contract `specs/05` |
+| Scope | Causal panel EDA; pointer to panel contract `specs/001` |
 | Evaluation split | Explicit: **no row holdout** used for this EDA; **permanent split MUST be locked before modelling** train/evaluate |
 | Ratified findings | Each material finding with consequence category (see allowed set below) and short rationale |
 | Unresolved questions | Open items that must not be silently ignored |
@@ -31,12 +31,12 @@ Single living decision record for EDA outcomes that bind feature prep and modell
 
 ## Non-goals
 
-- Restating the full causal panel column contract (link `specs/05`)
+- Restating the full causal panel column contract (link `specs/001`)
 - Embedding large tables of raw notebook output (summarize; point to notebook for plots)
 - Serving as the stage how-to runbook (that lives in the notebook)
 
 ## Consistency rules
 
-- If a finding changes panel grain, TIME-F, or host-class label definitions, update `specs/05` first, then note the change in `06`
+- If a finding changes panel grain, TIME-F, or host-class label definitions, update `specs/001` first, then note the change in `06`
 - Notebook summary MUST NOT contradict `06`; when in doubt, edit `06` and link from the notebook
 - Living docs (root README, AGENTS.md) cite `06` for EDA decisions and the primary notebook for how-to

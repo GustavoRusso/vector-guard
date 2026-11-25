@@ -4,8 +4,8 @@ Decision record for the **storage ladder**, **notebook DAG**, and remaining pipe
 
 | Field | Value |
 |-------|-------|
-| Status | Monthly aggregates locked in [`specs/007`](007-processed-monthlies/spec.md) (`H3_RESOLUTION=4`, A3 clock); **framed modelling panel** = causal monthly ([`specs/05`](05-causal-monthly-panel.md), notebook `12`); pathogen-long `modelling_panel.parquet` and long species side table / late priority pivot **retired**; interim resolve locked in [`specs/006`](006-interim-resolve-normalize/spec.md) |
-| Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (A3 zone clock); 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate); 2026-11 (retire pathogen-long modelling_panel; framed handoff = causal); 2026-11 (interim resolve absorbed into [`specs/006`](006-interim-resolve-normalize/spec.md)); 2026-11 (retire species side table + late priority pivot); 2026-11 (monthlies absorbed into [`specs/007`](007-processed-monthlies/spec.md)) |
+| Status | Monthly aggregates locked in [`specs/007`](007-processed-monthlies/spec.md) (`H3_RESOLUTION=4`, A3 clock); **framed modelling panel** = causal monthly ([`specs/001`](001-causal-monthly-panel/spec.md), notebook `12`); interim resolve locked in [`specs/006`](006-interim-resolve-normalize/spec.md) |
+| Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (A3 zone clock); 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate); 2026-11 (framed handoff = causal); 2026-11 (interim resolve absorbed into [`specs/006`](006-interim-resolve-normalize/spec.md)); 2026-11 (retire species side table + late priority pivot); 2026-11 (monthlies absorbed into [`specs/007`](007-processed-monthlies/spec.md)); 2026-11 (causal SSoT → [`specs/001`](001-causal-monthly-panel/spec.md)) |
 | Spec order | `04` (after spatial-temporal matching strategy; alongside interim resolve [`specs/006`](006-interim-resolve-normalize/spec.md) and processed monthlies [`specs/007`](007-processed-monthlies/spec.md)) |
 | Depends on | [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md), [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md) (`data/external/`), [`specs/006-interim-resolve-normalize/spec.md`](006-interim-resolve-normalize/spec.md) (interim), [`specs/007-processed-monthlies/spec.md`](007-processed-monthlies/spec.md) (monthlies), [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) |
 
@@ -16,18 +16,18 @@ Decision record for the **storage ladder**, **notebook DAG**, and remaining pipe
 | Geographic keys         | Worldwide join keys allowed (H3 / ISO-2)                                                                                                                                                                                                                                                                                                                                       |
 | Tier 1 paths            | Exact / backfilled GPS **or** curated subnational / NUTS3 centroids → `(lat, lon)` → `h3_cell` (see [`specs/004`](004-spatial-temporal-matching/spec.md))                                                                                                                                                                                                                                                                 |
 | Training filter         | A unit enters the **training** panel only if **vector coverage** exists in that unit (observed interim vector month from any selected source); virus-only units may appear in descriptive EDA, not as supervised rows that imply vector context                                                                                                                                |
-| Framed panel row semantics | **Causal monthly** — one row per `(h3_cell, year, month, scientific_name, pathogen_name)`; contract [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                                                                                                 |
-| Pathogen explosion      | Full factorial on the causal skeleton: every observed species-month × **all** pathogens in `VIRUS_VECTOR_TAXON_MAP` for that `vector_group` (explicit negatives) — see [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                              |
+| Framed panel row semantics | **Causal monthly** — one row per `(h3_cell, year, month, scientific_name, pathogen_name)`; contract [`specs/001`](001-causal-monthly-panel/spec.md)                                                                                                                                                                                                                                 |
+| Pathogen explosion      | Full factorial on the causal skeleton: every observed species-month × **all** pathogens in `VIRUS_VECTOR_TAXON_MAP` for that `vector_group` (explicit negatives) — see [`specs/001`](001-causal-monthly-panel/spec.md)                                                                                                                                                              |
 | Zone eligibility        | **A3** — per `(h3_cell, vector_group)`, zone clock from **first** interim vector detection onward (`first_vector_year` / `first_vector_month`); **not** per pathogen; no synthetic empty months                                                                                                                                                                                |
 | Vector raw extract      | Multi-source: VectorNet observations (primary) + SPVECTORSURV (secondary densifier) — contract in [`specs/01`](01-vector-dataset-selection.md); unioned in notebook `08` ([`specs/006`](006-interim-resolve-normalize/spec.md))                                                                                                                                              |
 | Vector interim `source` | Closed vocabulary on interim vectors — canonical: [`specs/006`](006-interim-resolve-normalize/spec.md)                                                                                                                                                                                                                                                                         |
-| Primary labels (framed) | `pathogen_within_2y_vector_host` and `pathogen_within_2y_final_host` (declare one per run; never OR-pool) — [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                                                                                          |
-| Temporal grain          | Causal / species / monthly rows: `year` **×** `month`. Host-class labels use inclusive `[T, T+24]` (see [`specs/05`](05-causal-monthly-panel.md))                                                                                                                                                                                                                             |
+| Primary labels (framed) | `pathogen_within_2y_vector_host` and `pathogen_within_2y_final_host` (declare one per run; never OR-pool) — [`specs/001`](001-causal-monthly-panel/spec.md)                                                                                                                                                                                                                          |
+| Temporal grain          | Causal / species / monthly rows: `year` **×** `month`. Host-class labels use inclusive `[T, T+24]` (see [`specs/001`](001-causal-monthly-panel/spec.md))                                                                                                                                                                                                                             |
 | Vectors species-monthly | Canonical: [`specs/007`](007-processed-monthlies/spec.md) (notebook `08d` → `vectors_species_monthly.parquet`) |
 | Virus monthly           | Canonical: [`specs/007`](007-processed-monthlies/spec.md) (notebook `09d` → `virus_monthly.parquet`) |
 | H3 resolution           | `4` — canonical: [`specs/004`](004-spatial-temporal-matching/spec.md) § [H3 resolution](004-spatial-temporal-matching/spec.md#h3-resolution); constant `vector_guard.resolve.H3_RESOLUTION`                                                                                                                                                                                     |
 | Virus raw extract       | Multi-source unified `virus_detections.tsv` (ENA `sequence` + `read_run`/`sample`, BV-BRC, Pathoplexus, EMPRES-i, ECDC) — contract in [`specs/003`](003-virus-dataset-selection/spec.md)                                                                                                                                                                                              |
-| Virus `host_group`      | Interim classify on `viruses_normalized.parquet` — canonical: [`specs/006`](006-interim-resolve-normalize/spec.md); causal panel (`12` / [`specs/05`](05-causal-monthly-panel.md)) consumes it via `virus_monthly` |
+| Virus `host_group`      | Interim classify on `viruses_normalized.parquet` — canonical: [`specs/006`](006-interim-resolve-normalize/spec.md); causal panel (`12` / [`specs/001`](001-causal-monthly-panel/spec.md)) consumes it via `virus_monthly` |
 | Pipeline scope          | Virus extract + reference + H3 + clean + monthly aggregates + causal merge (`03`–`12`); framed modelling panel at `data/03_processed/causal_monthly_panel.parquet` |
 
 Join geometry, tier rules, and the **H3 resolution decision** remain defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). Interim resolve & normalize (08/09) are owned by [`specs/006-interim-resolve-normalize/spec.md`](006-interim-resolve-normalize/spec.md). Processed monthlies (`08d` / `09d`) are owned by [`specs/007-processed-monthlies/spec.md`](007-processed-monthlies/spec.md). This spec owns the **storage ladder, notebook DAG, and remaining pipeline orchestration**. Committed `data/external/` reference CSVs are owned by [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md).
@@ -63,7 +63,7 @@ This pipeline spec **consumes** those tables; it does **not** redefine their col
 | `pathogen_vector_group.csv` | Ecological filter / pathogen explosion (mirror of code map; authority remains [`specs/003`](003-virus-dataset-selection/spec.md) + `VIRUS_VECTOR_TAXON_MAP`) |
 | `host_groups.csv` | Virus interim `host_group` classify ([`specs/006`](006-interim-resolve-normalize/spec.md)) |
 
-**Also pointed from here (not reference CSVs):** monthly aggregate contracts → [`specs/007`](007-processed-monthlies/spec.md); causal panel → [`specs/05`](05-causal-monthly-panel.md). **H3 resolution** (value, selection process, metrics, rationale) is owned by [`specs/004`](004-spatial-temporal-matching/spec.md). Interim clean assigns `h3_cell` at that locked constant ([`specs/006`](006-interim-resolve-normalize/spec.md)).
+**Also pointed from here (not reference CSVs):** monthly aggregate contracts → [`specs/007`](007-processed-monthlies/spec.md); causal panel → [`specs/001`](001-causal-monthly-panel/spec.md). **H3 resolution** (value, selection process, metrics, rationale) is owned by [`specs/004`](004-spatial-temporal-matching/spec.md). Interim clean assigns `h3_cell` at that locked constant ([`specs/006`](006-interim-resolve-normalize/spec.md)).
 
 ### H3 resolution — pointer
 
@@ -137,12 +137,12 @@ flowchart TD
 | Aggregate vectors species-monthly | `notebooks/01_sources/08d_aggregate_vectors_species_monthly.ipynb` | `data/03_processed/vectors_species_monthly.parquet` | Contract [`specs/007`](007-processed-monthlies/spec.md) |
 | Clean viruses | `notebooks/01_sources/09_clean_viruses.ipynb` | `viruses_normalized.parquet`; unmatched region/host lists | Contract [`specs/006`](006-interim-resolve-normalize/spec.md) |
 | Aggregate virus monthly | `notebooks/01_sources/09d_aggregate_virus_monthly.ipynb` | `data/03_processed/virus_monthly.parquet` | Contract [`specs/007`](007-processed-monthlies/spec.md) |
-| **Causal monthly panel** | `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb` | `data/03_processed/causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` | `vectors_species_monthly` + `virus_monthly` + pathogen map — [`specs/05`](05-causal-monthly-panel.md) |
-| EDA | `notebooks/02_eda/` | Descriptive analysis (coverage, missingness, target, plots) | causal monthly panel ([`specs/05`](05-causal-monthly-panel.md)) |
+| **Causal monthly panel** | `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb` | `data/03_processed/causal_monthly_panel.parquet` + `causal_monthly_panel_manifest.json` | `vectors_species_monthly` + `virus_monthly` + pathogen map — [`specs/001`](001-causal-monthly-panel/spec.md) |
+| EDA | `notebooks/02_eda/` | Descriptive analysis (coverage, missingness, target, plots) | causal monthly panel ([`specs/001`](001-causal-monthly-panel/spec.md)) |
 | Feature prep | `notebooks/03_features/` | Causal panel prep + feature handoff | causal monthly panel |
 | Model training | `notebooks/04_modeling/` | Train / tune / compare (see ROADMAP); feeds `train.py` | feature handoff from `03_features` |
 
-Source inspect notebooks (`02`, `04` under `notebooks/01_sources/`) diagnose quality and relevance; they do **not** own the final modelling table and are **not** the project EDA deliverable. Cleaning notebooks apply [`specs/006`](006-interim-resolve-normalize/spec.md); notebook `12` owns the causal panel ([`specs/05`](05-causal-monthly-panel.md)).
+Source inspect notebooks (`02`, `04` under `notebooks/01_sources/`) diagnose quality and relevance; they do **not** own the final modelling table and are **not** the project EDA deliverable. Cleaning notebooks apply [`specs/006`](006-interim-resolve-normalize/spec.md); notebook `12` owns the causal panel ([`specs/001`](001-causal-monthly-panel/spec.md)).
 
 Virus raw extract schema, feeds, and taxonomy: [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) (notebook `03` implements that contract).
 
@@ -154,37 +154,33 @@ This pipeline spec **consumes** those products in the DAG and causal handoff; it
 
 ## Framed panel pointer
 
-**Goal:** framed supervised modelling uses the **causal monthly** panel ([`specs/05`](05-causal-monthly-panel.md)), built from the monthlies in [`specs/007`](007-processed-monthlies/spec.md).
+**Goal:** framed supervised modelling uses the **causal monthly** panel ([`specs/001`](001-causal-monthly-panel/spec.md)), built from the monthlies in [`specs/007`](007-processed-monthlies/spec.md).
 
-Join / label principles for framed modelling: [`specs/004`](004-spatial-temporal-matching/spec.md#aggregation-into-modelling-units) + [`specs/05`](05-causal-monthly-panel.md).
-
-### Retired: pathogen-long `modelling_panel.parquet` and species side table
-
-The pathogen-long supervised table formerly written by notebook `10` (`modelling_panel.parquet` with `pathogen_within_5y` / `pathogen_within_10y`) is **retired**. The long species composition side table (`modelling_panel_species.parquet`), its slim manifest, and the late `priority_vector_taxa` pivot path are also **retired**. Do not recreate them. Framed consumers load `causal_monthly_panel.parquet` only.
+Join / label principles for framed modelling: [`specs/004`](004-spatial-temporal-matching/spec.md#aggregation-into-modelling-units) + [`specs/001`](001-causal-monthly-panel/spec.md).
 
 ### Outputs
 
 | Path | Role |
 |------|------|
-| `data/03_processed/causal_monthly_panel.parquet` | **Framed** modelling handoff — [`specs/05`](05-causal-monthly-panel.md) |
+| `data/03_processed/causal_monthly_panel.parquet` | **Framed** modelling handoff — [`specs/001`](001-causal-monthly-panel/spec.md) |
 | `data/03_processed/vectors_species_monthly.parquet` | Locked monthly aggregate — [`specs/007`](007-processed-monthlies/spec.md) |
 | `data/03_processed/virus_monthly.parquet` | Locked monthly aggregate — [`specs/007`](007-processed-monthlies/spec.md) |
 
-Consumers: `notebooks/02_eda/` / `03_features/` / `04_modeling/` / `train.py` load the **causal** panel ([`specs/05`](05-causal-monthly-panel.md)) with a declared `pathogen_within_2y_*` target.
+Consumers: `notebooks/02_eda/` / `03_features/` / `04_modeling/` / `train.py` load the **causal** panel ([`specs/001`](001-causal-monthly-panel/spec.md)) with a declared `pathogen_within_2y_*` target.
 
 ## Non-goals (remaining pipeline)
 
 - Changing `H3_RESOLUTION` without re-running notebook `07` and rebuilding interim + monthlies + causal panel
 - Shipping full NUTS polygon dumps or calling live geocoders for unmatched free-text (interim guardrails: [`specs/006`](006-interim-resolve-normalize/spec.md))
 - Committing `data/01_raw/` extracts
-- Recreating the retired pathogen-long `modelling_panel.parquet` or the retired species side table / late priority pivot
+- Recreating retired side-table / late priority-pivot outputs (framed consumers use `causal_monthly_panel.parquet` only)
 - Hard species–pathogen competence matrix as a join filter
 - Adding normalized `host_vector_taxon` / persisting `isolation_source` on interim viruses (deferred — [`specs/006`](006-interim-resolve-normalize/spec.md))
 - Defining ML architecture beyond the causal panel handoff above
 
 ## Status
 
-Pipeline through the **monthly aggregates** (`08d` / `09d` / [`specs/007`](007-processed-monthlies/spec.md)) and **causal monthly panel** (notebook `12` / [`specs/05`](05-causal-monthly-panel.md)) is locked (`H3_RESOLUTION=4`). Interim resolve & normalize (08/09, including multi-source vector `source` and virus `host_group`) are locked in [`specs/006`](006-interim-resolve-normalize/spec.md); causal panel consumes `host_group` via `virus_monthly`. Framed consumers use a declared `pathogen_within_2y_*` target. Further EDA, models, and `train.py` are tracked in [`ROADMAP.md`](../ROADMAP.md).
+Pipeline through the **monthly aggregates** (`08d` / `09d` / [`specs/007`](007-processed-monthlies/spec.md)) and **causal monthly panel** (notebook `12` / [`specs/001`](001-causal-monthly-panel/spec.md)) is locked (`H3_RESOLUTION=4`). Interim resolve & normalize (08/09, including multi-source vector `source` and virus `host_group`) are locked in [`specs/006`](006-interim-resolve-normalize/spec.md); causal panel consumes `host_group` via `virus_monthly`. Framed consumers use a declared `pathogen_within_2y_*` target. Further EDA, models, and `train.py` are tracked in [`ROADMAP.md`](../ROADMAP.md).
 
 ## Related project files
 
@@ -194,7 +190,7 @@ Pipeline through the **monthly aggregates** (`08d` / `09d` / [`specs/007`](007-p
 | [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
 | [`specs/006-interim-resolve-normalize/spec.md`](006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (08/09 contracts) |
 | [`specs/007-processed-monthlies/spec.md`](007-processed-monthlies/spec.md) | Processed monthly aggregates (`08d` / `09d` contracts) |
-| [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md) | Framed causal monthly modelling handoff |
+| [`specs/001-causal-monthly-panel/spec.md`](001-causal-monthly-panel/spec.md) | Framed causal monthly modelling handoff |
 | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) | Multi-source virus feeds, unified schema, pathogen ↔ vector_group |
 | [`README.md`](../README.md) | Data ladder and intended approach |

@@ -126,7 +126,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 ## Assumptions
 
 - The multi-source extract is already implemented; this specification documents that behavior. Code changes are out of scope unless a later command explicitly authorizes them.
-- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md).
+- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../001-causal-monthly-panel/spec.md).
 - Upstream public APIs remain account-free for the implemented feeds; transient upstream outages are operational issues, not schema changes.
 - “Presence in feeds” is not proof of pathogen absence elsewhere; labels built later remain presence-only.
 - Local-vs-imported acquisition typing and VectorNet embedded pathogen strings are deferred and out of scope for the v1 extract.
@@ -363,7 +363,7 @@ from vector_guard.data import load_virus_detections
 df = load_virus_detections()
 ```
 
-Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
+Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../001-causal-monthly-panel/spec.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
 
 **Interim host classification:** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Alias table `host_groups.csv` is owned by [`specs/005`](../005-reference-external-data/spec.md); classify ladder / interim write is locked in [`specs/006`](../006-interim-resolve-normalize/spec.md). Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. The causal panel consumes `host_group` via `virus_monthly`.
 

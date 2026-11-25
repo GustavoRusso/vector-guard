@@ -3,7 +3,7 @@
 **Feature**: `002-causal-panel-eda`  
 **Consumers**: humans / agents running EDA; `03_features` and `04_modeling` (cite path + narrative)  
 **Decision SSoT for findings**: [`specs/06-eda-findings.md`](../../06-eda-findings.md)  
-**Panel SSoT**: [`specs/05-causal-monthly-panel.md`](../../05-causal-monthly-panel.md)
+**Panel SSoT**: [`specs/001-causal-monthly-panel/spec.md`](../../001-causal-monthly-panel/spec.md)
 
 ## Artifact
 
@@ -15,7 +15,7 @@
 
 ## Required sections (markdown + code cells)
 
-1. **How-to** — purpose, input path, next stage (`03_features`), link to `specs/05` and `specs/06`
+1. **How-to** — purpose, input path, next stage (`03_features`), link to `specs/001` and `specs/06`
 2. **Load + schema profile** — dtypes, head/sample, numeric ranges, categorical levels, missingness, unusual values; print key counts
 3. **Targets** — separate blocks for each host-class label; eligible-row filters; positive rates; never OR-pool
 4. **Coverage** — time, pathogen, vector_group; H3 cell counts; spatial plot(s) of volume and/or positive rate

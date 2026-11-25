@@ -2,12 +2,12 @@
 
 **Status**: Ratified from notebook evidence (2026-11-25)  
 **Date**: 2026-11-25  
-**Panel contract**: [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md)  
+**Panel contract**: [`specs/001-causal-monthly-panel/spec.md`](001-causal-monthly-panel/spec.md)  
 **Deliverable**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](../notebooks/02_eda/01_causal_panel_eda.ipynb)
 
 ## Scope
 
-Exploratory analysis of the locked causal monthly modelling panel (`causal_monthly_panel.parquet`). Does not redefine panel grain, TIME-F, or host-class labels (owned by `specs/05`).
+Exploratory analysis of the locked causal monthly modelling panel (`causal_monthly_panel.parquet`). Does not redefine panel grain, TIME-F, or host-class labels (owned by `specs/001`).
 
 ## Evaluation split
 
@@ -22,7 +22,7 @@ A **permanent evaluation split MUST be locked before modelling** train/evaluate.
 | EDA used the full panel (no provisional holdout) | Adjust the evaluation split | Clarification D; inventing a temporal holdout now would fake leakage safety and shrink rare-positive strata for descriptive work |
 | On supervised-eligible rows: `pathogen_within_2y_final_host` positive rate ≈ **0.73%** (1,890 / 257,516); `pathogen_within_2y_vector_host` ≈ **0.16%** (415 / 257,516); labels never OR-pooled | Investigate a potential bias | Extreme class imbalance; keep dual-target framing and PR-AUC orientation for modelling |
 | Incomplete follow-up share ≈ **3.3%** of rows; excluded from supervised target/association blocks | Preserve a meaningful missingness indicator | Right-censoring is contractually expected (`follow_up_complete`) |
-| `months_since_last_prior_*` nulls align with `ever_before_* == 0` (never prior); not treated as corruption | Preserve a meaningful missingness indicator | Matches `specs/05` history semantics |
+| `months_since_last_prior_*` nulls align with `ever_before_* == 0` (never prior); not treated as corruption | Preserve a meaningful missingness indicator | Matches `specs/001` history semantics |
 | Mosquito dominates volume (~181k rows); biting_midge ~72k; tick ~11.5k; sandfly ~2.4k | Collect more data | Thin tick/sandfly strata → unstable subgroup positive rates |
 | Calendar span **1957–2026** with uneven yearly volume; **2,200** H3 cells | Adjust the evaluation split | Permanent split must respect long, uneven calendar structure and spatial clustering |
 | History flags / prior-12m counts associate more strongly with labels than raw effort counts (Spearman / rate diffs in notebook) | Revise a feature definition | Candidate emphasis for `03_features` — association ≠ causation |

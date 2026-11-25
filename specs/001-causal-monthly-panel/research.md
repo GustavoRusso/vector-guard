@@ -2,15 +2,15 @@
 
 **Feature**: `001-causal-monthly-panel` | **Date**: 2026-11-20
 
-## R1 — Parallel handoff vs extending B2 merge
+## R1 — Framed handoff artifact
 
-**Decision**: New artifact `causal_monthly_panel.parquet` (+ manifest); leave notebook `10` / B2 schema untouched.
+**Decision**: Publish `causal_monthly_panel.parquet` (+ manifest) as the framed modelling handoff; grain is species-month × pathogen (not unit×pathogen).
 
-**Rationale**: Spec FR-001/FR-012 and constitution single-source rules require a distinct contract. Mixing grains (species-month vs unit×pathogen B2) in one table would break existing EDA/features consumers.
+**Rationale**: Spec FR-001/FR-012 and constitution single-source rules require one framed contract. Mixing grains in one table would break EDA/features consumers.
 
 **Alternatives considered**:
-- Add columns to `modelling_panel.parquet` — rejected (different grain; risk to B2 consumers).
-- Replace B2 — rejected (explicitly out of scope).
+- Extend a unit×pathogen table with new columns — rejected (different grain).
+- Multiple competing panel schemas — rejected (framed path is causal only).
 
 ## R2 — Month arithmetic for 24-month windows
 
@@ -57,7 +57,7 @@
 
 **Decision**: Use `VIRUS_VECTOR_TAXON_MAP` / `pathogen_vector_group.csv` mirror — all pathogens with matching `vector_group` for the skeleton row.
 
-**Rationale**: FR-006; same taxonomy as B2 without reading B2 panel.
+**Rationale**: FR-006; same project taxonomy map without reading other modelling-panel artifacts.
 
 **Alternatives considered**: Only pathogens seen in virus_monthly — rejected (spec full factorial).
 
@@ -72,8 +72,8 @@
 
 ## R8 — Decision documentation path
 
-**Decision**: After schema lock in code, write `specs/05-causal-monthly-panel.md` as canonical owner; Speckit `data-model.md` / `contracts/` become implementer aids that must not diverge (update 05 first if later changes).
+**Decision**: After schema lock in code, keep `specs/001-causal-monthly-panel/spec.md` as canonical owner; Speckit `data-model.md` / `contracts/` are implementer aids that must not diverge.
 
-**Rationale**: Constitution I–II; Speckit feature dirs are build artifacts, flat `specs/NN` are living decisions in this repo.
+**Rationale**: Constitution I–II; Speckit feature `spec.md` is the living SSoT for this panel.
 
 **Alternatives considered**: Only keep contract inside `001-…/data-model.md` — rejected (breaks project SSoT convention).
