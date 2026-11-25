@@ -10,11 +10,11 @@
 
 | Field | Value |
 |-------|-------|
-| Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (A3 zone eligibility); 2026-11 (long species composition + late priority pivot); 2026-11 (causal monthly panel / host-class 2y labels) |
+| Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (A3 zone eligibility); 2026-11 (causal monthly panel / host-class 2y labels); 2026-11 (retire species side table + late priority pivot) |
 | Spec order | After vector and virus source selection; before reference/pipeline contract and causal panel handoff |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Canonical owner | **This document** (`specs/004-spatial-temporal-matching/spec.md`) — how virus and vector detections are normalized onto common geographic–temporal join keys (tiers, Path A/B, temporal grain, ecological link, A3 clock, **H3 resolution decision**) |
-| Out of ownership | `data/external/` reference CSV contracts → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); interim resolve & normalize (08/09 ladders / interim schemas) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthlies / species side table / full clean·merge DAG → [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md); framed causal monthly row grain / TIME-F labels → [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) |
+| Out of ownership | `data/external/` reference CSV contracts → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); interim resolve & normalize (08/09 ladders / interim schemas) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthlies / full clean·merge DAG → [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md); framed causal monthly row grain / TIME-F labels → [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) |
 
 ## Clarifications
 
@@ -112,7 +112,7 @@ A panel builder needs each fine-place × vector_group zone clocked from the firs
 - **FR-005**: The system MUST NOT invent precision: no on-the-fly geocoding of unmatched free-text; unmatched region strings stay country-only until a curated centroid row exists in `data/external/subnational_locations.csv` (table ownership: [`specs/005`](../005-reference-external-data/spec.md)).
 - **FR-006**: Locked H3 resolution MUST be **4** (`H3_RESOLUTION=4`), chosen by the density-check process in [H3 resolution](#h3-resolution) / notebook `07` under exact+centroid production path; the constant lives in shared resolve helpers and must stay fixed for a given modelling panel.
 - **FR-007**: Temporal normalize MUST produce `year` and `month` for modelling-eligible rows; panel row grain is year × month (not day). Season MAY be a later sparse fallback but is not the default grain.
-- **FR-008**: Ecological join MUST restrict by `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} using the virus taxonomy map and vector taxon map; pathogen explosion is full factorial within group. Hard species–pathogen competence filters MUST NOT be join gates in v1 (features only via long species side table — [`specs/04`](../04-reference-data-and-panel-pipeline.md) — / locked late priority pivot — [`specs/005`](../005-reference-external-data/spec.md)).
+- **FR-008**: Ecological join MUST restrict by `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} using the virus taxonomy map and vector taxon map; pathogen explosion is full factorial within group. Hard species–pathogen competence filters MUST NOT be join gates in v1 (species composition via `vectors_species_monthly` / future features — [`specs/04`](../04-reference-data-and-panel-pipeline.md)).
 - **FR-009**: Zone eligibility (A3) MUST clock each `(h3_cell, vector_group)` from the first interim vector detection onward (`first_vector_year` / `first_vector_month`), must not synthesize empty trap months, and must not be per pathogen.
 - **FR-010**: Supervised training units MUST require observed VectorNet coverage in the unit (observed vector month). Virus-only units MAY remain for descriptive EDA. Worldwide join keys remain allowed for rows that resolve to H3.
 - **FR-011**: Country-only virus rows MUST NOT invent H3 cells and MUST NOT contribute to Tier 1 framed pathogen labels.
@@ -335,7 +335,7 @@ Do **not** join every pathogen to every vector taxon.
 2. Map VectorNet `scientificName` (and family/order cues) into the same `vector_group`.
 3. **Explode** each VectorNet place–time × `vector_group` unit to **all** pathogens in that group from `VIRUS_VECTOR_TAXON_MAP` (full factorial negatives). Mosquito units get mosquito-borne pathogens only; tick units get tick-borne pathogens only; and so on.
 4. Restrict label attachment so mosquito vector features inform mosquito-pathogen rows, tick features inform tick-pathogen rows, etc.
-5. Finer competence (e.g. `Culex` / `Aedes` for West Nile) is a **feature**, not a hard join gate for v1 — via the long species side table ([`specs/04`](../04-reference-data-and-panel-pipeline.md)) and locked late priority pivot set ([`specs/005`](../005-reference-external-data/spec.md)).
+5. Finer competence (e.g. `Culex` / `Aedes` for West Nile) is a **feature**, not a hard join gate for v1 — via `vectors_species_monthly` / future feature prep ([`specs/04`](../04-reference-data-and-panel-pipeline.md)).
 
 ### Aggregation into modelling units
 
@@ -355,7 +355,7 @@ Do **not** synthesize empty calendar months after the first vector hit; skeleton
 
 #### Zone eligibility (A3 — locked)
 
-Per `(h3_cell, vector_group)` (Tier 1), compute the first VectorNet detection time (`first_vector_year` / `first_vector_month`). The zone is treated as vector-eligible **from that first hit onward**. A3 is a **vector establishment** clock — **not** per pathogen. It does **not** fill months without traps. Used when building unit aggregates / the species side table ([`specs/04`](../04-reference-data-and-panel-pipeline.md)).
+Per `(h3_cell, vector_group)` (Tier 1), compute the first VectorNet detection time (`first_vector_year` / `first_vector_month`). The zone is treated as vector-eligible **from that first hit onward**. A3 is a **vector establishment** clock — **not** per pathogen. It does **not** fill months without traps. Used when building unit / monthly aggregates and the causal panel ([`specs/04`](../04-reference-data-and-panel-pipeline.md), [`specs/05`](../05-causal-monthly-panel.md)).
 
 #### Pathogen labels relative to row time `T` (framed)
 
@@ -372,8 +372,7 @@ Country-only virus rows (`geo_precision=country_only`) do **not** invent H3 and 
 
 - Presence / absence or count of detections in the row’s month (`vector_group` aggregates)
 - `species_richness` — distinct VectorNet `scientific_name` values in the unit (on the panel)
-- Long species composition table (`modelling_panel_species`: unit × `scientific_name` × `detection_count`, before pathogen explosion) — see spec `04`
-- Late EDA/prep pivot of the **locked** closed priority-taxon list (`vector_count_<slug>` from `priority_vector_taxa.csv`) onto filtered panel units — not merge-time wide columns
+- Species composition via `vectors_species_monthly` (H3 × month × `scientific_name`) — see spec `04`
 - Share of positive vs zero `individualCount` where meaningful
 - Establishment signals when published
 - Sampling effort proxies (`samplingProtocol`, `sampleSizeValue`) when usable
@@ -403,11 +402,11 @@ They are **not** a substitute for the multi-source virus dataset in [`specs/003-
 - Using NUTS as the primary worldwide join key (centroids → H3 only)
 - On-the-fly geocoding of unmatched free-text localities outside `subnational_locations.csv`
 - Hard species–pathogen competence filters as join gates (features only in v1)
-- Owning `data/external/` reference contracts (see [`specs/005`](../005-reference-external-data/spec.md)), interim resolve contracts (see [`specs/006`](../006-interim-resolve-normalize/spec.md)), or remaining panel / monthlies / species contracts (see [`specs/04`](../04-reference-data-and-panel-pipeline.md))
+- Owning `data/external/` reference contracts (see [`specs/005`](../005-reference-external-data/spec.md)), interim resolve contracts (see [`specs/006`](../006-interim-resolve-normalize/spec.md)), or remaining panel / monthlies contracts (see [`specs/04`](../04-reference-data-and-panel-pipeline.md))
 
 ### Implemented in
 
-Join design from this spec is implemented through reference, H3 density, clean, species, and causal merge notebooks (`05`–`12`) with `H3_RESOLUTION=4`. Reference CSVs: [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md). Interim resolve: [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md). Species side table / monthlies / DAG: [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md). Framed modelling panel: [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md). Build status: [`ROADMAP.md`](../../ROADMAP.md).
+Join design from this spec is implemented through reference, H3 density, clean, monthly aggregate, and causal merge notebooks (`05`–`12`) with `H3_RESOLUTION=4`. Reference CSVs: [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md). Interim resolve: [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md). Monthlies / DAG: [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md). Framed modelling panel: [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md). Build status: [`ROADMAP.md`](../../ROADMAP.md).
 
 ### Related project files
 
@@ -417,7 +416,7 @@ Join design from this spec is implemented through reference, H3 density, clean, 
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Multi-source virus feeds + pathogen ↔ vector_group table |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
 | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Interim resolve steps / 08–09 contracts (consumes locked `H3_RESOLUTION`) |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Merge / species side table / monthlies / pipeline DAG |
+| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Monthlies / pipeline DAG |
 | [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) | Causal monthly modelling handoff |
 | [`README.md`](../../README.md) | Intended approach (join to common geo–temporal units) |
 | [`ROADMAP.md`](../../ROADMAP.md) | Build status (data foundation Done; EDA / models next) |

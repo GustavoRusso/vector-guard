@@ -363,9 +363,9 @@ from vector_guard.data import load_virus_detections
 df = load_virus_detections()
 ```
 
-Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, species side table, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md) (`06b_reference_host_groups`, `09_clean_viruses`, `10_merge_modelling_panel`, `12_merge_causal_monthly_panel`).
+Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, monthlies, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`006`](../006-interim-resolve-normalize/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md) (`06b_reference_host_groups`, `09_clean_viruses`, `09d_aggregate_virus_monthly`, `12_merge_causal_monthly_panel`).
 
-**Interim host classification:** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Alias table `host_groups.csv` is owned by [`specs/005`](../005-reference-external-data/spec.md); classify ladder / interim write is locked in [`specs/04`](../04-reference-data-and-panel-pipeline.md). Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. Merge does **not** consume `host_group` in this milestone.
+**Interim host classification:** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Alias table `host_groups.csv` is owned by [`specs/005`](../005-reference-external-data/spec.md); classify ladder / interim write is locked in [`specs/006`](../006-interim-resolve-normalize/spec.md). Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. The causal panel consumes `host_group` via `virus_monthly`.
 
 ### Auxiliary signal from VectorNet
 

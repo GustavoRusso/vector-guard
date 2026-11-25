@@ -10,11 +10,11 @@
 
 | Field | Value |
 |-------|-------|
-| Decision date | 2026-11 (countries + subnational centroids); 2026-11 (vector taxon groups + pathogen mirror + priority taxa); 2026-11 (host → `host_group` aliases); 2026-11 (virus spelling aliases / unmatched-region curation handoff) |
+| Decision date | 2026-11 (countries + subnational centroids); 2026-11 (vector taxon groups + pathogen mirror); 2026-11 (host → `host_group` aliases); 2026-11 (virus spelling aliases / unmatched-region curation handoff); 2026-11 (retire priority taxa late-pivot set) |
 | Spec order | After vector / virus source selection and spatial-temporal matching strategy; alongside (not replacing) the panel pipeline contract in [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Canonical owner | **This document** (`specs/005-reference-external-data/spec.md`) — what counts as reference data under `data/external/`, commit policy, and per-artifact path / columns / generation / consume |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthly aggregates, species side table, notebook DAG for clean/merge → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthly aggregates, notebook DAG for clean/merge → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
 
 ## Clarifications
 
@@ -58,22 +58,6 @@ A modeller needs committed scientific_name → `vector_group` and host_key → `
 
 ---
 
-### User Story 3 - Locked late-pivot priority taxa (Priority: P2)
-
-A feature-prep practitioner needs a committed closed list of priority vector taxa (`feature_slug`) so EDA/prep can pivot a stable `vector_count_<feature_slug>` set without one-hotting all scientific names into the merge panel.
-
-**Why this priority**: An open frequency-selected set at train time makes feature columns unstable across rebuilds.
-
-**Independent Test**: Load `priority_vector_taxa.csv`; confirm unique `feature_slug`, group membership consistent with `vector_taxon_groups.csv`, and that merge notebook `10` does not read this file.
-
-**Acceptance Scenarios**:
-
-1. **Given** VectorNet frequency within each `vector_group`, **When** notebook `06` builds priority taxa, **Then** roughly 10–15 taxa per group are kept (high frequency plus dominant competent genera already present as rows).
-2. **Given** the locked priority file, **When** EDA/prep runs the late unit-grain pivot, **Then** columns are `vector_count_<feature_slug>` with absent → 0; unmatched taxa may remain in the long species side table for richness / detection counts.
-3. **Given** merge / species side-table construction, **When** notebook `10` runs, **Then** it does **not** consume `priority_vector_taxa.csv`.
-
----
-
 ### Edge Cases
 
 - Ambiguous micro-localities below admin scales comparable to H3 res 4–5 → leave unmatched; do not invent centroids.
@@ -88,7 +72,7 @@ A feature-prep practitioner needs a committed closed list of priority vector tax
 ### Functional Requirements
 
 - **FR-001**: Committed reference / master / lookup tables for this project MUST live under `data/external/` and MUST be committed to the repository (yes, committed).
-- **FR-002**: Reference data in scope MUST include exactly the six artifacts in [Committed artifacts](#committed-artifacts-dataexternal): countries, subnational locations, vector taxon groups, pathogen↔group mirror, host groups, and priority vector taxa.
+- **FR-002**: Reference data in scope MUST include exactly the five artifacts in [Committed artifacts](#committed-artifacts-dataexternal): countries, subnational locations, vector taxon groups, pathogen↔group mirror, and host groups.
 - **FR-003**: The system MUST NOT treat the following as reference data under `data/external/`: worldwide H3 geometry dumps; full NUTS polygon geometry dumps; live / on-the-fly geocoders for unmatched free-text; raw extracts (those stay under `data/01_raw/` and are not committed).
 - **FR-004**: Uber H3 MUST NOT be a downloaded master table. Cell IDs are computed from `(lat, lon)` at a fixed resolution. This feature only notes that H3 is computed; selection narrative and code constant remain owned by [`specs/004`](../004-spatial-temporal-matching/spec.md).
 - **FR-005**: `countries.csv` MUST follow the column contract and generation process in [`countries.csv`](#countriescsv).
@@ -96,29 +80,26 @@ A feature-prep practitioner needs a committed closed list of priority vector tax
 - **FR-007**: `vector_taxon_groups.csv` MUST map scientific names from VectorNet + SPVECTORSURV inventories to `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} per [`vector_taxon_groups.csv`](#vector_taxon_groupscsv).
 - **FR-008**: `pathogen_vector_group.csv` MUST be a committed mirror only. Authoritative pathogen↔`vector_group` remains `VIRUS_VECTOR_TAXON_MAP` in `src/vector_guard/data.py` and [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md). The CSV MUST NOT drift from the code map without an explicit dual update ([`pathogen_vector_group.csv`](#pathogen_vector_groupcsv)).
 - **FR-009**: `host_groups.csv` MUST map `host_key` → locked `host_group` vocabulary **except** `unknown`, which is a classify-time residual and MUST NOT be a curated CSV target ([`host_groups.csv`](#host_groupscsv)).
-- **FR-010**: `priority_vector_taxa.csv` MUST be the locked closed late-pivot feature set (`feature_slug`); MUST NOT be merge panel columns; merge notebook `10` MUST NOT read it ([`priority_vector_taxa.csv`](#priority_vector_taxacsv)).
-- **FR-011**: Generation notebooks MUST be `05_reference_countries.ipynb` (countries + subnational), `06_reference_vector_groups.ipynb` (taxon groups + pathogen mirror + priority taxa), and `06b_reference_host_groups.ipynb` (host groups). Consumers are documented at one-line level per artifact; full interim resolve contracts stay in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); merge / monthlies / species contracts stay in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+- **FR-011**: Generation notebooks MUST be `05_reference_countries.ipynb` (countries + subnational), `06_reference_vector_groups.ipynb` (taxon groups + pathogen mirror), and `06b_reference_host_groups.ipynb` (host groups). Consumers are documented at one-line level per artifact; full interim resolve contracts stay in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthlies / DAG contracts stay in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
 - **FR-012**: This document is the **sole** living canonical owner for `data/external/` reference artifacts and how they are generated. Other project docs MUST link here and MUST NOT restate column / generation contracts. [`specs/04`](../04-reference-data-and-panel-pipeline.md) keeps a short pointer + consume list only for this topic. **No implementation code, notebook behaviour, or data file contents are changed by this documentation absorb.**
 
 ### Key Entities
 
-- **Reference artifact**: A small committed CSV under `data/external/` used as a master / lookup table during clean, join, or late feature pivot.
+- **Reference artifact**: A small committed CSV under `data/external/` used as a master / lookup table during clean or join.
 - **Country alias row**: ISO-2 code with canonical English name, alternate spellings, and scope flags.
 - **Subnational centroid row**: `(country_iso2, region_key)` → trusted `(lat, lon)` with region type and source authority; may be an alias spelling of the same centroid.
 - **Vector taxon mapping**: `scientific_name` → closed `vector_group`.
 - **Pathogen mirror row**: `pathogen_name` → `vector_group` exported from the authoritative code map.
 - **Host alias row**: normalized `host_key` → closed `host_group` (not `unknown`).
-- **Priority taxon row**: locked modelling feature identity (`scientific_name`, `vector_group`, unique `feature_slug`).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: An auditor can name exactly one canonical document for `data/external/` reference artifacts (this spec); [`specs/04`](../04-reference-data-and-panel-pipeline.md) does not restate those column / generation contracts.
-- **SC-002**: 100% of the six committed reference CSVs exist under `data/external/` with the locked column sets defined here.
+- **SC-002**: 100% of the five committed reference CSVs exist under `data/external/` with the locked column sets defined here.
 - **SC-003**: `pathogen_vector_group.csv` row set matches `VIRUS_VECTOR_TAXON_MAP` with zero silent drift (dual update required for any change).
 - **SC-004**: `host_groups.csv` contains no curated `host_group=unknown` targets; unresolved hosts remain classify-time `unknown`.
-- **SC-005**: `priority_vector_taxa.csv` `feature_slug` values are unique within the file; merge species side-table construction does not consume the file.
 - **SC-006**: Unmatched virus region strings never receive invented centroids at clean time without a corresponding curated / alias update to `subnational_locations.csv`.
 
 ## Assumptions
@@ -147,8 +128,7 @@ A feature-prep practitioner needs a committed closed list of priority vector tax
 | Subnational / NUTS3 centroids | Static reference CSV | `data/external/subnational_locations.csv` (~7.8k rows incl. virus spelling aliases) | Distinct virus region strings + European NUTS3/NE admin1 centroids + original spelling aliases (notebook `05`; unmatched list from `09`) | `(country_iso2, subnational_region \| nuts_id)` → centroid `(lat, lon)` → Tier 1 H3 |
 | Pathogen ↔ `vector_group` | Project config (code) + committed mirror | `VIRUS_VECTOR_TAXON_MAP` in `src/vector_guard/data.py`; mirror `data/external/pathogen_vector_group.csv` | Taxonomy owned by [`specs/003`](../003-virus-dataset-selection/spec.md); **mirror** written by notebook `06` | Tag virus rows; ecological join filter; panel pathogen explosion |
 | Vector taxon → `vector_group` | Static reference CSV | `data/external/vector_taxon_groups.csv` | Curated from VectorNet + SPVECTORSURV `scientificName` inventory (notebook `06`) | Tag interim vector rows before aggregate / join |
-| Host → `host_group` aliases | Static reference CSV | `data/external/host_groups.csv` | Curated from virus `host` inventory + VectorNet / global vector taxa seeds (notebook `06b`) | Tag virus interim rows with closed `host_group` (EDA / label splits; **not** a merge key for notebook `10`) |
-| Priority vector taxa (EDA / prep) | Static reference CSV | `data/external/priority_vector_taxa.csv` | Top / competent genera–species per `vector_group` from VectorNet frequency (notebook `06`) | **Locked** closed set for late unit-grain pivot → `vector_count_<feature_slug>` in EDA/prep / `train.py` handoff — **not** merge panel columns |
+| Host → `host_group` aliases | Static reference CSV | `data/external/host_groups.csv` | Curated from virus `host` inventory + VectorNet / global vector taxa seeds (notebook `06b`) | Tag virus interim rows with closed `host_group` (EDA / label splits) |
 
 ### `countries.csv`
 
@@ -240,7 +220,7 @@ Generation process (notebook `06`, same family as vector taxon groups):
 
 ### `host_groups.csv`
 
-Committed alias table mapping free-text virus host strings to a closed `host_group` vocabulary. Used when cleaning viruses into interim rows; merge notebook `10` does **not** read this file in this milestone.
+Committed alias table mapping free-text virus host strings to a closed `host_group` vocabulary. Used when cleaning viruses into interim rows; the causal panel consumes `host_group` via `virus_monthly`.
 
 Columns:
 
@@ -272,36 +252,12 @@ Generation process (notebook `notebooks/01_sources/06b_reference_host_groups.ipy
 **Consumes:** virus host / isolation_source inventory; `vector_taxon_groups.csv`; global vector genus seeds.  
 **Consumed by:** virus clean (`09`) to write interim `host_group`; classify-time ladder details remain in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md).
 
-### `priority_vector_taxa.csv`
-
-Closed list of VectorNet taxa used as the **locked modelling feature set** after the EDA/prep unit-grain pivot. Do **not** one-hot all ~200+ `scientific_name` values into the panel, and do **not** substitute a frequency-selected open set for the modelling handoff. Merge does **not** read this file.
-
-Columns:
-
-| Column | Meaning |
-|--------|---------|
-| `scientific_name` | Exact VectorNet `scientific_name` string to match (genus- or species-level as published) |
-| `vector_group` | One of `mosquito`, `tick`, `biting_midge`, `sandfly` — must match the taxon’s group in `vector_taxon_groups.csv` |
-| `feature_slug` | Stable snake_case token used as late-pivot column suffix (`vector_count_<feature_slug>`); unique within the file |
-| `notes` | Optional (e.g. frequency rank, competent genus) |
-
-Generation process (notebook `06`):
-
-1. From VectorNet (or interim vectors), rank `scientific_name` frequency **within each** `vector_group`.
-2. Keep roughly **10–15** taxa per group: highest-frequency names plus dominant competent genera that already appear as rows (`Culex`, `Aedes`, `Anopheles`, `Ixodes`, `Culicoides`, `Phlebotomus`, …).
-3. Assign a unique `feature_slug` per row (e.g. `culex_pipiens`, `aedes`, `ixodes_ricinus`).
-4. Write `data/external/priority_vector_taxa.csv` (committed).
-5. At **EDA / prep** (not merge): after filtering the analysis panel, restrict `modelling_panel_species` to those unit keys, pivot this closed set to `vector_count_<feature_slug>` (0 if absent), and left-merge onto analysis rows. Unmatched taxa remain in the long side table and still contribute to panel `vector_detection_count` / `species_richness` at merge.
-
-**Consumes:** VectorNet (or interim) frequency within `vector_group`; consistency with `vector_taxon_groups.csv`.  
-**Consumed by:** EDA / feature prep late pivot and `train.py` handoff — **not** notebook `10` merge columns.
-
 ## Related documents
 
 | Path | Role relative to this feature |
 |------|-------------------------------|
 | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (consumes these lookups; owns classify / Path B ladders) |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Monthlies / species / DAG owner; short pointer to this spec for `data/external/` |
+| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Monthlies / DAG owner; short pointer to this spec for `data/external/` |
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join strategy that consumes subnational centroids / group maps |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Pathogen taxonomy authority mirrored by `pathogen_vector_group.csv` |
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector source inventories feeding taxon mapping |

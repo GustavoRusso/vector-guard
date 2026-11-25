@@ -32,16 +32,16 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Select and document vector detection source(s) | Done | [`specs/01`](specs/01-vector-dataset-selection.md) — VectorNet primary + SPVECTORSURV secondary |
 | Select and document virus detection source(s) | Done | [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Document spatial join (H3 + subnational centroids) | Done | [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
-| Document reference data + panel pipeline | Done | [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) — DAG / monthlies / species; reference CSVs → [`specs/005`](specs/005-reference-external-data/spec.md); interim resolve → [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
+| Document reference data + panel pipeline | Done | [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) — DAG / monthlies; reference CSVs → [`specs/005`](specs/005-reference-external-data/spec.md); interim resolve → [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Build vector dataset (geo + time) | Done | Notebooks `01` / `01b` → raw; `08` unions + tags `source` → interim; see [`specs/01`](specs/01-vector-dataset-selection.md) / [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Upgrade virus raw extract (multi-source + taxonomy) | Done | Notebook `03`; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Build virus dataset (geo + time, clean) | Done | Notebook `09` → interim; see [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/005`](specs/005-reference-external-data/spec.md) |
-| Pathogen mirror + priority vector taxa reference | Done | Notebook `06` → `pathogen_vector_group.csv`; `priority_vector_taxa.csv` is **EDA/prep** closed late-pivot set — [`specs/005`](specs/005-reference-external-data/spec.md) |
+| Pathogen mirror reference | Done | Notebook `06` → `pathogen_vector_group.csv` — [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
-| Species composition side table | Done | Notebook `10` → `modelling_panel_species.parquet` + slim manifest; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
+| Species composition side table + late priority pivot | Retired | Removed; framed handoff is causal monthly only — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/05`](specs/05-causal-monthly-panel.md) |
-| Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `004`/`04`/`05`; species composition is a **long side table**; framed labels are causal host-class `pathogen_within_2y_*` |
+| Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `004`/`04`/`05`; framed labels are causal host-class `pathogen_within_2y_*`; species side table retired |
 | Commit data or publish reproducible download steps | Done | Rebuild: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |
 | Distinguish local vs imported virus detections | Later | Label quality: filter/down-weight travel-related cases so they do not imply an established local cycle; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) § Candidates for future additions |
 
@@ -54,7 +54,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Feature / deliverable | Status | Notes |
 |-----------------------|--------|-------|
 | Initial vector / virus source inspect notebooks | Done | Construction QA in `01_sources` (`02`, `04`); not the EDA deliverable |
-| Data cleaning and preparation in `notebooks/03_features/` | Next | Retarget to causal panel + declared `pathogen_within_2y_*` target; optional late priority pivot via `panel_features` |
+| Data cleaning and preparation in `notebooks/03_features/` | Next | Retarget to causal panel + declared `pathogen_within_2y_*` target |
 | Distribution and range analysis of features | Done | [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
 | Target variable analysis (risk / suitability label) | Done | Dual host-class balances (never OR-pooled) in primary EDA notebook; see [`specs/06`](specs/06-eda-findings.md) |
 | Feature importance analysis | Next | Association (non-causal) in EDA notebook; model-based importance under `03_features` / `04_modeling` |
@@ -152,7 +152,7 @@ flowchart TD
   api --> docker --> cloud
 ```
 
-Data foundation is **Done** (pathogen-long panel + long species side table; priority taxa widen in EDA/prep). Causal-panel EDA is **Done** ([`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); [`specs/06`](specs/06-eda-findings.md)). Next: features under `03_features/` and models under `04_modeling/` → `train.py` → API → env docs / Docker → optional cloud.
+Data foundation is **Done** (causal monthly panel + monthlies). Causal-panel EDA is **Done** ([`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); [`specs/06`](specs/06-eda-findings.md)). Next: features under `03_features/` and models under `04_modeling/` → `train.py` → API → env docs / Docker → optional cloud.
 
 ---
 

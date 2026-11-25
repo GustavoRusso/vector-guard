@@ -99,7 +99,7 @@ Stage ownership MUST match the deliverable map in `README.md`:
 |-------|------|------|
 | Sources | `notebooks/01_sources/` | Dataset construction only (not EDA) |
 | EDA | `notebooks/02_eda/` | EDA on the modelling panel |
-| Features | `notebooks/03_features/` | Panel prep, late species pivot, handoff |
+| Features | `notebooks/03_features/` | Panel prep, feature handoff |
 | Modeling | `notebooks/04_modeling/` | Train / tune / compare |
 
 - Modelling handoff artifacts live under `data/03_processed/` as documented in

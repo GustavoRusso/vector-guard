@@ -49,7 +49,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Spatial-temporal join (tiers, Path A/B, A3, H3 res) | [`specs/004-spatial-temporal-matching/spec.md`](specs/004-spatial-temporal-matching/spec.md) |
 | Reference / master / lookup tables (`data/external/`) | [`specs/005-reference-external-data/spec.md`](specs/005-reference-external-data/spec.md) |
 | Interim resolve & normalize (08/09) | [`specs/006-interim-resolve-normalize/spec.md`](specs/006-interim-resolve-normalize/spec.md) |
-| Panel contract, monthlies, species, pipeline DAG | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
+| Panel contract, monthlies, pipeline DAG | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
 | EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
 | Stage how-to (commands, notebook order) | `notebooks/*/README.md` for `01_sources` / `03_features` / `04_modeling`; **EDA**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (no stage README) |
@@ -60,7 +60,7 @@ See [`README.md`](README.md) § Project layout and Deliverable areas → locatio
 
 - `notebooks/01_sources/` — dataset construction only (not the EDA deliverable). Runbook: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md).
 - `notebooks/02_eda/` — EDA on the modelling panel. How-to + analyses: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions: [`specs/06-eda-findings.md`](specs/06-eda-findings.md). Do not keep a stage README here.
-- `notebooks/03_features/` — panel prep, locked late species pivot, feature handoff. Runbook: [`notebooks/03_features/README.md`](notebooks/03_features/README.md).
+- `notebooks/03_features/` — panel prep, feature handoff. Runbook: [`notebooks/03_features/README.md`](notebooks/03_features/README.md).
 - `notebooks/04_modeling/` — train / tune / compare. Runbook: [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md).
 - Reusable notebook code: `src/vector_guard/` — import shared prep and viz helpers; do not duplicate them across stage notebooks.
 

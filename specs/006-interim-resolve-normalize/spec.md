@@ -11,10 +11,10 @@
 | Field | Value |
 |-------|-------|
 | Decision date | 2026-11 (resolve ladders + interim vectors); 2026-11 (Path B lookup parity + virus spelling aliases); 2026-11 (virus ENA / ISO-week date parsing); 2026-11 (virus `host` → `host_group`); 2026-11 (SPVECTORSURV secondary vector source → interim `source`) |
-| Spec order | After spatial-temporal matching strategy and `data/external/` reference contracts; before processed monthlies / species side table / causal panel |
+| Spec order | After spatial-temporal matching strategy and `data/external/` reference contracts; before processed monthlies / causal panel |
 | Depends on | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (join principles + `H3_RESOLUTION`), [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) (`data/external/` lookups), [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Canonical owner | **This document** (`specs/006-interim-resolve-normalize/spec.md`) — how virus and vector detections are cleaned onto join keys and written to interim normalized tables (resolve ladders, Path B / date locks, host_group classify, notebooks `08` / `09` contracts) |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain **principles** / H3 resolution decision → [`specs/004`](../004-spatial-temporal-matching/spec.md); committed `data/external/` columns / generation / commit policy → [`specs/005`](../005-reference-external-data/spec.md); vector / virus **raw extract** source selection → [`specs/01`](../01-vector-dataset-selection.md), [`specs/003`](../003-virus-dataset-selection/spec.md); **processed** monthlies (`08d` / `09d`), species side table / notebook `10`, full `01`–`12` DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md) (until a later extract); framed causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); EDA / features / modeling stages |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain **principles** / H3 resolution decision → [`specs/004`](../004-spatial-temporal-matching/spec.md); committed `data/external/` columns / generation / commit policy → [`specs/005`](../005-reference-external-data/spec.md); vector / virus **raw extract** source selection → [`specs/01`](../01-vector-dataset-selection.md), [`specs/003`](../003-virus-dataset-selection/spec.md); **processed** monthlies (`08d` / `09d`), full `01`–`12` DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md) (until a later extract); framed causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); EDA / features / modeling stages |
 
 ## Clarifications
 
@@ -45,7 +45,7 @@ A data steward needs every usable virus and vector detection cleaned onto `count
 
 ### User Story 2 - Write multi-source vector interim with closed provenance (Priority: P1)
 
-A modeller needs a single interim vector table that unions VectorNet and SPVECTORSURV after the same resolve path, tags closed `source`, and maps taxa to `vector_group` so monthly aggregates and the species side table consume one normalized grain.
+A modeller needs a single interim vector table that unions VectorNet and SPVECTORSURV after the same resolve path, tags closed `source`, and maps taxa to `vector_group` so monthly aggregates consume one normalized grain.
 
 **Why this priority**: Cross-source dedup or drifting `source` values break effort accounting and license clarity.
 
@@ -100,7 +100,7 @@ A curator needs free-text virus `host` (with `isolation_source` fallback when un
 - **FR-008**: Host → `host_group` classify (virus interim only) MUST follow [Host → `host_group`](#host--host_group-virus-interim-only): segment pre-clean, priority ladder, multi-segment tie-break, `isolation_source` fallback, interim contract (keep `host`, write `host_group`, drop `isolation_source`), and unmatched hosts → `virus_unmatched_hosts.csv`. Curated `host_groups.csv` artifact ownership remains in [`specs/005`](../005-reference-external-data/spec.md).
 - **FR-009**: Notebook `09` MUST write `data/02_interim/viruses_normalized.parquet` (including `host_group`) plus rebuildable `virus_unmatched_regions.csv` and `virus_unmatched_hosts.csv` per [Viruses interim outputs](#viruses-interim-outputs). Schema documentation MUST reflect as-built behaviour without inventing columns beyond what is stated here / written by `09`.
 - **FR-010**: Producer notebooks in scope MUST be `08_clean_vectors` and `09_clean_viruses` (plus resolve helpers they call). Notebook `07` MUST be treated only as an H3-decision prerequisite / consumer of [`specs/004`](../004-spatial-temporal-matching/spec.md) — this feature does not own H3 selection.
-- **FR-011**: Processed monthlies (`vectors_species_monthly` / `virus_monthly`), species side table, framed causal panel, and the full `01`–`12` notebook DAG MUST remain out of ownership (link only) until a later extract.
+- **FR-011**: Processed monthlies (`vectors_species_monthly` / `virus_monthly`), framed causal panel, and the full `01`–`12` notebook DAG MUST remain out of ownership (link only) until a later extract.
 
 ### Key Entities
 
@@ -191,7 +191,7 @@ Ecological join principle (same `vector_group` only): [`specs/004`](../004-spati
 | Viruses | From `VIRUS_VECTOR_TAXON_MAP` / extract tags (`pathogen_name`, `vector_group`). |
 | Vectors | Join / map `scientificName` via `vector_taxon_groups.csv` (normalize authored / parenthetical names when needed so SPVECTORSURV strings hit the same keys as VectorNet). |
 
-Pathogen explosion, unit aggregation into framed / species outputs, and late priority pivots remain in [`specs/05`](../05-causal-monthly-panel.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md) / [`specs/005`](../005-reference-external-data/spec.md).
+Pathogen explosion and unit aggregation into framed / monthly outputs remain in [`specs/05`](../05-causal-monthly-panel.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md).
 
 ---
 
@@ -216,7 +216,7 @@ Written by notebook `08` from **both** raw vector extracts. Row grain = one occu
 
 ## Host → `host_group` (virus interim only)
 
-Detection-level metadata on `viruses_normalized.parquet`. Distinguishes arthropod vector hosts from vertebrate / lab / unknown sample hosts. **Not** a join key to VectorNet `scientific_name`. Merge notebook `10` does **not** consume `host_group` in this milestone (panel labels remain any-host pathogen events). Causal panel (`12` / [`specs/05`](../05-causal-monthly-panel.md)) does via `virus_monthly`. Implemented in `vector_guard.resolve.classify_host_group` and applied by `09_clean_viruses`.
+Detection-level metadata on `viruses_normalized.parquet`. Distinguishes arthropod vector hosts from vertebrate / lab / unknown sample hosts. **Not** a join key to VectorNet `scientific_name`. Causal panel (`12` / [`specs/05`](../05-causal-monthly-panel.md)) consumes it via `virus_monthly`. Implemented in `vector_guard.resolve.classify_host_group` and applied by `09_clean_viruses`.
 
 **Vocabulary:** closed classify-time set `{mosquito, tick, biting_midge, sandfly, human, livestock, bird, wildlife_mammal, lab, unknown}`. Curated CSV targets and meanings for non-`unknown` values: [`specs/005`](../005-reference-external-data/spec.md) § `host_groups.csv` (this feature does not own CSV generation).
 
@@ -282,7 +282,7 @@ Full end-to-end `01`–`12` DAG remains in [`specs/04`](../04-reference-data-and
 
 - Changing `H3_RESOLUTION` or owning notebook `07` selection narrative
 - Generating or redefining `data/external/` CSV contracts ([`specs/005`](../005-reference-external-data/spec.md))
-- Owning processed monthlies (`08d` / `09d`), species side table (`10`), or causal monthly panel (`12` / [`specs/05`](../05-causal-monthly-panel.md))
+- Owning processed monthlies (`08d` / `09d`) or causal monthly panel (`12` / [`specs/05`](../05-causal-monthly-panel.md))
 - Calling live geocoders or inventing centroids for unmatched free-text
 - Redefining pathogen explosion / framed merge / TIME-F host-class label semantics
 - Adding normalized `host_vector_taxon` / persisting `isolation_source` on interim viruses (deferred, as in former pipeline non-goals)
@@ -294,7 +294,7 @@ Full end-to-end `01`–`12` DAG remains in [`specs/04`](../04-reference-data-and
 |------|-------------------------------|
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join principles + locked `H3_RESOLUTION` consumed by resolve |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | `data/external/` lookups + unmatched-region/host curation CSV ownership |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Remaining pipeline: monthlies, species side table, full DAG (until later extract); absorbed resolve sections pointer-thinned here |
+| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Remaining pipeline: monthlies, full DAG (until later extract); absorbed resolve sections pointer-thinned here |
 | [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) | Framed causal monthly handoff consuming monthlies derived from interim |
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector raw extracts + multi-license note |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Virus raw extract + pathogen ↔ `vector_group` authority |

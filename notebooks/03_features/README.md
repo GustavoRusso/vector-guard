@@ -2,7 +2,7 @@
 
 Panel cleaning / filters and the modelling feature matrix handoff (`X` / `y`) for training on the **causal monthly** panel.
 
-**Inputs (planned):** [`causal_monthly_panel.parquet`](../../data/03_processed/) from [`../01_sources/README.md`](../01_sources/README.md) (notebook `12`; contract [`specs/05`](../../specs/05-causal-monthly-panel.md)). Optional closed set [`data/external/priority_vector_taxa.csv`](../../data/external/priority_vector_taxa.csv) + [`modelling_panel_species.parquet`](../../data/03_processed/) if a late unit-grain priority pivot is needed (`vector_guard.panel_features`).
+**Inputs (planned):** [`causal_monthly_panel.parquet`](../../data/03_processed/) from [`../01_sources/README.md`](../01_sources/README.md) (notebook `12`; contract [`specs/05`](../../specs/05-causal-monthly-panel.md)).
 
 **Targets (declare one per run; never OR-pool):**
 
