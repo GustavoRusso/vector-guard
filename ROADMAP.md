@@ -31,7 +31,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 |-----------------------|--------|-------|
 | Select and document vector detection source(s) | Done | [`specs/01`](specs/01-vector-dataset-selection.md) — VectorNet primary + SPVECTORSURV secondary |
 | Select and document virus detection source(s) | Done | [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
-| Document spatial join (H3 + subnational centroids) | Done | [`specs/03`](specs/03-spatial-temporal-matching-strategy.md) |
+| Document spatial join (H3 + subnational centroids) | Done | [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
 | Document reference data + panel pipeline | Done | [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) — multi-source vector interim `source` |
 | Build vector dataset (geo + time) | Done | Notebooks `01` / `01b` → raw; `08` unions + tags `source` → interim; see [`specs/01`](specs/01-vector-dataset-selection.md) / [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Upgrade virus raw extract (multi-source + taxonomy) | Done | Notebook `03`; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
@@ -41,7 +41,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Species composition side table | Done | Notebook `10` → `modelling_panel_species.parquet` + slim manifest; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/05`](specs/05-causal-monthly-panel.md) |
-| Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `03`/`04`/`05`; species composition is a **long side table**; framed labels are causal host-class `pathogen_within_2y_*` |
+| Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `004`/`04`/`05`; species composition is a **long side table**; framed labels are causal host-class `pathogen_within_2y_*` |
 | Commit data or publish reproducible download steps | Done | Rebuild: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) |
 | Distinguish local vs imported virus detections | Later | Label quality: filter/down-weight travel-related cases so they do not imply an established local cycle; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) § Candidates for future additions |
 

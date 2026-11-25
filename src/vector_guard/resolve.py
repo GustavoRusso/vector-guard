@@ -1,8 +1,8 @@
 """Resolve country, coordinates, H3, and year-month for clean / merge notebooks.
 
-Implements the locked ladder from ``specs/03`` / ``specs/04`` used by planned
-notebooks ``07``–``10``. Does not invent free-text geocodes; unmatched regions
-stay ``country_only``.
+Implements the locked ladder from ``specs/004-spatial-temporal-matching`` /
+``specs/04`` used by notebooks ``07``–``10``. Does not invent free-text
+geocodes; unmatched regions stay ``country_only``.
 """
 
 from __future__ import annotations

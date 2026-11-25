@@ -11,7 +11,7 @@
 | Field | Value |
 |-------|-------|
 | Decision date | 2026-11 (initial ENA selection); 2026-11 (multi-source expansion implemented) |
-| Spec order | After vector dataset selection ([`specs/01`](../01-vector-dataset-selection.md)); before spatial-temporal matching ([`specs/03`](../03-spatial-temporal-matching-strategy.md)) |
+| Spec order | After vector dataset selection ([`specs/01`](../01-vector-dataset-selection.md)); before spatial-temporal matching ([`specs/004`](../004-spatial-temporal-matching/spec.md)) |
 | Canonical owner | **This document** (`specs/003-virus-dataset-selection/spec.md`) — virus feeds, unified raw schema, pathogen↔vector-group taxonomy |
 
 ## Clarifications
@@ -92,7 +92,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 - **FR-004**: Every retained row MUST carry canonical `pathogen_name` and `vector_group` from the project taxonomy (`mosquito` \| `tick` \| `biting_midge` \| `sandfly`).
 - **FR-005**: The locked taxonomy MUST cover **26** pathogens with live-verified taxonomy identifiers for sequence queries, plus legacy identifiers where needed for curated lineage recall ([Target virus taxonomy](#target-virus-taxonomy)); outbreak rows MUST use the same pathogen vocabulary even without a taxonomy id.
 - **FR-006**: The unified raw schema MUST be exactly the columns in [Canonical columns (`VIRUS_RAW_COLUMNS`)](#canonical-columns-virus_raw_columns).
-- **FR-007**: Coordinate provenance at extract time MUST be one of `exact_gps`, `sample_backfill`, or `none`. Centroid promotion and H3 assignment MUST NOT occur in this extract (owned by [`specs/03`](../03-spatial-temporal-matching-strategy.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md)).
+- **FR-007**: Coordinate provenance at extract time MUST be one of `exact_gps`, `sample_backfill`, or `none`. Centroid promotion and H3 assignment MUST NOT occur in this extract (owned by [`specs/004`](../004-spatial-temporal-matching/spec.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md)).
 - **FR-008**: For sequence-backed sources, dedupe MUST follow [Deduplication rules](#deduplication-rules-implemented) (accession, else sample accession + pathogen; richest metadata; source priority).
 - **FR-009**: Outbreak / surveillance sources MUST NOT collapse into sequence-accession groups; they MUST key by native event id when published, else by `(source, pathogen_name, nuts_id | lat/lon, collection_date)`.
 - **FR-010**: Sample coordinate/date backfill MUST run before the keep filter; the keep filter MUST retain rows with usable place and/or time after source-specific parsing.
@@ -126,7 +126,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 ## Assumptions
 
 - The multi-source extract is already implemented; this specification documents that behavior. Code changes are out of scope unless a later command explicitly authorizes them.
-- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`03`](../03-spatial-temporal-matching-strategy.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md).
+- VectorNet remains the paired vector dataset; spatial-temporal matching, cleaning (including `host` → `host_group`), and panel construction are owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md).
 - Upstream public APIs remain account-free for the implemented feeds; transient upstream outages are operational issues, not schema changes.
 - “Presence in feeds” is not proof of pathogen absence elsewhere; labels built later remain presence-only.
 - Local-vs-imported acquisition typing and VectorNet embedded pathogen strings are deferred and out of scope for the v1 extract.
@@ -155,7 +155,7 @@ Use a **multi-source programmatic virus detection strategy** written into a sing
 
 ## Requirements that drove the choice
 
-Virus records must be joinable later to VectorNet on space and time (join design is specified in [`specs/03-spatial-temporal-matching-strategy.md`](../03-spatial-temporal-matching-strategy.md)):
+Virus records must be joinable later to VectorNet on space and time (join design is specified in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md)):
 
 1. **Pathogen** identifiable by taxon (NCBI taxonomy ID and/or scientific name).
 2. **Geographic location** covering at least **Europe**, optionally worldwide, with country and preferably region and/or coordinates.
@@ -163,7 +163,7 @@ Virus records must be joinable later to VectorNet on space and time (join design
 4. **Free access** with a **reproducible programmatic download** (prefer no logged-in user or manual browser export).
 5. Alignment with VectorNet’s four vector groups (mosquito, tick, biting midge, sandfly), not a single US-only clinical network.
 6. Preference for **lab-backed detections** (sequence / isolate metadata), with official outbreak / admin surveillance allowed as a complementary geolocalized feed when sequences are sparse.
-7. Enough **Tier 1 (H3)** candidates after cleaning that Europe/Med modelling is not forced almost entirely to country Tier 2 (see coordinate and subnational rules in specs `03` / `04`).
+7. Enough **Tier 1 (H3)** candidates after cleaning that Europe/Med modelling is not forced almost entirely to country Tier 2 (see coordinate and subnational rules in specs [`004`](../004-spatial-temporal-matching/spec.md) / [`04`](../04-reference-data-and-panel-pipeline.md)).
 
 ## Candidate comparison
 
@@ -244,7 +244,7 @@ Virus records must be joinable later to VectorNet on space and time (join design
 2. **Coverage:** Europe-strong + worldwide sequences, plus Europe/Med outbreak and NUTS3 densification.
 3. **Schema:** One unified `data/01_raw/virus/virus_detections.tsv` shape with an explicit `source` column.
 4. **Taxon breadth:** One `VIRUS_VECTOR_TAXON_MAP` drives sequence/run queries and pathogen tagging across feeds.
-5. **Geo density:** Multi-source + sample backfill + curated coords address the sparse ENA `location` field without inventing street-level precision at extract time (centroid promotion is specified in specs `03` / `04`).
+5. **Geo density:** Multi-source + sample backfill + curated coords address the sparse ENA `location` field without inventing street-level precision at extract time (centroid promotion is specified in specs [`004`](../004-spatial-temporal-matching/spec.md) / [`04`](../04-reference-data-and-panel-pipeline.md)).
 6. **Do not replace ENA wholesale:** Secondary portals overlap INSDC; outbreak feeds complement rather than substitute sequence detections.
 
 ## Unified raw schema and deduplication
@@ -363,7 +363,7 @@ from vector_guard.data import load_virus_detections
 df = load_virus_detections()
 ```
 
-Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, species side table, and causal monthly panel remain owned by specs [`03`](../03-spatial-temporal-matching-strategy.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md) (`06b_reference_host_groups`, `09_clean_viruses`, `10_merge_modelling_panel`, `12_merge_causal_monthly_panel`).
+Cleaning, ISO-2, subnational centroid → H3, virus `host` → `host_group`, species side table, and causal monthly panel remain owned by specs [`004`](../004-spatial-temporal-matching/spec.md), [`04`](../04-reference-data-and-panel-pipeline.md), and [`05`](../05-causal-monthly-panel.md) (`06b_reference_host_groups`, `09_clean_viruses`, `10_merge_modelling_panel`, `12_merge_causal_monthly_panel`).
 
 **Interim host classification (locked in [`specs/04`](../04-reference-data-and-panel-pipeline.md)):** raw `host` and `isolation_source` stay in `VIRUS_RAW_COLUMNS` unchanged. Notebook `09` writes closed `host_group` on `viruses_normalized.parquet` (alias table from `06b` + global vector genus rules + `isolation_source` fallback when `host` is unresolved) and drops `isolation_source` from interim. Merge does **not** consume `host_group` in this milestone.
 
@@ -383,7 +383,7 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 
 ## Out of scope for this decision
 
-- Spatial-temporal join implementation and subnational centroid promotion (design in [`specs/03-spatial-temporal-matching-strategy.md`](../03-spatial-temporal-matching-strategy.md) and [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md))
+- Spatial-temporal join implementation and subnational centroid promotion (design in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) and [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md))
 - Clinical diagnosis or exact introduction-date prediction
 - Systematic local-vs-imported case classification in the v1 extract (deferred; see [Candidates for future additions](#candidates-for-future-additions))
 - Edits to Speckit features [`001-causal-monthly-panel`](../001-causal-monthly-panel/) or [`002-causal-panel-eda`](../002-causal-panel-eda/) as part of consolidating this SSoT
@@ -393,7 +393,7 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 | Path | Role |
 |------|------|
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Paired vector source (VectorNet) |
-| [`specs/03-spatial-temporal-matching-strategy.md`](../03-spatial-temporal-matching-strategy.md) | Join design (H3 + country; subnational Tier 1 path) |
+| [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join design (H3 + country; subnational Tier 1 path) |
 | [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Reference tables, virus clean/resolve (incl. `host` → `host_group`), modelling panel |
 | [`README.md`](../../README.md) | Published virus data table and refresh steps |
 | [`ROADMAP.md`](../../ROADMAP.md) | Build status for multi-source extract / taxonomy |

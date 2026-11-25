@@ -46,7 +46,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Feature / deliverable status | [`ROADMAP.md`](ROADMAP.md) |
 | Vector source selection | [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md) |
 | Virus taxonomy / pathogen↔group | [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) (+ code `VIRUS_VECTOR_TAXON_MAP`) |
-| Spatial-temporal join (tiers, Path A/B, A3) | [`specs/03-spatial-temporal-matching-strategy.md`](specs/03-spatial-temporal-matching-strategy.md) |
+| Spatial-temporal join (tiers, Path A/B, A3) | [`specs/004-spatial-temporal-matching/spec.md`](specs/004-spatial-temporal-matching/spec.md) |
 | Panel contract, H3 res, reference artifacts, pipeline | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
 | EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |

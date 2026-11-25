@@ -7,14 +7,14 @@ Decision record for **reference / master data**, how each side is **resolved** o
 | Status | **Long species side table** + monthly aggregates locked (`H3_RESOLUTION=4`, A3 clock); notebook `10` → `modelling_panel_species.parquet` (+ slim manifest); **framed modelling panel** = causal monthly ([`specs/05`](05-causal-monthly-panel.md), notebook `12`); **vectors species-monthly** (`08d`) and **virus monthly** (`09d`) locked; pathogen-long `modelling_panel.parquet` **retired**; virus interim `host_group` locked (consumed by causal panel, not by notebook `10`); **vector interim multi-source** (VectorNet primary + SPVECTORSURV secondary) with closed `source` column |
 | Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (Path B lookup parity + virus spelling aliases); 2026-11 (virus ENA / ISO-week date parsing); 2026-11 (A3 zone clock); 2026-11 (long species composition side table + late priority pivot); 2026-11 (virus `host` → `host_group`); 2026-11 (SPVECTORSURV secondary vector source → interim `source`); 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate); 2026-11 (retire pathogen-long modelling_panel; framed handoff = causal) |
 | Spec order | `04` (after spatial-temporal matching strategy) |
-| Depends on | [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md), [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) |
+| Depends on | [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md), [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) |
 
 ## Locked pipeline decisions
 
 | Decision                | Choice                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Geographic keys         | Worldwide join keys allowed (H3 / ISO-2)                                                                                                                                                                                                                                                                                                                                       |
-| Tier 1 paths            | Exact / backfilled GPS **or** curated subnational / NUTS3 centroids → `(lat, lon)` → `h3_cell` (see spec `03`)                                                                                                                                                                                                                                                                 |
+| Tier 1 paths            | Exact / backfilled GPS **or** curated subnational / NUTS3 centroids → `(lat, lon)` → `h3_cell` (see [`specs/004`](004-spatial-temporal-matching/spec.md))                                                                                                                                                                                                                                                                 |
 | Training filter         | A unit enters the **training** panel only if **vector coverage** exists in that unit (observed interim vector month from any selected source); virus-only units may appear in descriptive EDA, not as supervised rows that imply vector context                                                                                                                                |
 | Framed panel row semantics | **Causal monthly** — one row per `(h3_cell, year, month, scientific_name, pathogen_name)`; contract [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                                                                                                 |
 | Pathogen explosion      | Full factorial on the causal skeleton: every observed species-month × **all** pathogens in `VIRUS_VECTOR_TAXON_MAP` for that `vector_group` (explicit negatives) — see [`specs/05`](05-causal-monthly-panel.md)                                                                                                                                                              |
@@ -31,7 +31,7 @@ Decision record for **reference / master data**, how each side is **resolved** o
 | Virus `host_group`      | Interim classification of free-text `host` (+ `isolation_source` fallback when unresolved) into a closed vocabulary on `viruses_normalized.parquet`; notebook `10` (species) does **not** consume it; causal panel (`12` / [`specs/05`](05-causal-monthly-panel.md)) does via `virus_monthly`                                                                                   |
 | Pipeline scope          | Virus extract + reference + H3 + clean + species + causal merge (`03`–`12`); framed modelling panel at `data/03_processed/causal_monthly_panel.parquet`                                                                                                                                                                                                                        |
 
-Join geometry and tier rules remain defined in [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md). This spec owns **artifacts, storage, notebook ownership, resolve rules, and the merge contract**.
+Join geometry and tier rules remain defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). This spec owns **artifacts, storage, notebook ownership, resolve rules, and the merge contract**.
 
 ## Data ladder
 
@@ -202,7 +202,7 @@ Generation process (notebook `06`):
 
 Notebook `07_h3_resolution_density.ipynb` chooses one integer resolution and records it; it does **not** ship a global H3 cell list.
 
-**Candidates:** start with resolutions **4 and 5** (indicative ~50–150 km edge scale per spec `03`); optionally probe one coarser/finer neighbor if metrics are ambiguous.
+**Candidates:** start with resolutions **4 and 5** (indicative ~50–150 km edge scale per [`specs/004`](004-spatial-temporal-matching/spec.md)); optionally probe one coarser/finer neighbor if metrics are ambiguous.
 
 **Metrics to compare** (report **twice** where noted: `exact_coords` only, and `exact_coords + subnational_centroid`):
 
@@ -303,7 +303,7 @@ Virus raw extract schema, feeds, and taxonomy: [`specs/003-virus-dataset-selecti
 
 ## Resolve rules (before merge)
 
-Apply these when building interim normalized tables. **Join principles** (Path A / B, Tier 1 vs 2, guardrails, temporal grain, ecological link) are defined in [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md). This section is the implementer contract only.
+Apply these when building interim normalized tables. **Join principles** (Path A / B, Tier 1 vs 2, guardrails, temporal grain, ecological link) are defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). This section is the implementer contract only.
 
 ### Country → `country_iso2`
 
@@ -315,7 +315,7 @@ Apply these when building interim normalized tables. **Join principles** (Path A
 
 ### Coordinates → `(lat, lon)` → `h3_cell` (priority locked)
 
-Implements Path A → Path B → Tier 2 from spec `03`. Resolve virus (and, if needed, vector) coordinates in this order before assigning H3:
+Implements Path A → Path B → Tier 2 from [`specs/004`](004-spatial-temporal-matching/spec.md). Resolve virus (and, if needed, vector) coordinates in this order before assigning H3:
 
 | Priority | Rule                                                                                                                                                                                                                                              | Resulting `geo_precision` |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
@@ -330,11 +330,11 @@ Then:
 |------|--------|
 | Valid resolved lat/lon | Assign `h3_cell` at `H3_RESOLUTION` → **Tier 1** |
 | Missing / invalid coords after the ladder | Leave `h3_cell` null → **Tier 2** (`country_iso2`) |
-| Unmatched region strings | Persist to `data/02_interim/virus_unmatched_regions.csv` for notebook `05` curation; do not geocode inside `09_clean_viruses` (guardrails in spec `03`) |
+| Unmatched region strings | Persist to `data/02_interim/virus_unmatched_regions.csv` for notebook `05` curation; do not geocode inside `09_clean_viruses` (guardrails in [`specs/004`](004-spatial-temporal-matching/spec.md)) |
 
 ### Time → `year`, `month`
 
-Temporal grain principle (`year` × `month` locked): [`specs/03`](03-spatial-temporal-matching-strategy.md#temporal-alignment).
+Temporal grain principle (`year` × `month` locked): [`specs/004`](004-spatial-temporal-matching/spec.md#temporal-alignment).
 
 | Rule                           | Detail                                                                                                                                                                                            |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -347,7 +347,7 @@ Temporal grain principle (`year` × `month` locked): [`specs/03`](03-spatial-tem
 
 ### Ecology → `vector_group` and pathogen explosion
 
-Ecological join principle (same `vector_group` only; pathogen-long rows): [`specs/03`](03-spatial-temporal-matching-strategy.md#ecological-taxonomic-link).
+Ecological join principle (same `vector_group` only; pathogen-long rows): [`specs/004`](004-spatial-temporal-matching/spec.md#ecological-taxonomic-link).
 
 | Side | Rule |
 |------|------|
@@ -465,7 +465,7 @@ Detection-level metadata on `viruses_normalized.parquet`. Distinguishes arthropo
 
 **Goal:** long species composition table for optional late pivot / composition analysis; framed supervised modelling uses the **causal monthly** panel ([`specs/05`](05-causal-monthly-panel.md)).
 
-Join / label principles for framed modelling: [`specs/03`](03-spatial-temporal-matching-strategy.md#aggregation-into-modelling-units) + [`specs/05`](05-causal-monthly-panel.md).
+Join / label principles for framed modelling: [`specs/004`](004-spatial-temporal-matching/spec.md#aggregation-into-modelling-units) + [`specs/05`](05-causal-monthly-panel.md).
 
 ### Retired: pathogen-long `modelling_panel.parquet`
 
@@ -522,7 +522,7 @@ Pipeline through the **long species side table** (notebook `10`), **monthly aggr
 
 | Path | Role |
 |------|------|
-| [`specs/03-spatial-temporal-matching-strategy.md`](03-spatial-temporal-matching-strategy.md) | Tier geometry, Path A/B into H3, ecological link, framed panel principles |
+| [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md) | Tier geometry, Path A/B into H3, ecological link, framed panel principles |
 | [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md) | Framed causal monthly modelling handoff |
 | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) | Multi-source virus feeds, unified schema, pathogen ↔ vector_group |
