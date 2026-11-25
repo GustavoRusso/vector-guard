@@ -2607,6 +2607,7 @@ source = { editable = "." }
 dependencies = [
     { name = "folium" },
     { name = "h3" },
+    { name = "ipywidgets" },
     { name = "jupyter" },
     { name = "numpy" },
     { name = "pandas" },
@@ -2623,6 +2624,7 @@ dependencies = [
 requires-dist = [
     { name = "folium", specifier = ">=0.19.0" },
     { name = "h3", specifier = ">=4.1.0" },
+    { name = "ipywidgets", specifier = ">=8.1.9" },
     { name = "jupyter" },
     { name = "numpy" },
     { name = "pandas" },
