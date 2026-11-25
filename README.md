@@ -84,7 +84,7 @@ vector-guard/
 | Deliverable area | Where |
 |------------------|-------|
 | Problem description | This README § [Problem statement](#problem-statement) |
-| EDA | [`notebooks/02_eda/`](notebooks/02_eda/) — runbook [`notebooks/02_eda/README.md`](notebooks/02_eda/README.md) |
+| EDA | [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (how-to + analyses); decisions [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
 | Feature prep / modelling handoff | [`notebooks/03_features/`](notebooks/03_features/) — runbook [`notebooks/03_features/README.md`](notebooks/03_features/README.md) |
 | Model training | [`notebooks/04_modeling/`](notebooks/04_modeling/) — runbook [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md) |
 | Exporting notebook to script | [`train.py`](train.py) |
@@ -163,7 +163,7 @@ Primary selection metric: **PR-AUC** (see [Success criteria and constraints](#su
 
 *Coming soon* — install dependencies (`pyproject.toml` / `uv.lock`), run stage notebooks and `train.py`, and build/run the Docker image for the prediction service.
 
-Until then: rebuild the panel via [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md), then continue with [`notebooks/02_eda/README.md`](notebooks/02_eda/README.md) → [`03_features`](notebooks/03_features/README.md) → [`04_modeling`](notebooks/04_modeling/README.md).
+Until then: rebuild the panel via [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md), then continue with [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) → [`03_features`](notebooks/03_features/README.md) → [`04_modeling`](notebooks/04_modeling/README.md).
 
 ## API usage example
 

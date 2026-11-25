@@ -49,14 +49,15 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Spatial-temporal join (tiers, Path A/B, A3) | [`specs/03-spatial-temporal-matching-strategy.md`](specs/03-spatial-temporal-matching-strategy.md) |
 | Panel contract, H3 res, reference artifacts, pipeline | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
-| Stage how-to (commands, notebook order) | Matching `notebooks/*/README.md` only |
+| EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
+| Stage how-to (commands, notebook order) | `notebooks/*/README.md` for `01_sources` / `03_features` / `04_modeling`; **EDA**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (no stage README) |
 
 ## Layout and deliverables
 
 See [`README.md`](README.md) § Project layout and Deliverable areas → location.
 
 - `notebooks/01_sources/` — dataset construction only (not the EDA deliverable). Runbook: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md).
-- `notebooks/02_eda/` — EDA on the modelling panel. Runbook: [`notebooks/02_eda/README.md`](notebooks/02_eda/README.md).
+- `notebooks/02_eda/` — EDA on the modelling panel. How-to + analyses: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions: [`specs/06-eda-findings.md`](specs/06-eda-findings.md). Do not keep a stage README here.
 - `notebooks/03_features/` — panel prep, locked late species pivot, feature handoff. Runbook: [`notebooks/03_features/README.md`](notebooks/03_features/README.md).
 - `notebooks/04_modeling/` — train / tune / compare. Runbook: [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md).
 - Reusable notebook code: `src/vector_guard/` — import shared prep and viz helpers; do not duplicate them across stage notebooks.
@@ -68,6 +69,7 @@ See [`README.md`](README.md) § Project layout and Deliverable areas → locatio
 | [`README.md`](README.md) | Problem statement, layout, deliverable map, dataset pointer, run instructions |
 | [`ROADMAP.md`](ROADMAP.md) | Feature and deliverable plan / status |
 | [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) | Dataset construction runbook |
-| [`notebooks/02_eda/README.md`](notebooks/02_eda/README.md) | EDA runbook |
+| [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) | EDA how-to + analyses (+ link to `specs/06`) |
+| [`specs/06-eda-findings.md`](specs/06-eda-findings.md) | EDA decisions / open questions |
 | [`notebooks/03_features/README.md`](notebooks/03_features/README.md) | Feature prep runbook |
 | [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md) | Modeling runbook |

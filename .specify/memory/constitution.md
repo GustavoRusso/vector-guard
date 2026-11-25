@@ -1,18 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: (unset / template) → 1.0.0
+- Version change: 1.0.0 → 1.1.0
 - Modified principles:
-  - [PRINCIPLE_1_NAME] → I. Canonical Single Source of Truth
-  - [PRINCIPLE_2_NAME] → II. Decisions Live in specs/
-  - [PRINCIPLE_3_NAME] → III. Shared Library Over Notebook Duplication
-  - [PRINCIPLE_4_NAME] → IV. Reproducible Environment & Locked Dependencies
-  - [PRINCIPLE_5_NAME] → V. Evidence Integrity (NON-NEGOTIABLE)
-- Added sections:
-  - Documentation & Scope Boundaries (was [SECTION_2_NAME])
-  - Agent & Notebook Workflow (was [SECTION_3_NAME])
-  - Concrete Governance rules
-- Removed sections: none (placeholders replaced)
+  - I. Canonical Single Source of Truth — living owners: `specs/01`–`06`; EDA how-to → primary notebook (not stage README)
+- Added sections: none
+- Removed sections: none
 - Follow-up TODOs: none
+- Rationale (2026-11-25): Feature `002-causal-panel-eda` clarification B — EDA stage how-to lives in `notebooks/02_eda/01_causal_panel_eda.ipynb`; decisions in `specs/06-eda-findings.md`. Other stages keep `notebooks/*/README.md` runbooks.
 -->
 
 # Vector Guard Constitution
@@ -28,8 +22,11 @@ contract, decision table, or grain definition.
 - Canonical doc **defines**; non-canonical docs **link**.
 - To change a concept, edit the canonical owner first; then fix links elsewhere.
 - Living owners: `README.md` (problem / layout / run), `ROADMAP.md` (status),
-  `specs/01`–`05` (dataset and panel decisions, including causal monthly handoff),
-  stage `notebooks/*/README.md` (commands and notebook order only).
+  `specs/01`–`06` (dataset, panel, and EDA-finding decisions, including causal
+  monthly handoff and `specs/06-eda-findings.md`),
+  stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
+  `04_modeling`; **EDA exception** — how-to for `02_eda` lives in the primary
+  notebook `notebooks/02_eda/01_causal_panel_eda.ipynb` (no stage README).
 
 Rationale: Duplicate definitions drift and agents treat conflicting text as
 equally authoritative.
@@ -137,7 +134,7 @@ development and agent behavior.
 - **Complexity**: Extra libraries, parallel “sources of truth,” or duplicated
   helpers require explicit justification against Principles III and IV.
 - **Runtime guidance**: Day-to-day agent operating rules live in `AGENTS.md`
-  and stage runbooks under `notebooks/*/README.md`; they MUST remain
-  consistent with this constitution.
+  and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
+  notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-17
+**Version**: 1.1.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25
