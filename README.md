@@ -106,7 +106,7 @@ The **framed modelling handoff** is the causal monthly panel:
 | Vectors species-monthly | [`data/03_processed/vectors_species_monthly.parquet`](data/03_processed/) |
 | Virus monthly | [`data/03_processed/virus_monthly.parquet`](data/03_processed/) |
 
-Contract: [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md). Pathogen ↔ `vector_group` taxonomy: [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) § [Target virus taxonomy](specs/003-virus-dataset-selection/spec.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV owned by [`specs/005`](specs/005-reference-external-data/spec.md)). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates: [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md).
+Contract: [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md). Pathogen ↔ `vector_group` taxonomy: [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) § [Target virus taxonomy](specs/003-virus-dataset-selection/spec.md#target-virus-taxonomy) (code: `VIRUS_VECTOR_TAXON_MAP`; mirror CSV owned by [`specs/005`](specs/005-reference-external-data/spec.md)). Vector sources: [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md). Upstream monthly aggregates: [`specs/007-processed-monthlies/spec.md`](specs/007-processed-monthlies/spec.md).
 
 Load the causal panel (same pattern as notebooks under [`02_eda`](notebooks/02_eda/) / [`03_features`](notebooks/03_features/) / [`04_modeling`](notebooks/04_modeling/)):
 

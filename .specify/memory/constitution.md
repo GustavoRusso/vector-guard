@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.3 → 1.1.4
+- Version change: 1.1.4 → 1.1.5
 - Modified principles:
-  - I. Canonical Single Source of Truth — add `specs/006-interim-resolve-normalize/spec.md` as owner of interim resolve & normalize (08/09); `specs/04` retains monthlies / species / DAG until later extract
+  - I. Canonical Single Source of Truth — add `specs/007-processed-monthlies/spec.md` as owner of processed monthly aggregates (`08d` / `09d`); `specs/04` retains storage ladder / full DAG / retired side-table decisions until later extract
 - Added sections: none
 - Removed sections: none
-- Follow-up TODOs: none (absorbed resolve sections in `specs/04` pointer-thinned to `specs/006` on 2026-11-25)
-- Rationale (2026-11-25): Feature `006-interim-resolve-normalize` specify — absorb interim-resolve contracts from `specs/04` into Speckit feature SSoT; do not leave dual owners for that topic.
+- Follow-up TODOs: none (absorbed monthly sections in `specs/04` pointer-thinned to `specs/007` on 2026-11-25)
+- Rationale (2026-11-25): Feature `007-processed-monthlies` specify — absorb monthly-aggregate contracts from `specs/04` into Speckit feature SSoT; do not leave dual owners for that topic.
 -->
 
 # Vector Guard Constitution
@@ -27,7 +27,8 @@ contract, decision table, or grain definition.
   `specs/004-spatial-temporal-matching/spec.md` (spatial-temporal join),
   `specs/005-reference-external-data/spec.md` (`data/external/` reference tables),
   `specs/006-interim-resolve-normalize/spec.md` (interim resolve & normalize),
-  `specs/04`–`06` (remaining panel pipeline / monthlies / species / DAG, causal monthly handoff, EDA findings),
+  `specs/007-processed-monthlies/spec.md` (processed monthly aggregates),
+  `specs/04`–`06` (remaining storage ladder / notebook DAG / pipeline orchestration, causal monthly handoff, EDA findings),
   stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
   `04_modeling`; **EDA exception** — how-to for `02_eda` lives in the primary
   notebook `notebooks/02_eda/01_causal_panel_eda.ipynb` (no stage README).
@@ -103,7 +104,9 @@ Stage ownership MUST match the deliverable map in `README.md`:
 | Modeling | `notebooks/04_modeling/` | Train / tune / compare |
 
 - Modelling handoff artifacts live under `data/03_processed/` as documented in
-  `README.md` and `specs/04-reference-data-and-panel-pipeline.md`. Committed
+  `README.md`, `specs/007-processed-monthlies/spec.md` (monthlies),
+  `specs/05-causal-monthly-panel.md` (causal panel), and
+  `specs/04-reference-data-and-panel-pipeline.md` (ladder / DAG). Committed
   `data/external/` reference tables are owned by
   `specs/005-reference-external-data/spec.md`.
 - Feature / deliverable status is tracked only in `ROADMAP.md`.
@@ -143,4 +146,4 @@ development and agent behavior.
   and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
   notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.1.4 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25
+**Version**: 1.1.5 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-25

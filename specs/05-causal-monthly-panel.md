@@ -7,8 +7,8 @@ Decision record for the **framed** causal monthly modelling handoff built only f
 |-------|-------|
 | Status | Locked — notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel` |
 | Decision date | 2026-11-20 |
-| Spec order | `05` (primary modelling panel; monthly aggregates from [`specs/04`](04-reference-data-and-panel-pipeline.md)) |
-| Depends on | [`specs/04`](04-reference-data-and-panel-pipeline.md) (monthly aggregates), [`specs/004`](004-spatial-temporal-matching/spec.md) (H3 resolution), [`specs/003`](003-virus-dataset-selection/spec.md) (pathogen↔`vector_group` map) |
+| Spec order | `05` (primary modelling panel; monthly aggregates from [`specs/007`](007-processed-monthlies/spec.md)) |
+| Depends on | [`specs/007-processed-monthlies/spec.md`](007-processed-monthlies/spec.md) (monthly aggregates), [`specs/004`](004-spatial-temporal-matching/spec.md) (H3 resolution), [`specs/003`](003-virus-dataset-selection/spec.md) (pathogen↔`vector_group` map) |
 | Feature workspace | [`specs/001-causal-monthly-panel/`](001-causal-monthly-panel/) (build aids; this file is SSoT) |
 
 ## Artifacts

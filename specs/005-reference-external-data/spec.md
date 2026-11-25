@@ -14,7 +14,7 @@
 | Spec order | After vector / virus source selection and spatial-temporal matching strategy; alongside (not replacing) the panel pipeline contract in [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Canonical owner | **This document** (`specs/005-reference-external-data/spec.md`) — what counts as reference data under `data/external/`, commit policy, and per-artifact path / columns / generation / consume |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthly aggregates, notebook DAG for clean/merge → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthly aggregates (`08d` / `09d`) → [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); storage ladder / notebook DAG → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
 
 ## Clarifications
 
@@ -80,7 +80,7 @@ A modeller needs committed scientific_name → `vector_group` and host_key → `
 - **FR-007**: `vector_taxon_groups.csv` MUST map scientific names from VectorNet + SPVECTORSURV inventories to `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} per [`vector_taxon_groups.csv`](#vector_taxon_groupscsv).
 - **FR-008**: `pathogen_vector_group.csv` MUST be a committed mirror only. Authoritative pathogen↔`vector_group` remains `VIRUS_VECTOR_TAXON_MAP` in `src/vector_guard/data.py` and [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md). The CSV MUST NOT drift from the code map without an explicit dual update ([`pathogen_vector_group.csv`](#pathogen_vector_groupcsv)).
 - **FR-009**: `host_groups.csv` MUST map `host_key` → locked `host_group` vocabulary **except** `unknown`, which is a classify-time residual and MUST NOT be a curated CSV target ([`host_groups.csv`](#host_groupscsv)).
-- **FR-011**: Generation notebooks MUST be `05_reference_countries.ipynb` (countries + subnational), `06_reference_vector_groups.ipynb` (taxon groups + pathogen mirror), and `06b_reference_host_groups.ipynb` (host groups). Consumers are documented at one-line level per artifact; full interim resolve contracts stay in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthlies / DAG contracts stay in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+- **FR-011**: Generation notebooks MUST be `05_reference_countries.ipynb` (countries + subnational), `06_reference_vector_groups.ipynb` (taxon groups + pathogen mirror), and `06b_reference_host_groups.ipynb` (host groups). Consumers are documented at one-line level per artifact; full interim resolve contracts stay in [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); monthly aggregate contracts stay in [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); DAG / ladder stay in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
 - **FR-012**: This document is the **sole** living canonical owner for `data/external/` reference artifacts and how they are generated. Other project docs MUST link here and MUST NOT restate column / generation contracts. [`specs/04`](../04-reference-data-and-panel-pipeline.md) keeps a short pointer + consume list only for this topic. **No implementation code, notebook behaviour, or data file contents are changed by this documentation absorb.**
 
 ### Key Entities
@@ -213,7 +213,7 @@ Generation process (notebook `06`, same family as vector taxon groups):
 
 1. Export one row per entry in `VIRUS_VECTOR_TAXON_MAP`.
 2. Write `data/external/pathogen_vector_group.csv`.
-3. Downstream merge / causal construction uses this table (or the code map) to **explode** observed vector units to pathogen-long / framed panel rows — explosion semantics owned by [`specs/05`](../05-causal-monthly-panel.md) / [`specs/04`](../04-reference-data-and-panel-pipeline.md).
+3. Downstream merge / causal construction uses this table (or the code map) to **explode** observed vector units to pathogen-long / framed panel rows — explosion semantics owned by [`specs/05`](../05-causal-monthly-panel.md); monthly inputs owned by [`specs/007`](../007-processed-monthlies/spec.md).
 
 **Consumes:** `VIRUS_VECTOR_TAXON_MAP` only.  
 **Consumed by:** ecological join / pathogen explosion / tagging (never as taxonomy authority over the code map).
@@ -257,7 +257,8 @@ Generation process (notebook `notebooks/01_sources/06b_reference_host_groups.ipy
 | Path | Role relative to this feature |
 |------|-------------------------------|
 | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (consumes these lookups; owns classify / Path B ladders) |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Monthlies / DAG owner; short pointer to this spec for `data/external/` |
+| [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) | Processed monthly aggregates consuming interim built with these lookups |
+| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Ladder / DAG owner; short pointer to this spec for `data/external/` |
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join strategy that consumes subnational centroids / group maps |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Pathogen taxonomy authority mirrored by `pathogen_vector_group.csv` |
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector source inventories feeding taxon mapping |

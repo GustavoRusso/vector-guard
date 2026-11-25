@@ -4,7 +4,7 @@ Rebuild the **causal monthly** modelling panel used by staged analysis notebooks
 
 **Primary modelling output:** [`data/03_processed/causal_monthly_panel.parquet`](../../data/03_processed/) (+ `causal_monthly_panel_manifest.json`) — notebook `12`, contract [`specs/05`](../../specs/05-causal-monthly-panel.md).
 
-**Also produced here:** monthly aggregates from `08d` / `09d` (`vectors_species_monthly.parquet`, `virus_monthly.parquet`).
+**Also produced here:** monthly aggregates from `08d` / `09d` (`vectors_species_monthly.parquet`, `virus_monthly.parquet`) — contract [`specs/007`](../../specs/007-processed-monthlies/spec.md).
 
 This folder supports **Reproducibility** / Data. It is **not** the EDA deliverable area — EDA, feature prep, and model training use the causal panel under `notebooks/02_eda/`, `03_features/`, and `04_modeling/`.
 
@@ -19,7 +19,8 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 | [`specs/004`](../../specs/004-spatial-temporal-matching/spec.md) | Spatial–temporal join (incl. H3 resolution) |
 | [`specs/005`](../../specs/005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
 | [`specs/006`](../../specs/006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (notebooks `08` / `09`) |
-| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Monthly aggregates, pipeline DAG |
+| [`specs/007`](../../specs/007-processed-monthlies/spec.md) | Processed monthly aggregates (notebooks `08d` / `09d`) |
+| [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Storage ladder / notebook DAG / pipeline orchestration |
 | [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
 | [`README.md`](../../README.md) | Repo layout / deliverable → path map |
 
