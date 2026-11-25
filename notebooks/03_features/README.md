@@ -11,7 +11,7 @@ Panel cleaning / filters and the modelling feature matrix handoff (`X` / `y`) fo
 
 **Outputs / handoff:** cleaned analysis table and feature columns consumed by [`../04_modeling/`](../04_modeling/) and mirrored later in [`train.py`](../../train.py). Prefer shared helpers in `src/vector_guard/` over copy-pasted prep cells.
 
-**Does not own:** descriptive EDA (`02_eda`), model selection write-up (`04_modeling`), causal panel contract (`01_sources` / [`specs/05`](../../specs/05-causal-monthly-panel.md)).
+**Does not own:** descriptive EDA ([`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb); decisions [`specs/06-eda-findings.md`](../../specs/06-eda-findings.md)), model selection write-up (`04_modeling`), causal panel contract (`01_sources` / [`specs/05`](../../specs/05-causal-monthly-panel.md)).
 
 Layout and deliverable map: [`README.md`](../../README.md).
 
@@ -21,7 +21,7 @@ Layout and deliverable map: [`README.md`](../../README.md).
 |----------|------|
 | *(pending)* | Causal panel prep filters + feature matrix handoff |
 
-See [`ROADMAP.md`](../../ROADMAP.md) § Exploratory data analysis for status. Causal grain and labels: [`specs/05`](../../specs/05-causal-monthly-panel.md).
+Upstream EDA: [`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb); findings [`specs/06`](../../specs/06-eda-findings.md). Causal grain and labels: [`specs/05`](../../specs/05-causal-monthly-panel.md). See [`ROADMAP.md`](../../ROADMAP.md) § Exploratory data analysis for status.
 
 ## Load the panel
 

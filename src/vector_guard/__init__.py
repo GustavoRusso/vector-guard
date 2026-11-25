@@ -89,6 +89,7 @@ from vector_guard.causal_panel import (
     month_period,
     pathogen_map_from_taxon_map,
 )
+from vector_guard.eda import supervised_eligible
 
 __all__ = [
     "CAUSAL_PANEL_COLS",
@@ -124,6 +125,7 @@ __all__ = [
     "build_causal_monthly_panel",
     "build_causal_skeleton",
     "build_host_alias_map",
+    "choropleth_h3_values",
     "build_host_taxon_lookup",
     "build_species_long_for_units",
     "build_name_to_iso2",
@@ -165,5 +167,15 @@ __all__ = [
     "scientific_name_lookup_candidates",
     "species_long_from_priority_wide",
     "strip_admin_suffix",
+    "supervised_eligible",
     "validate_species_long",
 ]
+
+
+def __getattr__(name: str):
+    """Lazy-export Folium helpers so importing ``eda`` does not require map deps at import time."""
+    if name == "choropleth_h3_values":
+        from vector_guard.viz import choropleth_h3_values
+
+        return choropleth_h3_values
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

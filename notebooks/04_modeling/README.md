@@ -8,7 +8,7 @@ Train, tune, and compare candidate models on the feature handoff from `03_featur
 
 **Outputs / handoff:** chosen model definition and metrics → [`train.py`](../../train.py) → [`predict.py`](../../predict.py).
 
-**Does not own:** raw extract / merge (`01_sources`), descriptive EDA (`02_eda`), feature contract implementation (`03_features` / `src/vector_guard/`).
+**Does not own:** raw extract / merge (`01_sources`), descriptive EDA ([`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb); decisions [`specs/06-eda-findings.md`](../../specs/06-eda-findings.md)), feature contract implementation (`03_features` / `src/vector_guard/`).
 
 Layout and deliverable map: [`README.md`](../../README.md).
 
@@ -18,7 +18,7 @@ Layout and deliverable map: [`README.md`](../../README.md).
 |----------|------|
 | *(pending)* | Baseline linear + tree-based models, hyperparameter tuning, comparison metrics |
 
-See [`ROADMAP.md`](../../ROADMAP.md) § Model training and selection for status.
+EDA context: [`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb); split prerequisite in [`specs/06`](../../specs/06-eda-findings.md). See [`ROADMAP.md`](../../ROADMAP.md) § Model training and selection for status.
 
 ## Load pattern
 

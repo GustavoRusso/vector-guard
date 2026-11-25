@@ -529,3 +529,107 @@ def folium_h3_choropleth(
         fmap.fit_bounds([[min(all_lats), min(all_lons)], [max(all_lats), max(all_lons)]])
 
     return fmap
+
+
+def choropleth_h3_values(
+    agg_df: pd.DataFrame,
+    value_col: str,
+    *,
+    h3_col: str = "h3_cell",
+    title: str | None = None,
+    fill_opacity: float = 0.45,
+    line_weight: float = 0.6,
+) -> folium.Map:
+    """Folium choropleth from a pre-aggregated ``h3_cell`` + numeric value frame.
+
+    Expects one row per H3 cell (no group column). Suitable for panel volume
+    or positive-rate aggregates. Does not require interim detection schemas.
+    """
+    if agg_df.empty:
+        return _base_map(50.0, 10.0, zoom_start=4)
+    if h3_col not in agg_df.columns:
+        raise ValueError(f"agg_df must include {h3_col!r}")
+    if value_col not in agg_df.columns:
+        raise ValueError(f"agg_df must include value column {value_col!r}")
+
+    work = agg_df[[h3_col, value_col]].copy()
+    if h3_col != "h3_cell":
+        work = work.rename(columns={h3_col: "h3_cell"})
+    work["h3_cell"] = work["h3_cell"].astype(str)
+    work[value_col] = pd.to_numeric(work[value_col], errors="coerce")
+    work = work.dropna(subset=["h3_cell", value_col])
+    if work.empty:
+        return _base_map(50.0, 10.0, zoom_start=4)
+
+    # One value per cell; if duplicates remain, take max.
+    work = work.groupby("h3_cell", as_index=False)[value_col].max()
+
+    values = work[value_col]
+    vmin = float(values.min())
+    vmax = float(values.max())
+    if vmin == vmax:
+        vmax = vmin + 1.0
+
+    caption = title or value_col
+    colormap = LinearColormap(
+        colors=["#f7fbff", "#6baed6", "#08306b"],
+        vmin=vmin,
+        vmax=vmax,
+        caption=caption,
+    )
+
+    lat, lon = h3.cell_to_latlng(str(work["h3_cell"].iloc[0]))
+    fmap = _base_map(lat, lon, zoom_start=5)
+
+    features: list[dict[str, Any]] = []
+    for row in work.itertuples(index=False):
+        cell_str = str(getattr(row, "h3_cell"))
+        try:
+            geometry = h3.cells_to_geo([cell_str])
+        except Exception:
+            continue
+        fill_value = float(getattr(row, value_col))
+        features.append(
+            {
+                "type": "Feature",
+                "id": cell_str,
+                "geometry": geometry,
+                "properties": {
+                    "h3_cell": cell_str,
+                    "value": fill_value,
+                },
+            }
+        )
+    geojson: dict[str, Any] = {"type": "FeatureCollection", "features": features}
+
+    def _style(feature: dict[str, Any]) -> dict[str, Any]:
+        raw = feature.get("properties", {}).get("value")
+        try:
+            val = float(raw) if raw is not None else vmin
+        except (TypeError, ValueError):
+            val = vmin
+        return {
+            "fillColor": colormap(val),
+            "color": "#333333",
+            "weight": line_weight,
+            "fillOpacity": fill_opacity,
+        }
+
+    folium.GeoJson(
+        geojson,
+        style_function=_style,
+        name=caption,
+        control=False,
+        show=True,
+        tooltip=folium.GeoJsonTooltip(
+            fields=["h3_cell", "value"],
+            aliases=["H3", value_col],
+        ),
+    ).add_to(fmap)
+    colormap.add_to(fmap)
+
+    all_lats, all_lons = _collect_bounds(geojson)
+    if all_lats and all_lons:
+        fmap.fit_bounds([[min(all_lats), min(all_lons)], [max(all_lats), max(all_lons)]])
+
+    return fmap
