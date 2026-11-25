@@ -38,7 +38,7 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 | Build virus dataset (geo + time, clean) | Done | Notebook `09` → interim; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/005`](specs/005-reference-external-data/spec.md) |
 | Pathogen mirror + priority vector taxa reference | Done | Notebook `06` → `pathogen_vector_group.csv`; `priority_vector_taxa.csv` is **EDA/prep** closed late-pivot set — [`specs/005`](specs/005-reference-external-data/spec.md) |
-| Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
+| Choose H3 resolution (density check) | Done | Notebook `07`; `H3_RESOLUTION=4` — [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
 | Species composition side table | Done | Notebook `10` → `modelling_panel_species.parquet` + slim manifest; see [`specs/04`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly modelling panel (framed handoff) | Done | Notebook `12` → `causal_monthly_panel.parquet` + manifest; library `vector_guard.causal_panel`; decision [`specs/05`](specs/05-causal-monthly-panel.md) |
 | Pathogen-long panel redesign (per-pathogen labels + species features) | Done | Specs `004`/`04`/`05`; species composition is a **long side table**; framed labels are causal host-class `pathogen_within_2y_*` |

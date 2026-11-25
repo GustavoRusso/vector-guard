@@ -46,9 +46,9 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Feature / deliverable status | [`ROADMAP.md`](ROADMAP.md) |
 | Vector source selection | [`specs/01-vector-dataset-selection.md`](specs/01-vector-dataset-selection.md) |
 | Virus taxonomy / pathogen↔group | [`specs/003-virus-dataset-selection/spec.md`](specs/003-virus-dataset-selection/spec.md) (+ code `VIRUS_VECTOR_TAXON_MAP`) |
-| Spatial-temporal join (tiers, Path A/B, A3) | [`specs/004-spatial-temporal-matching/spec.md`](specs/004-spatial-temporal-matching/spec.md) |
+| Spatial-temporal join (tiers, Path A/B, A3, H3 res) | [`specs/004-spatial-temporal-matching/spec.md`](specs/004-spatial-temporal-matching/spec.md) |
 | Reference / master / lookup tables (`data/external/`) | [`specs/005-reference-external-data/spec.md`](specs/005-reference-external-data/spec.md) |
-| Panel contract, H3 res, resolve, pipeline | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
+| Panel contract, resolve, pipeline | [`specs/04-reference-data-and-panel-pipeline.md`](specs/04-reference-data-and-panel-pipeline.md) |
 | Causal monthly parallel handoff | [`specs/05-causal-monthly-panel.md`](specs/05-causal-monthly-panel.md) |
 | EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
 | Stage how-to (commands, notebook order) | `notebooks/*/README.md` for `01_sources` / `03_features` / `04_modeling`; **EDA**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (no stage README) |

@@ -130,7 +130,7 @@ A modeller wants to train or evaluate risk models on the causal panel and compar
 
 ## Assumptions
 
-- H3 resolution and the locked schemas of vectors species-monthly and virus monthly remain as defined in the reference-data / panel pipeline decision record.
+- H3 resolution remains as defined in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md); locked schemas of vectors species-monthly and virus monthly remain as defined in the reference-data / panel pipeline decision record.
 - Pathogen↔vector-group taxonomy remains the project map already used elsewhere; this feature does not redesign virus or vector source selection.
 - Default training gate: vector-covered place-months only (aligned with the existing training-filter principle).
 - Horizon **2 years** (24 calendar months inclusive) is intentional for this alternative panel (distinct from B2’s 5-year primary label); comparison across panels must state the horizon.

@@ -26,12 +26,12 @@ Decision record for how each side is **resolved** onto join keys, interim / proc
 | Vector species features | Panel: group aggregates + `species_richness` only (no merge-time `vector_count_*`). Full composition in long `modelling_panel_species.parquet` (unit × `scientific_name`). EDA/prep: unit-grain pivot of the **locked** closed set from `priority_vector_taxa.csv` → `vector_count_<feature_slug>` (0 if absent); frequency pivots of the full long table are exploratory only |
 | Vectors species-monthly | Additive H3-only training aggregate from interim vectors: `(h3_cell, year, month, scientific_name, vector_group)` → `individual_count` / `observation_count` / `sampling_protocol_count`; notebook `08d` → `data/03_processed/vectors_species_monthly.parquet`. **Not** a replacement for `modelling_panel_species`                                                            |
 | Virus monthly           | Additive H3-only analysis aggregate from interim viruses: `(h3_cell, country_iso2, year, month, pathogen_name, host_group, host)` → `detections_count`; notebook `09d` → `data/03_processed/virus_monthly.parquet`. **Not** consumed by merge notebook `10`                                                                                                                    |
-| H3 resolution           | `4` — chosen in `07_h3_resolution_density.ipynb`; constant `vector_guard.resolve.H3_RESOLUTION`                                                                                                                                                                                                                                                                                |
+| H3 resolution           | `4` — canonical: [`specs/004`](004-spatial-temporal-matching/spec.md) § [H3 resolution](004-spatial-temporal-matching/spec.md#h3-resolution); constant `vector_guard.resolve.H3_RESOLUTION`                                                                                                                                                                                     |
 | Virus raw extract       | Multi-source unified `virus_detections.tsv` (ENA `sequence` + `read_run`/`sample`, BV-BRC, Pathoplexus, EMPRES-i, ECDC) — contract in [`specs/003`](003-virus-dataset-selection/spec.md)                                                                                                                                                                                              |
 | Virus `host_group`      | Interim classification of free-text `host` (+ `isolation_source` fallback when unresolved) into a closed vocabulary on `viruses_normalized.parquet`; notebook `10` (species) does **not** consume it; causal panel (`12` / [`specs/05`](05-causal-monthly-panel.md)) does via `virus_monthly`                                                                                   |
 | Pipeline scope          | Virus extract + reference + H3 + clean + species + causal merge (`03`–`12`); framed modelling panel at `data/03_processed/causal_monthly_panel.parquet`                                                                                                                                                                                                                        |
 
-Join geometry and tier rules remain defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). This spec owns **interim/processed artifacts, storage ladder, notebook DAG, resolve rules, and the merge / species-side-table contract**. Committed `data/external/` reference CSVs are owned by [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md).
+Join geometry, tier rules, and the **H3 resolution decision** remain defined in [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md). This spec owns **interim/processed artifacts, storage ladder, notebook DAG, resolve rules, and the merge / species-side-table contract**. Committed `data/external/` reference CSVs are owned by [`specs/005-reference-external-data/spec.md`](005-reference-external-data/spec.md).
 
 ## Data ladder
 
@@ -65,34 +65,15 @@ This pipeline spec **consumes** those tables; it does **not** redefine their col
 | `host_groups.csv` | Virus interim `host_group` classify (ladder below); not merge notebook `10` |
 | `priority_vector_taxa.csv` | Late EDA/prep pivot only — **not** merge panel columns |
 
-**Also owned here (not reference CSVs):** H3 resolution choice + code constant; causal / species / monthly **output** contracts (see locked decisions and sections below).
+**Also owned here (not reference CSVs):** causal / species / monthly **output** contracts (see locked decisions and sections below). **H3 resolution** (value, selection process, metrics, rationale) is owned by [`specs/004`](004-spatial-temporal-matching/spec.md); this pipeline consumes `vector_guard.resolve.H3_RESOLUTION` and assigns `h3_cell`.
 
-### H3 resolution — selection process (not a static dump)
+### H3 resolution — pointer
 
-Notebook `07_h3_resolution_density.ipynb` chooses one integer resolution and records it; it does **not** ship a global H3 cell list.
-
-**Candidates:** start with resolutions **4 and 5** (indicative ~50–150 km edge scale per [`specs/004`](004-spatial-temporal-matching/spec.md)); optionally probe one coarser/finer neighbor if metrics are ambiguous.
-
-**Metrics to compare** (report **twice** where noted: `exact_coords` only, and `exact_coords + subnational_centroid`):
-
-| Metric | Intent |
-|--------|--------|
-| Share of detections assignable to an H3 cell | Tier 1 eligibility (exact-only vs exact+centroid) |
-| Cells with ≥1 VectorNet detection | Vector coverage density |
-| Cells with ≥1 virus detection among Tier 1-eligible rows | Virus Tier 1 density (exact-only vs exact+centroid) |
-| Share of virus Tier 1 rows whose H3 cell also has VectorNet in the same `year`×`month`×`vector_group` | Empty-join / co-occurrence pressure under each geo mode |
-| Median detections per occupied cell | Over-fragmentation vs lumping |
-| Mix of `geo_precision` among Tier 1 virus rows | Transparency on how much Tier 1 relies on centroids |
-
-**Selection rule:** pick the finest resolution that still yields a usable Tier 1 co-occurrence rate and stable cell occupancy for modelling under the **exact + centroid** mode (the locked production path); also document exact-only metrics as a sensitivity check. Prefer interpretability over micro-cells with almost no overlaps. Record the chosen `H3_RESOLUTION` in this spec, in `vector_guard.resolve.H3_RESOLUTION`, and in the merge panel manifest.
-
-**Decision (2026-11):** `H3_RESOLUTION = 4`. Under `exact_plus_centroid`, res 4 retains ~3× the hex×month×`vector_group` co-occurring virus rows of res 5 (~128 vs ~45) with stable median occupancy (~3–4 virus detections per occupied cell). Res 5 over-fragments relative to VectorNet coverage. Res 3 was probed as a coarser neighbor (~335 co-occurring rows) but is outside the primary candidate band; production stays at 4. Absolute co-occurrence remains sparse (Europe/Med vector extract vs worldwide virus extract); the **vector-coverage** training filter still applies at merge (any selected interim vector source). Details: [`notebooks/01_sources/07_h3_resolution_density.ipynb`](../notebooks/01_sources/07_h3_resolution_density.ipynb).
+Canonical decision: [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md) § [H3 resolution](004-spatial-temporal-matching/spec.md#h3-resolution) (`H3_RESOLUTION=4`). Notebook `07_h3_resolution_density.ipynb` runs the density check; no worldwide H3 dump. Resolve / DAG consumers below use the locked constant.
 
 **Path B lookup parity (locked):** Runtime `lookup_subnational_centroid` in [`src/vector_guard/resolve.py`](../src/vector_guard/resolve.py) uses the same trailing-first `region_candidate_keys` / `strip_admin_suffix` logic as notebook `05` (comma / `-` / `;` segments). Alias rows / `REGION_ALIASES` curation into `subnational_locations.csv` and the unmatched-region handoff are owned by [`specs/005`](005-reference-external-data/spec.md)—never invent centroids in `09_clean_viruses`.
 
 **Virus date formats (locked):** `parse_collection_sort_key` / `parse_year_month_virus` in [`src/vector_guard/virus_extract.py`](../src/vector_guard/virus_extract.py) and [`src/vector_guard/resolve.py`](../src/vector_guard/resolve.py) accept ISO `YYYY-MM(-DD)`, ENA `dd-Mon-yyyy` / `Mon-yyyy`, and ISO week `YYYY-Www` (Monday of that week → calendar month). Bare years lack month and stay panel-excluded (grain remains `year × month`; season fallback deferred).
-
-**Locate a cell on a map:** paste any panel / interim `h3_cell` ID into the [H3 Viewer](https://clupasq.github.io/h3-viewer/) to inspect its hexagon on a basemap.
 
 ## Pipeline ownership
 
@@ -155,7 +136,7 @@ flowchart TD
 | Country + subnational reference | `notebooks/01_sources/05_reference_countries.ipynb` | `data/external/countries.csv`, `data/external/subnational_locations.csv` | Contract [`specs/005`](005-reference-external-data/spec.md); unmatched list from `09` |
 | Vector group map + pathogen mirror + priority taxa | `notebooks/01_sources/06_reference_vector_groups.ipynb` | `data/external/vector_taxon_groups.csv`; `pathogen_vector_group.csv`; `priority_vector_taxa.csv` | Contract [`specs/005`](005-reference-external-data/spec.md) |
 | Host → `host_group` aliases | `notebooks/01_sources/06b_reference_host_groups.ipynb` | `data/external/host_groups.csv` | Contract [`specs/005`](005-reference-external-data/spec.md) |
-| H3 density check | `07_h3_resolution_density.ipynb` | Decision in this spec + `vector_guard.resolve.H3_RESOLUTION`; no world H3 dump | lat/lon from both sides under exact-only and exact+centroid modes |
+| H3 density check | `07_h3_resolution_density.ipynb` | Decision recorded in [`specs/004`](004-spatial-temporal-matching/spec.md) + `vector_guard.resolve.H3_RESOLUTION`; no world H3 dump | lat/lon from both sides under exact-only and exact+centroid modes |
 | Clean vectors | `notebooks/01_sources/08_clean_vectors.ipynb` | `data/02_interim/vectors_normalized.parquet` (incl. `source`) | VectorNet + SPVECTORSURV raw + `countries` + optional `subnational_locations` + `vector_taxon_groups` + `H3_RESOLUTION` |
 | Aggregate vectors species-monthly | `notebooks/01_sources/08d_aggregate_vectors_species_monthly.ipynb` | `data/03_processed/vectors_species_monthly.parquet` | `vectors_normalized.parquet` |
 | Clean viruses | `notebooks/01_sources/09_clean_viruses.ipynb` | `data/02_interim/viruses_normalized.parquet` (incl. `host_group`); `data/02_interim/virus_unmatched_regions.csv` (`in_vectornet_scope` flag); `data/02_interim/virus_unmatched_hosts.csv` | raw + `countries` + `subnational_locations` + `host_groups.csv` + `vector_taxon_groups` + `H3_RESOLUTION` |
@@ -391,7 +372,7 @@ Pipeline through the **long species side table** (notebook `10`), **monthly aggr
 
 | Path | Role |
 |------|------|
-| [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md) | Tier geometry, Path A/B into H3, ecological link, framed panel principles |
+| [`specs/004-spatial-temporal-matching/spec.md`](004-spatial-temporal-matching/spec.md) | Tier geometry, Path A/B into H3, **H3_RESOLUTION** decision, ecological link, framed panel principles |
 | [`specs/05-causal-monthly-panel.md`](05-causal-monthly-panel.md) | Framed causal monthly modelling handoff |
 | [`specs/01-vector-dataset-selection.md`](01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/003-virus-dataset-selection/spec.md`](003-virus-dataset-selection/spec.md) | Multi-source virus feeds, unified schema, pathogen ↔ vector_group |

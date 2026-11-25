@@ -16,7 +16,7 @@ Design decisions live in [`specs/`](../../specs/). Do not invent join rules, sch
 |------|-------|
 | [`specs/01`](../../specs/01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/003`](../../specs/003-virus-dataset-selection/spec.md) | Multi-source virus extract |
-| [`specs/004`](../../specs/004-spatial-temporal-matching/spec.md) | Spatial–temporal join |
+| [`specs/004`](../../specs/004-spatial-temporal-matching/spec.md) | Spatial–temporal join (incl. H3 resolution) |
 | [`specs/005`](../../specs/005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
 | [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) | Resolve, species side table, monthly aggregates, pipeline DAG |
 | [`specs/05`](../../specs/05-causal-monthly-panel.md) | Causal monthly modelling handoff (grain, TIME-F, host-class labels) |
@@ -36,7 +36,7 @@ Run in order when rebuilding from scratch (or re-run from the step that changed)
 | [`05_reference_countries.ipynb`](05_reference_countries.ipynb) | Countries + subnational centroids | `data/external/countries.csv`, `subnational_locations.csv` |
 | [`06_reference_vector_groups.ipynb`](06_reference_vector_groups.ipynb) | Taxon → `vector_group` (both vector sources); pathogen mirror; priority taxa (**EDA/prep** closed set) | `vector_taxon_groups.csv`, `pathogen_vector_group.csv`, `priority_vector_taxa.csv` |
 | [`06b_reference_host_groups.ipynb`](06b_reference_host_groups.ipynb) | Host → `host_group` aliases | `data/external/host_groups.csv` |
-| [`07_h3_resolution_density.ipynb`](07_h3_resolution_density.ipynb) | H3 resolution density check | Decision recorded in [`specs/04`](../../specs/04-reference-data-and-panel-pipeline.md) (`H3_RESOLUTION=4`) |
+| [`07_h3_resolution_density.ipynb`](07_h3_resolution_density.ipynb) | H3 resolution density check | Decision recorded in [`specs/004`](../../specs/004-spatial-temporal-matching/spec.md) (`H3_RESOLUTION=4`) |
 | [`08_clean_vectors.ipynb`](08_clean_vectors.ipynb) | Normalize + union vectors (`source` tag) | `data/02_interim/vectors_normalized.parquet` |
 | [`08b-vector_h3_coverage.ipynb`](08b-vector_h3_coverage.ipynb) | Vector H3 / spatial coverage exploration |
 | [`08c-vectors-source-visualization.ipynb`](08c-vectors-source-visualization.ipynb) | Interim vector source / effort visualization |

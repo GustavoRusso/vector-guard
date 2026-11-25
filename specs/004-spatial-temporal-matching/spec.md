@@ -13,8 +13,8 @@
 | Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (A3 zone eligibility); 2026-11 (long species composition + late priority pivot); 2026-11 (causal monthly panel / host-class 2y labels) |
 | Spec order | After vector and virus source selection; before reference/pipeline contract and causal panel handoff |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
-| Canonical owner | **This document** (`specs/004-spatial-temporal-matching/spec.md`) — how virus and vector detections are normalized onto common geographic–temporal join keys (tiers, Path A/B, temporal grain, ecological link, A3 clock) |
-| Out of ownership | `data/external/` reference CSV contracts → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); resolve notebook steps / panel column contracts → [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md); framed causal monthly row grain / TIME-F labels → [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) |
+| Canonical owner | **This document** (`specs/004-spatial-temporal-matching/spec.md`) — how virus and vector detections are normalized onto common geographic–temporal join keys (tiers, Path A/B, temporal grain, ecological link, A3 clock, **H3 resolution decision**) |
+| Out of ownership | `data/external/` reference CSV contracts → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); resolve notebook steps / panel column contracts / DAG for clean·merge → [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md); framed causal monthly row grain / TIME-F labels → [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) |
 
 ## Clarifications
 
@@ -110,7 +110,7 @@ A panel builder needs each fine-place × vector_group zone clocked from the firs
 - **FR-003**: Assignment into Tier 1 MUST follow the locked Path A / Path B ladder in [Paths into Tier 1](#paths-into-tier-1). Prefer Path A when both apply.
 - **FR-004**: Every interim virus row (and optionally vector row) that participates in geo resolve MUST record `geo_precision` ∈ {`exact_coords`, `subnational_centroid`, `country_only`}.
 - **FR-005**: The system MUST NOT invent precision: no on-the-fly geocoding of unmatched free-text; unmatched region strings stay country-only until a curated centroid row exists in `data/external/subnational_locations.csv` (table ownership: [`specs/005`](../005-reference-external-data/spec.md)).
-- **FR-006**: Locked H3 resolution MUST be **4** (`H3_RESOLUTION=4`), chosen by the density-check process in notebook `07` under exact+centroid production path; the constant lives in shared resolve helpers and must stay fixed for a given modelling panel.
+- **FR-006**: Locked H3 resolution MUST be **4** (`H3_RESOLUTION=4`), chosen by the density-check process in [H3 resolution](#h3-resolution) / notebook `07` under exact+centroid production path; the constant lives in shared resolve helpers and must stay fixed for a given modelling panel.
 - **FR-007**: Temporal normalize MUST produce `year` and `month` for modelling-eligible rows; panel row grain is year × month (not day). Season MAY be a later sparse fallback but is not the default grain.
 - **FR-008**: Ecological join MUST restrict by `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} using the virus taxonomy map and vector taxon map; pathogen explosion is full factorial within group. Hard species–pathogen competence filters MUST NOT be join gates in v1 (features only via long species side table — [`specs/04`](../04-reference-data-and-panel-pipeline.md) — / locked late priority pivot — [`specs/005`](../005-reference-external-data/spec.md)).
 - **FR-009**: Zone eligibility (A3) MUST clock each `(h3_cell, vector_group)` from the first interim vector detection onward (`first_vector_year` / `first_vector_month`), must not synthesize empty trap months, and must not be per pathogen.
@@ -120,7 +120,7 @@ A panel builder needs each fine-place × vector_group zone clocked from the firs
 - **FR-013**: Reference CSV generation and `data/external/` contracts MUST defer to [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md). Field-by-field resolve steps, species side table, and monthly aggregate contracts MUST defer to [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md).
 - **FR-014**: Sparse VectorNet `dynamicProperties` pathogen strings MUST NOT replace the multi-source virus extract; use only as optional validation or enrichment.
 - **FR-015**: This feature MUST NOT predict exact first-introduction day, use NUTS as the sole worldwide modelling key, geocode unmatched free text outside the curated table, or own panel column contracts.
-- **FR-016**: This document is the **sole** living canonical owner for the spatial-temporal matching strategy (tiers, Path A/B, temporal grain, ecological link, A3). Other project docs MUST link here and MUST NOT restate the join contract tables. The former standalone `specs/03-spatial-temporal-matching-strategy.md` is removed after absorb. Speckit features `001-causal-monthly-panel` and `002-causal-panel-eda` are out of scope for edits driven by this consolidation. **No implementation code or notebook behaviour is changed by this documentation absorb.**
+- **FR-016**: This document is the **sole** living canonical owner for the spatial-temporal matching strategy (tiers, Path A/B, temporal grain, ecological link, A3, **H3 resolution decision** — value, candidates, metrics, selection rule, rationale). Other project docs MUST link here and MUST NOT restate the join contract tables or the H3 selection narrative / metrics. The former standalone `specs/03-spatial-temporal-matching-strategy.md` is removed after absorb. Speckit features `001-causal-monthly-panel` and `002-causal-panel-eda` are out of scope for edits driven by this consolidation. **No implementation code or notebook behaviour is changed by this documentation absorb.**
 
 ### Key Entities
 
@@ -280,11 +280,28 @@ Optional NUTS IDs for Europe reporting / ECDC comparison may attach alongside H3
 
 Pick one working resolution after a density check on VectorNet + virus coordinates (**exact_coords alone** and **exact_coords + subnational_centroid** combined). Indicative starting range for mosquito/tick risk panels: roughly **H3 resolution 4–5** (~50–150 km edge scale; confirm against data density). Use H3’s hierarchy later to coarsen or refine without redesigning join keys.
 
-**Selection process (locked):** choose the integer resolution in `07_h3_resolution_density.ipynb` using the metrics in [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md). Do not ship a worldwide H3 geometry dump—assign `h3_cell` from lat/lon via the `h3` library. Record the chosen resolution in spec `04`, the merge panel manifest, and a code constant; keep it fixed for a given modelling panel.
+**This document is the sole living owner** of the locked value, candidate band, selection process, metrics, selection rule, and decision rationale. Do **not** ship a worldwide H3 geometry dump—assign `h3_cell` from lat/lon via the `h3` library. Record the chosen resolution here, in `vector_guard.resolve.H3_RESOLUTION`, and in the merge panel manifest; keep it fixed for a given modelling panel. Notebook `07` ownership in the pipeline DAG remains in [`specs/04`](../04-reference-data-and-panel-pipeline.md); that spec only consumes the locked constant.
+
+Notebook `07_h3_resolution_density.ipynb` chooses one integer resolution and records it; it does **not** ship a global H3 cell list.
+
+**Candidates:** start with resolutions **4 and 5** (indicative ~50–150 km edge scale); optionally probe one coarser/finer neighbor if metrics are ambiguous.
+
+**Metrics to compare** (report **twice** where noted: `exact_coords` only, and `exact_coords + subnational_centroid`):
+
+| Metric | Intent |
+|--------|--------|
+| Share of detections assignable to an H3 cell | Tier 1 eligibility (exact-only vs exact+centroid) |
+| Cells with ≥1 VectorNet detection | Vector coverage density |
+| Cells with ≥1 virus detection among Tier 1-eligible rows | Virus Tier 1 density (exact-only vs exact+centroid) |
+| Share of virus Tier 1 rows whose H3 cell also has VectorNet in the same `year`×`month`×`vector_group` | Empty-join / co-occurrence pressure under each geo mode |
+| Median detections per occupied cell | Over-fragmentation vs lumping |
+| Mix of `geo_precision` among Tier 1 virus rows | Transparency on how much Tier 1 relies on centroids |
+
+**Selection rule:** pick the finest resolution that still yields a usable Tier 1 co-occurrence rate and stable cell occupancy for modelling under the **exact + centroid** mode (the locked production path); also document exact-only metrics as a sensitivity check. Prefer interpretability over micro-cells with almost no overlaps.
+
+**Decision (2026-11):** `H3_RESOLUTION = 4` (`vector_guard.resolve.H3_RESOLUTION`). Under `exact_plus_centroid`, res 4 retains ~3× the hex×month×`vector_group` co-occurring virus rows of res 5 (~128 vs ~45) with stable median occupancy (~3–4 virus detections per occupied cell). Res 5 over-fragments relative to VectorNet coverage. Res 3 was probed as a coarser neighbor (~335 co-occurring rows) but is outside the primary candidate band; production stays at 4. Absolute co-occurrence remains sparse (Europe/Med vector extract vs worldwide virus extract); the **vector-coverage** training filter still applies at merge (any selected interim vector source). Details: [`notebooks/01_sources/07_h3_resolution_density.ipynb`](../../notebooks/01_sources/07_h3_resolution_density.ipynb).
 
 To inspect an `h3_cell` ID on a map manually, use the [H3 Viewer](https://clupasq.github.io/h3-viewer/).
-
-**Chosen value:** **`H3_RESOLUTION = 4`** (`vector_guard.resolve.H3_RESOLUTION`). Res 4 beats res 5 on Tier 1 co-occurrence under the exact+centroid production path; see notebook `07` and spec `04` for metrics.
 
 ### Geographic scope notes
 
@@ -399,7 +416,7 @@ Join design from this spec is implemented through reference, H3 density, clean, 
 | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | VectorNet source |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Multi-source virus feeds + pathogen ↔ vector_group table |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
-| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Resolve steps, merge / species side table, pipeline DAG |
+| [`specs/04-reference-data-and-panel-pipeline.md`](../04-reference-data-and-panel-pipeline.md) | Resolve steps, merge / species side table, pipeline DAG (consumes locked `H3_RESOLUTION`) |
 | [`specs/05-causal-monthly-panel.md`](../05-causal-monthly-panel.md) | Causal monthly modelling handoff |
 | [`README.md`](../../README.md) | Intended approach (join to common geo–temporal units) |
 | [`ROADMAP.md`](../../ROADMAP.md) | Build status (data foundation Done; EDA / models next) |

@@ -14,7 +14,7 @@
 | Spec order | After vector / virus source selection and spatial-temporal matching strategy; alongside (not replacing) the panel pipeline contract in [`specs/04`](../04-reference-data-and-panel-pipeline.md) |
 | Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Canonical owner | **This document** (`specs/005-reference-external-data/spec.md`) — what counts as reference data under `data/external/`, commit policy, and per-artifact path / columns / generation / consume |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders, interim schemas, monthly aggregates, species side table, notebook DAG for clean/merge, H3 resolution selection narrative → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders, interim schemas, monthly aggregates, species side table, notebook DAG for clean/merge → [`specs/04`](../04-reference-data-and-panel-pipeline.md); causal monthly grain / TIME-F / host-class labels → [`specs/05`](../05-causal-monthly-panel.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
 
 ## Clarifications
 
@@ -90,7 +90,7 @@ A feature-prep practitioner needs a committed closed list of priority vector tax
 - **FR-001**: Committed reference / master / lookup tables for this project MUST live under `data/external/` and MUST be committed to the repository (yes, committed).
 - **FR-002**: Reference data in scope MUST include exactly the six artifacts in [Committed artifacts](#committed-artifacts-dataexternal): countries, subnational locations, vector taxon groups, pathogen↔group mirror, host groups, and priority vector taxa.
 - **FR-003**: The system MUST NOT treat the following as reference data under `data/external/`: worldwide H3 geometry dumps; full NUTS polygon geometry dumps; live / on-the-fly geocoders for unmatched free-text; raw extracts (those stay under `data/01_raw/` and are not committed).
-- **FR-004**: Uber H3 MUST NOT be a downloaded master table. Cell IDs are computed from `(lat, lon)` at a fixed resolution. This feature only notes that H3 is computed; selection narrative and code constant remain owned by [`specs/04`](../04-reference-data-and-panel-pipeline.md) / [`specs/004`](../004-spatial-temporal-matching/spec.md).
+- **FR-004**: Uber H3 MUST NOT be a downloaded master table. Cell IDs are computed from `(lat, lon)` at a fixed resolution. This feature only notes that H3 is computed; selection narrative and code constant remain owned by [`specs/004`](../004-spatial-temporal-matching/spec.md).
 - **FR-005**: `countries.csv` MUST follow the column contract and generation process in [`countries.csv`](#countriescsv).
 - **FR-006**: `subnational_locations.csv` MUST follow the column contract and generation / curation process in [`subnational_locations.csv`](#subnational_locationscsv), including alias rows for original virus spellings and the unmatched-region curation handoff from `data/02_interim/virus_unmatched_regions.csv`. Resolve ladders themselves MUST remain defined in [`specs/04`](../04-reference-data-and-panel-pipeline.md).
 - **FR-007**: `vector_taxon_groups.csv` MUST map scientific names from VectorNet + SPVECTORSURV inventories to `vector_group` ∈ {`mosquito`, `tick`, `biting_midge`, `sandfly`} per [`vector_taxon_groups.csv`](#vector_taxon_groupscsv).
@@ -131,7 +131,7 @@ A feature-prep practitioner needs a committed closed list of priority vector tax
 
 ## What counts as reference data
 
-**Uber H3 is not a downloaded master table.** Cell IDs are computed from `(lat, lon)` with the `h3` library at a fixed resolution owned by [`specs/04`](../04-reference-data-and-panel-pipeline.md) / [`specs/004`](../004-spatial-temporal-matching/spec.md). Do not store a worldwide H3 geometry dump for the join under `data/external/`.
+**Uber H3 is not a downloaded master table.** Cell IDs are computed from `(lat, lon)` with the `h3` library at a fixed resolution owned by [`specs/004`](../004-spatial-temporal-matching/spec.md). Do not store a worldwide H3 geometry dump for the join under `data/external/`.
 
 **ISO-2 countries, subnational / NUTS3 centroid lookups, name aliases, vector_group maps, host →** `host_group` **aliases, pathogen ↔ group mirror, and priority vector taxa are reference data** and live under `data/external/`.
 
