@@ -11,7 +11,7 @@
 | Field | Value |
 |-------|-------|
 | Decision date | 2026-11 (initial ENA selection); 2026-11 (multi-source expansion implemented) |
-| Spec order | After vector dataset selection ([`specs/01`](../01-vector-dataset-selection.md)); before spatial-temporal matching ([`specs/004`](../004-spatial-temporal-matching/spec.md)) |
+| Spec order | After vector dataset selection ([`specs/002`](../002-vector-dataset-selection/spec.md)); before spatial-temporal matching ([`specs/004`](../004-spatial-temporal-matching/spec.md)) |
 | Canonical owner | **This document** (`specs/003-virus-dataset-selection/spec.md`) — virus feeds, unified raw schema, pathogen↔vector-group taxonomy |
 
 ## Clarifications
@@ -109,7 +109,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 - **Pathogen↔vector-group target**: One of 26 locked pathogens with taxonomy id sets and a VectorNet vector group (`VIRUS_VECTOR_TAXON_MAP` in code).
 - **Coordinate provenance**: Whether lat/lon came from the native record, sample backfill, or is absent at extract time.
 - **Provenance manifest**: Rebuild metadata (counts, checksum, citations, coordinate tallies) accompanying the unified table.
-- **Paired vector source (dependency)**: VectorNet vector dataset (decision in [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md)); join design is out of scope here.
+- **Paired vector source (dependency)**: VectorNet vector dataset (decision in [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md)); join design is out of scope here.
 
 ## Success Criteria *(mandatory)*
 
@@ -392,7 +392,7 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 
 | Path | Role |
 |------|------|
-| [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Paired vector source (VectorNet) |
+| [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md) | Paired vector source (VectorNet) |
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join design (H3 + country; subnational Tier 1 path) |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | Committed `data/external/` reference tables (incl. pathogen mirror CSV, host aliases) |
 | [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) | Storage ladder / notebook DAG / pipeline orchestration |

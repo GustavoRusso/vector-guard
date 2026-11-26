@@ -29,11 +29,11 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 
 | Feature / deliverable | Status | Notes |
 |-----------------------|--------|-------|
-| Select and document vector detection source(s) | Done | [`specs/01`](specs/01-vector-dataset-selection.md) — VectorNet primary + SPVECTORSURV secondary |
+| Select and document vector detection source(s) | Done | [`specs/002`](specs/002-vector-dataset-selection/spec.md) — VectorNet primary + SPVECTORSURV secondary |
 | Select and document virus detection source(s) | Done | [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Document spatial join (H3 + subnational centroids) | Done | [`specs/004`](specs/004-spatial-temporal-matching/spec.md) |
 | Document reference data + panel pipeline | Done | Ladder / DAG → [`specs/001-panel-pipeline`](specs/001-panel-pipeline/spec.md); monthlies → [`specs/007`](specs/007-processed-monthlies/spec.md); reference CSVs → [`specs/005`](specs/005-reference-external-data/spec.md); interim resolve → [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
-| Build vector dataset (geo + time) | Done | Notebooks `01` / `01b` → raw; `08` unions + tags `source` → interim; see [`specs/01`](specs/01-vector-dataset-selection.md) / [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
+| Build vector dataset (geo + time) | Done | Notebooks `01` / `01b` → raw; `08` unions + tags `source` → interim; see [`specs/002`](specs/002-vector-dataset-selection/spec.md) / [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Upgrade virus raw extract (multi-source + taxonomy) | Done | Notebook `03`; see [`specs/003`](specs/003-virus-dataset-selection/spec.md) |
 | Build virus dataset (geo + time, clean) | Done | Notebook `09` → interim; see [`specs/006`](specs/006-interim-resolve-normalize/spec.md) |
 | Build reference data (countries, subnational centroids, vector taxon groups) | Done | Notebooks `05`–`06`; see [`specs/005`](specs/005-reference-external-data/spec.md) |

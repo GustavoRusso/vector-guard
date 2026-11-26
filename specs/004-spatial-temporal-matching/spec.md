@@ -12,7 +12,7 @@
 |-------|-------|
 | Decision date | 2026-11 (initial H3 + country tiers); 2026-11 (subnational / NUTS3 centroid → Tier 1); 2026-11 (A3 zone eligibility); 2026-11 (causal monthly panel / host-class 2y labels); 2026-11 (retire species side table + late priority pivot) |
 | Spec order | After vector and virus source selection; before reference/pipeline contract and causal panel handoff |
-| Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
+| Depends on | [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Canonical owner | **This document** (`specs/004-spatial-temporal-matching/spec.md`) — how virus and vector detections are normalized onto common geographic–temporal join keys (tiers, Path A/B, temporal grain, ecological link, A3 clock, **H3 resolution decision**) |
 | Out of ownership | `data/external/` reference CSV contracts → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); interim resolve & normalize (08/09 ladders / interim schemas) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthlies (`08d` / `09d`) → [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); storage ladder / full notebook DAG → [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md); framed causal monthly row grain / TIME-F labels → [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) |
 
@@ -146,7 +146,7 @@ A panel builder needs each fine-place × vector_group zone clocked from the firs
 
 ## Assumptions
 
-- Vector detections come from the locked vector source decision (VectorNet primary; SPVECTORSURV secondary densifier) in [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md).
+- Vector detections come from the locked vector source decision (VectorNet primary; SPVECTORSURV secondary densifier) in [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md).
 - Virus detections and pathogen↔vector_group taxonomy come from [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md).
 - Indicative H3 resolutions 4–5 (~50–150 km edge scale) are comparable to NUTS3 / province / county units, so curated admin centroids at that scale do not invent micro-precision.
 - Subnational centroid reference coverage is sufficient for high-frequency Europe / Med virus region strings; residual unmatched strings correctly remain Tier 2 until curated.
@@ -413,7 +413,7 @@ Join design from this spec is implemented through reference, H3 density, clean, 
 
 | Path | Role |
 |------|------|
-| [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | VectorNet source |
+| [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md) | VectorNet source |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Multi-source virus feeds + pathogen ↔ vector_group table |
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | Committed `data/external/` reference / master / lookup tables |
 | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Interim resolve steps / 08–09 contracts (consumes locked `H3_RESOLUTION`) |

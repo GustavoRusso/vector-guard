@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.6 → 1.1.7
+- Version change: 1.1.7 → 1.1.8
 - Modified principles:
-  - I. Canonical Single Source of Truth — storage ladder / notebook DAG / pipeline orchestration owner is `specs/001-panel-pipeline/spec.md` (absorbed from flat `specs/04-reference-data-and-panel-pipeline.md`, deleted)
+  - I. Canonical Single Source of Truth — vector source selection owner is `specs/002-vector-dataset-selection/spec.md` (absorbed from flat `specs/01-vector-dataset-selection.md`, deleted)
 - Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
-- Rationale (2026-11-26): Documentation-only Speckit extract of residual ladder / DAG / orchestration into `001-panel-pipeline`; living pointers retargeted; flat `04` deleted; no behaviour change.
+- Rationale (2026-11-26): Documentation-only Speckit absorb of vector dataset selection into `002-vector-dataset-selection`; living pointers retargeted; flat `01` deleted; no behaviour change.
 -->
 
 # Vector Guard Constitution
@@ -22,7 +22,7 @@ contract, decision table, or grain definition.
 - Canonical doc **defines**; non-canonical docs **link**.
 - To change a concept, edit the canonical owner first; then fix links elsewhere.
 - Living owners: `README.md` (problem / layout / run), `ROADMAP.md` (status),
-  `specs/01-vector-dataset-selection.md` (vectors),
+  `specs/002-vector-dataset-selection/spec.md` (vectors),
   `specs/003-virus-dataset-selection/spec.md` (virus feeds / taxonomy / raw schema),
   `specs/004-spatial-temporal-matching/spec.md` (spatial-temporal join),
   `specs/005-reference-external-data/spec.md` (`data/external/` reference tables),
@@ -148,4 +148,4 @@ development and agent behavior.
   and stage runbooks (`notebooks/*/README.md` for non-EDA stages; EDA primary
   notebook for `02_eda`); they MUST remain consistent with this constitution.
 
-**Version**: 1.1.7 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-26
+**Version**: 1.1.8 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-26

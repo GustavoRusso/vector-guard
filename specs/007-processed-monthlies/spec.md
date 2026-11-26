@@ -12,7 +12,7 @@
 |-------|-------|
 | Decision date | 2026-11 (vectors species-monthly H3 aggregate); 2026-11 (virus monthly H3 aggregate) |
 | Spec order | After interim resolve ([`specs/006`](../006-interim-resolve-normalize/spec.md)); before causal monthly handoff ([`specs/008`](../008-causal-monthly-panel/spec.md)); alongside remaining pipeline DAG owner [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) |
-| Depends on | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) (interim inputs), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (`H3_RESOLUTION` / join principles), [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
+| Depends on | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) (interim inputs), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (`H3_RESOLUTION` / join principles), [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Canonical owner | **This document** (`specs/007-processed-monthlies/spec.md`) — generation and contracts of `vectors_species_monthly.parquet` and `virus_monthly.parquet` (grain, inclusion rules, columns, helpers, producer notebooks) |
 | Out of ownership | Interim resolve & normalize (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); H3 resolution / join principles / A3 → [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md); `data/external/` reference CSVs → [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md); causal monthly panel grain / TIME-F / host-class labels / notebook `12` → [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md); storage ladder, full notebook DAG (`01`–`12`), pipeline-scope orchestration, retired side-table decisions → [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) |
 
@@ -222,6 +222,6 @@ Full end-to-end `01`–`12` DAG remains in [`specs/001-panel-pipeline`](../001-p
 | [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md) | `data/external/` lookups used upstream of interim |
 | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) | Primary consumer of both monthlies |
 | [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) | Storage ladder / full DAG / pipeline orchestration; links here for monthlies |
-| [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector raw extracts feeding interim → species-monthly |
+| [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md) | Vector raw extracts feeding interim → species-monthly |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Virus raw extract + pathogen ↔ `vector_group` authority |
 | [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) | Runbook order including `08d` / `09d` |

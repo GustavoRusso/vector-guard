@@ -12,9 +12,9 @@
 |-------|-------|
 | Decision date | 2026-11 (countries + subnational centroids); 2026-11 (vector taxon groups + pathogen mirror); 2026-11 (host → `host_group` aliases); 2026-11 (virus spelling aliases / unmatched-region curation handoff); 2026-11 (retire priority taxa late-pivot set) |
 | Spec order | After vector / virus source selection and spatial-temporal matching strategy; alongside (not replacing) the panel pipeline contract in [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) |
-| Depends on | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
+| Depends on | [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Canonical owner | **This document** (`specs/005-reference-external-data/spec.md`) — what counts as reference data under `data/external/`, commit policy, and per-artifact path / columns / generation / consume |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthly aggregates (`08d` / `09d`) → [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); storage ladder / notebook DAG → [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md); causal monthly grain / TIME-F / host-class labels → [`specs/008`](../008-causal-monthly-panel/spec.md); vector source selection → [`specs/01`](../01-vector-dataset-selection.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / temporal grain / H3 resolution selection → [`specs/004`](../004-spatial-temporal-matching/spec.md); resolve ladders / interim schemas (08/09) → [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md); processed monthly aggregates (`08d` / `09d`) → [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md); storage ladder / notebook DAG → [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md); causal monthly grain / TIME-F / host-class labels → [`specs/008`](../008-causal-monthly-panel/spec.md); vector source selection → [`specs/002`](../002-vector-dataset-selection/spec.md); virus feeds / pathogen taxonomy authority → [`specs/003`](../003-virus-dataset-selection/spec.md) |
 
 ## Clarifications
 
@@ -104,7 +104,7 @@ A modeller needs committed scientific_name → `vector_group` and host_key → `
 
 ## Assumptions
 
-- VectorNet remains the primary vector inventory; SPVECTORSURV is the secondary densifier whose `scientificName` values are included in taxon mapping ([`specs/01`](../01-vector-dataset-selection.md)).
+- VectorNet remains the primary vector inventory; SPVECTORSURV is the secondary densifier whose `scientificName` values are included in taxon mapping ([`specs/002`](../002-vector-dataset-selection/spec.md)).
 - Virus free-text country / region / host strings come from the multi-source extract contract in [`specs/003`](../003-virus-dataset-selection/spec.md).
 - Path A/B, tiers, and temporal grain principles are already locked in [`specs/004`](../004-spatial-temporal-matching/spec.md); this feature supplies tables those ladders consume, not the ladders themselves.
 - Admin centroid scales used in `subnational_locations.csv` are comparable to H3 resolutions 4–5 (~50–150 km); micro-localities are correctly left unmatched.
@@ -261,6 +261,6 @@ Generation process (notebook `notebooks/01_sources/06b_reference_host_groups.ipy
 | [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) | Storage ladder / notebook DAG; links here for `data/external/` |
 | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) | Join strategy that consumes subnational centroids / group maps |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Pathogen taxonomy authority mirrored by `pathogen_vector_group.csv` |
-| [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector source inventories feeding taxon mapping |
+| [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md) | Vector source inventories feeding taxon mapping |
 | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) | Framed panel that uses pathogen explosion / host-class labels downstream of these tables |
 | [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) | Runbook order for notebooks `05` / `06` / `06b` |

@@ -12,9 +12,9 @@
 |-------|-------|
 | Decision date | 2026-11 (initial pipeline); 2026-11 (multi-source virus extract + subnational centroid reference); 2026-11 (`H3_RESOLUTION=4`); 2026-11 (A3 zone clock); 2026-11 (vectors / virus monthlies); 2026-11 (framed handoff = causal); 2026-11 (interim → [`006`](../006-interim-resolve-normalize/spec.md)); 2026-11 (retire species side table + late priority pivot); 2026-11 (monthlies → [`007`](../007-processed-monthlies/spec.md)); 2026-11 (causal SSoT → [`008`](../008-causal-monthly-panel/spec.md)); 2026-11 (this Speckit absorb: ladder / DAG / orchestration → `001-panel-pipeline`) |
 | Spec order | Documentary id **`001-panel-pipeline`** (directory name fixed for Speckit layout); after spatial-temporal matching ([`004`](../004-spatial-temporal-matching/spec.md)); alongside interim ([`006`](../006-interim-resolve-normalize/spec.md)), monthlies ([`007`](../007-processed-monthlies/spec.md)), and causal ([`008`](../008-causal-monthly-panel/spec.md)) |
-| Depends on | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md), [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md), [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md), [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md), [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md), [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
+| Depends on | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md), [`specs/005-reference-external-data/spec.md`](../005-reference-external-data/spec.md), [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md), [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md), [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md), [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Canonical owner | **This document** — storage ladder (`01_raw` / `external` / `02_interim` / `03_processed`), full notebook DAG (`01`–`12` plus stage handoff), remaining pipeline-scope orchestration |
-| Out of ownership | Join strategy / Path A/B / tiers / A3 / H3 resolution → [`specs/004`](../004-spatial-temporal-matching/spec.md); `data/external/` reference CSV contracts → [`specs/005`](../005-reference-external-data/spec.md); interim resolve & normalize (08/09) → [`specs/006`](../006-interim-resolve-normalize/spec.md); processed monthlies (08d/09d) → [`specs/007`](../007-processed-monthlies/spec.md); causal monthly grain / TIME-F / host-class labels / training filter / notebook `12` contract → [`specs/008`](../008-causal-monthly-panel/spec.md); vector / virus raw source selection → [`specs/01`](../01-vector-dataset-selection.md), [`specs/003`](../003-virus-dataset-selection/spec.md); repo layout / deliverable map → [`README.md`](../../README.md); stage how-to / rebuild commands → [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) (and other stage READMEs) |
+| Out of ownership | Join strategy / Path A/B / tiers / A3 / H3 resolution → [`specs/004`](../004-spatial-temporal-matching/spec.md); `data/external/` reference CSV contracts → [`specs/005`](../005-reference-external-data/spec.md); interim resolve & normalize (08/09) → [`specs/006`](../006-interim-resolve-normalize/spec.md); processed monthlies (08d/09d) → [`specs/007`](../007-processed-monthlies/spec.md); causal monthly grain / TIME-F / host-class labels / training filter / notebook `12` contract → [`specs/008`](../008-causal-monthly-panel/spec.md); vector / virus raw source selection → [`specs/002`](../002-vector-dataset-selection/spec.md), [`specs/003`](../003-virus-dataset-selection/spec.md); repo layout / deliverable map → [`README.md`](../../README.md); stage how-to / rebuild commands → [`notebooks/01_sources/README.md`](../../notebooks/01_sources/README.md) (and other stage READMEs) |
 
 ## Clarifications
 
@@ -132,7 +132,7 @@ Former flat `specs/04` “Locked pipeline decisions” table — **index only**;
 |-------|-----------------|
 | Geographic keys; Tier 1 paths; Zone eligibility (A3); H3 resolution | [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) |
 | Training filter; framed panel row semantics; pathogen explosion; primary host-class labels; temporal grain (causal / TIME-F windows) | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) (join principles also [`004`](../004-spatial-temporal-matching/spec.md)) |
-| Vector raw extract | [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) |
+| Vector raw extract | [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md) |
 | Virus raw extract / pathogen ↔ group | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) |
 | Vector interim `source`; virus interim `host_group` classify | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) |
 | Vectors species-monthly; virus monthly | [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) |
@@ -219,8 +219,8 @@ flowchart TD
 
 | Step | Notebook | Writes | Reads |
 |------|----------|--------|-------|
-| Extract vectors (primary) | `notebooks/01_sources/01_extract_vectors.ipynb` | `data/01_raw/vector/` | VectorNet DwC-A URL — [`specs/01`](../01-vector-dataset-selection.md) |
-| Extract vectors (secondary) | `notebooks/01_sources/01b_extract_spvectorsurv.ipynb` | `data/01_raw/vector_spvectorsurv/` | SPVECTORSURV IPT DwC-A URL — [`specs/01`](../01-vector-dataset-selection.md) |
+| Extract vectors (primary) | `notebooks/01_sources/01_extract_vectors.ipynb` | `data/01_raw/vector/` | VectorNet DwC-A URL — [`specs/002`](../002-vector-dataset-selection/spec.md) |
+| Extract vectors (secondary) | `notebooks/01_sources/01b_extract_spvectorsurv.ipynb` | `data/01_raw/vector_spvectorsurv/` | SPVECTORSURV IPT DwC-A URL — [`specs/002`](../002-vector-dataset-selection/spec.md) |
 | Extract viruses | `notebooks/01_sources/03_extract_viruses.ipynb` | `data/01_raw/virus/virus_detections.tsv` + `manifest.json` | Multi-source feeds — [`specs/003`](../003-virus-dataset-selection/spec.md) |
 | Source inspect vectors | `notebooks/01_sources/02_inspect_vectors.ipynb` | Insights / cleaning rules only | raw VectorNet (+ SPVECTORSURV when present) |
 | Source inspect viruses | `notebooks/01_sources/04_inspect_viruses.ipynb` | Insights / cleaning rules only | raw viruses |
@@ -268,7 +268,7 @@ Pipeline through the **monthly aggregates** (`08d` / `09d` / [`specs/007`](../00
 | [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md) | Interim resolve & normalize (08/09 contracts) |
 | [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) | Processed monthly aggregates (`08d` / `09d` contracts) |
 | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) | Framed causal monthly modelling handoff |
-| [`specs/01-vector-dataset-selection.md`](../01-vector-dataset-selection.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
+| [`specs/002-vector-dataset-selection/spec.md`](../002-vector-dataset-selection/spec.md) | Vector sources (VectorNet primary + SPVECTORSURV secondary) |
 | [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) | Multi-source virus feeds, unified schema, pathogen ↔ vector_group |
 | [`README.md`](../../README.md) | Problem statement, layout, deliverable map, run instructions |
 | [`ROADMAP.md`](../../ROADMAP.md) | Build status (data foundation Done; EDA / models next) |
