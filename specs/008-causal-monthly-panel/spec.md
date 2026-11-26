@@ -11,10 +11,10 @@
 | Field | Value |
 |-------|-------|
 | Decision date | 2026-11-20 |
-| Spec order | After processed monthlies ([`specs/007`](../007-processed-monthlies/spec.md)); framed modelling handoff; directory id **`008-causal-monthly-panel`** (formerly `001-causal-monthly-panel`) |
+| Spec order | After processed monthlies ([`specs/007`](../007-processed-monthlies/spec.md)); before causal-panel EDA ([`specs/009`](../009-causal-panel-eda/spec.md)); framed modelling handoff; directory id **`008-causal-monthly-panel`** (formerly `001-causal-monthly-panel`) |
 | Depends on | [`specs/007-processed-monthlies/spec.md`](../007-processed-monthlies/spec.md) (monthly aggregates), [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) (H3 resolution), [`specs/003-virus-dataset-selection/spec.md`](../003-virus-dataset-selection/spec.md) (pathogen↔`vector_group` map) |
 | Canonical owner | **This document** — framed causal monthly panel (grain, TIME-F, host-class labels, history, censoring, artifacts, output column order, consumer rules) |
-| Out of ownership | Monthly aggregate grain / inclusion / full columns → [`specs/007`](../007-processed-monthlies/spec.md); H3 resolution / join principles / A3 → [`specs/004`](../004-spatial-temporal-matching/spec.md); interim resolve → [`specs/006`](../006-interim-resolve-normalize/spec.md); storage ladder / full notebook DAG → [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md) |
+| Out of ownership | Monthly aggregate grain / inclusion / full columns → [`specs/007`](../007-processed-monthlies/spec.md); H3 resolution / join principles / A3 → [`specs/004`](../004-spatial-temporal-matching/spec.md); interim resolve → [`specs/006`](../006-interim-resolve-normalize/spec.md); storage ladder / full notebook DAG → [`specs/001-panel-pipeline`](../001-panel-pipeline/spec.md); EDA scope / notebook deliverable → [`specs/009-causal-panel-eda`](../009-causal-panel-eda/spec.md); ratified EDA findings / open questions → [`specs/06-eda-findings.md`](../06-eda-findings.md) |
 
 Monthly artifact contracts (grain, inclusion, full columns) are owned solely by [`specs/007`](../007-processed-monthlies/spec.md); this document cites input columns only as causal merge/use rules.
 
@@ -152,7 +152,7 @@ A modeller wants to train or evaluate risk models on the framed causal panel, de
   10–15. history (`ever_before_*`, `months_since_last_prior_*`, `prior_12m_detection_count_*` × `{vector_host, final_host}`)
   16–17. `pathogen_within_2y_vector_host`, `pathogen_within_2y_final_host`
   18–20. `label_window_end_year`, `label_window_end_month`, `follow_up_complete`
-- **FR-018**: Framed EDA / features / training consumers MUST load **only** this handoff. Each modelling run MUST declare panel id + 24-calendar-month horizon and exactly one host-class target.
+- **FR-018**: Framed EDA / features / training consumers MUST load **only** this handoff. Each modelling run MUST declare panel id + 24-calendar-month horizon and exactly one host-class target. EDA feature scope → [`specs/009-causal-panel-eda`](../009-causal-panel-eda/spec.md); ratified findings → [`specs/06-eda-findings.md`](../06-eda-findings.md).
 
 ### Key Entities
 
