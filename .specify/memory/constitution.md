@@ -42,12 +42,12 @@ equally authoritative.
 
 Project decisions (dataset choice, geographic unit, taxonomy, join strategy,
 panel contract) MUST be recorded in `specs/` — one document per topic or
-project step. When a decision is made or changed, update `specs/`, not `docs/`.
+project step. When a decision is made or changed, update `specs/`, not `ML-Lectures/`.
 
-- Agents MAY read `docs/` for background insight only.
-- Agents MUST NOT create, edit, delete, rename, or move anything under `docs/`.
-- `docs/` is never a living source of truth and MUST NOT be referenced from
-  outside `docs/` as decision authority.
+- Agents MAY read `ML-Lectures/` for background insight only.
+- Agents MUST NOT create, edit, delete, rename, or move anything under `ML-Lectures/`.
+- `ML-Lectures/` is never a living source of truth and MUST NOT be referenced from
+  outside `ML-Lectures/` as decision authority.
 - Repo layout and deliverable → path map live in `README.md`, not in `specs/`.
 
 Rationale: Separates exploratory notes from ratified decisions agents and

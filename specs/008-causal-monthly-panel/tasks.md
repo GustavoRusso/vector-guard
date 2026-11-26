@@ -227,7 +227,6 @@ Task: "Update README/AGENTS/constitution pointers for specs/001"
 
 - [P] = different files, no incomplete-task dependencies
 - Do **not** recreate retired notebook-`10` outputs; framed consumers use causal only
-- Do **not** write under `docs/`
 - No new third-party libraries without explicit ask (pandas/pyarrow only)
 - Commit after each task or logical group when the user requests commits
 - Stop at any checkpoint to validate the story independently

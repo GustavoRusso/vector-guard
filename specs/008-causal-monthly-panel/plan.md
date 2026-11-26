@@ -42,7 +42,6 @@ Build the **framed** modelling handoff from locked `vectors_species_monthly` + `
 | IV. Reproducible env / locked deps | PASS | No new dependency planned |
 | V. Evidence integrity | PASS | Notebook must print row counts, positive rates, null-censor counts; tests assert label math on fixtures |
 | Scope boundaries (`01_sources`) | PASS | Construction notebook under `notebooks/01_sources/`; not EDA deliverable |
-| `docs/` read-only | PASS | No writes under `docs/` |
 
 **Post-design re-check**: PASS — contracts and data-model define one handoff schema; research rejects pooling hosts.
 

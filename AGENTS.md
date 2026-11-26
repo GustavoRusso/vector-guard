@@ -19,17 +19,17 @@
 
 ## Project structure
 
-### `docs/` — read-only insight
+### `ML-Lectures/` — read-only insight
 
-- Agents **may read** files under `docs/` for background on scope, sources, and early research.
-- Agents **must not** create, edit, delete, rename, or move anything under `docs/`.
-- `docs/` is **not** the project’s living documentation or source of truth for decisions. Do not add new project docs there, do not reference those documents from outside the docs/ folder, and do not treat it as the place to record or update decisions.
+- Agents **may read** files under `ML-Lectures/` for background on scope, sources, and early research.
+- Agents **must not** create, edit, delete, rename, or move anything under `ML-Lectures/`.
+- `ML-Lectures/` is **not** the project’s living documentation or source of truth for decisions. Do not add new project docs there, do not reference those documents from outside the ML-Lectures/ folder, and do not treat it as the place to record or update decisions.
 
 ### `specs/` — decision documentation
 
 - Store documentation of **decisions taken** on the project in `specs/` (for example dataset choice, geographic unit, model selection).
 - One document per **topic or project step**.
-- When a decision is made or changed during work, record or update it in `specs/`, not in `docs/`.
+- When a decision is made or changed during work, record or update it in `specs/`, not in `ML-Lectures/`.
 - Repo layout and deliverable → path map live in [`README.md`](README.md), not in `specs/`.
 
 ## Documentation single source of truth
@@ -38,7 +38,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 
 - Canonical doc **defines**. Non-canonical docs **link**.
 - To change a concept, edit the canonical owner first; then fix links elsewhere if needed.
-- `docs/` is never a living source of truth (see above).
+- `ML-Lectures/` is never a living source of truth (see above).
 
 | Concept | Canonical |
 |---------|-----------|
