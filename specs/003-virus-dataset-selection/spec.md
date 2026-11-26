@@ -6,7 +6,7 @@
 
 **Status**: Complete (implemented — multi-source extract, 6 feeds, 26-pathogen taxonomy, unified 19-column TSV)
 
-**Input**: User description: "Document the virus detections multi-source extract as currently implemented using former specs/02-virus-dataset-selection.md as the definition. Do not change code. Clarify: absorb all of that document into this Speckit feature and remove the standalone 02 file so this spec is the single source of truth; do not edit specs/008-causal-monthly-panel or specs/002-causal-panel-eda."
+**Input**: User description: "Document the virus detections multi-source extract as currently implemented using former specs/02-virus-dataset-selection.md as the definition. Do not change code. Clarify: absorb all of that document into this Speckit feature and remove the standalone 02 file so this spec is the single source of truth; do not edit specs/008-causal-monthly-panel or specs/009-causal-panel-eda."
 
 | Field | Value |
 |-------|-------|
@@ -19,7 +19,7 @@
 ### Session 2026-11-25
 
 - Q: Where is the single source of truth for virus dataset selection, feeds, unified schema, and pathogen↔vector-group taxonomy? → A: This Speckit feature (`specs/003-virus-dataset-selection/spec.md`). Absorb every contract detail formerly in `specs/02-virus-dataset-selection.md`, then remove that standalone file.
-- Q: Should Speckit features `008-causal-monthly-panel` or `002-causal-panel-eda` be edited as part of this consolidation? → A: No — leave them untouched.
+- Q: Should Speckit features `008-causal-monthly-panel` or `009-causal-panel-eda` be edited as part of this consolidation? → A: No — leave them untouched.
 - Q: Must this spec define feed endpoints, candidate comparison, column meanings, dedupe rules, full taxonomy table, tax-id corrections, deferred local-vs-imported work, and related file map (not only high-level FRs)? → A: Yes — full definition lives here so other docs only link.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -99,7 +99,7 @@ A downstream notebook or pipeline needs a fixed pathogen vocabulary (26 targets 
 - **FR-011**: Stable `record_id` values MUST be `{source}:{native_id}` within the unified extract.
 - **FR-012**: Downstream stages MUST load the unified table via `vector_guard.data.load_virus_detections()` without re-parsing individual feeds. Shared schema/dedupe helpers live in `vector_guard.virus_extract` (`VIRUS_RAW_COLUMNS`, normalize / dedupe).
 - **FR-013**: This feature MUST NOT implement spatial-temporal joins, clinical diagnosis, exact introduction-date prediction, or systematic local-vs-imported acquisition classification (deferred; see [Candidates for future additions](#candidates-for-future-additions)).
-- **FR-014**: This document is the **sole** living canonical owner for virus feed choice, taxonomy, unified raw schema, and dedupe rules. Other project docs MUST link here and MUST NOT restate the contract tables. Speckit features `008-causal-monthly-panel` and `002-causal-panel-eda` are out of scope for edits driven by this consolidation.
+- **FR-014**: This document is the **sole** living canonical owner for virus feed choice, taxonomy, unified raw schema, and dedupe rules. Other project docs MUST link here and MUST NOT restate the contract tables. Speckit features `008-causal-monthly-panel` and `009-causal-panel-eda` are out of scope for edits driven by this consolidation.
 - **FR-015**: Extract rebuild MUST follow the steps in [Extract implementation](#extract-implementation) (wipe raw virus dir preserving `.gitkeep`, fetch six feeds, normalize, dedupe, write TSV + manifest, smoke-check loader).
 
 ### Key Entities
@@ -386,7 +386,7 @@ VectorNet’s `dynamicProperties` column sometimes embeds pathogen strings (e.g.
 - Spatial-temporal join implementation and subnational centroid promotion (design in [`specs/004-spatial-temporal-matching/spec.md`](../004-spatial-temporal-matching/spec.md) and [`specs/006-interim-resolve-normalize/spec.md`](../006-interim-resolve-normalize/spec.md))
 - Clinical diagnosis or exact introduction-date prediction
 - Systematic local-vs-imported case classification in the v1 extract (deferred; see [Candidates for future additions](#candidates-for-future-additions))
-- Edits to Speckit features [`008-causal-monthly-panel`](../008-causal-monthly-panel/) or [`002-causal-panel-eda`](../002-causal-panel-eda/) as part of consolidating this SSoT
+- Edits to Speckit features [`008-causal-monthly-panel`](../008-causal-monthly-panel/) or [`009-causal-panel-eda`](../009-causal-panel-eda/) as part of consolidating this SSoT
 
 ## Related project files
 

@@ -4,7 +4,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 # Tasks: Causal Panel Exploratory Data Analysis
 
-**Input**: Design documents from `/specs/002-causal-panel-eda/`
+**Input**: Design documents from `/specs/009-causal-panel-eda/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
 
@@ -115,7 +115,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 - [X] T024 [P] Update `notebooks/03_features/README.md` and `notebooks/04_modeling/README.md` (and `notebooks/01_sources/README.md` if it points at `02_eda/README.md`) to cite the EDA notebook + `specs/06` instead of any stage README
 - [X] T025 [P] Confirm `.specify/memory/constitution.md` remains at ≥1.1.0 with EDA how-to exception and `specs/01`–`06` owners; no further amend unless drift found
 - [X] T026 [P] Add `tests/test_eda_helpers.py` covering `supervised_eligible` filters and invalid label-column validation; run `uv run pytest tests/test_eda_helpers.py -q`
-- [X] T027 Run validation from `specs/002-causal-panel-eda/quickstart.md`: notebook executes; no `02_eda/README.md`; `specs/06` consistent with summary; living-doc links updated
+- [X] T027 Run validation from `specs/009-causal-panel-eda/quickstart.md`: notebook executes; no `02_eda/README.md`; `specs/06` consistent with summary; living-doc links updated
 
 ---
 

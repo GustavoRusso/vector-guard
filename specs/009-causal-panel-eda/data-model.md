@@ -1,6 +1,6 @@
 # Data Model: Causal Panel Exploratory Data Analysis
 
-**Feature**: `002-causal-panel-eda` | **Date**: 2026-11-24  
+**Feature**: `009-causal-panel-eda` | **Date**: 2026-11-24  
 **Panel contract (SSoT)**: [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md)  
 **EDA decisions (SSoT)**: [`specs/06-eda-findings.md`](../06-eda-findings.md) — created during implement; this file must not diverge
 

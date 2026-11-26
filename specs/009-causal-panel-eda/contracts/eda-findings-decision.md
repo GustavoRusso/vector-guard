@@ -1,8 +1,8 @@
 # Contract: EDA Findings Decision Document
 
-**Feature**: `002-causal-panel-eda`  
+**Feature**: `009-causal-panel-eda`  
 **Canonical path**: `specs/06-eda-findings.md`  
-**Feature workspace**: `specs/002-causal-panel-eda/` (build aids only; must not fork decisions)
+**Feature workspace**: `specs/009-causal-panel-eda/` (build aids only; must not fork decisions)
 
 ## Purpose
 

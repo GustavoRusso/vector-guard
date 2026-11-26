@@ -1,6 +1,6 @@
 # Quickstart: Validate Causal Panel EDA
 
-**Feature**: `002-causal-panel-eda`  
+**Feature**: `009-causal-panel-eda`  
 **Contracts**: [eda-notebook-deliverable.md](./contracts/eda-notebook-deliverable.md), [eda-findings-decision.md](./contracts/eda-findings-decision.md)  
 **Data model**: [data-model.md](./data-model.md)
 

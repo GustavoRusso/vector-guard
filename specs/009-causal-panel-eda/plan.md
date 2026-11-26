@@ -1,8 +1,8 @@
 # Implementation Plan: Causal Panel Exploratory Data Analysis
 
-**Branch**: `002-causal-panel-eda` | **Date**: 2026-11-24 | **Spec**: [spec.md](./spec.md)
+**Branch**: `009-causal-panel-eda` | **Date**: 2026-11-24 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/002-causal-panel-eda/spec.md`
+**Input**: Feature specification from `/specs/009-causal-panel-eda/spec.md`
 
 **Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
 
@@ -52,7 +52,7 @@ Run framed EDA on the locked `causal_monthly_panel.parquet` in **one primary not
 ### Documentation (this feature)
 
 ```text
-specs/002-causal-panel-eda/
+specs/009-causal-panel-eda/
 ├── plan.md
 ├── research.md
 ├── data-model.md

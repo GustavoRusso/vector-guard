@@ -1,6 +1,6 @@
 # Research: Causal Panel Exploratory Data Analysis
 
-**Feature**: `002-causal-panel-eda` | **Date**: 2026-11-24
+**Feature**: `009-causal-panel-eda` | **Date**: 2026-11-24
 
 ## R1 — Documentation layout (no stage README)
 

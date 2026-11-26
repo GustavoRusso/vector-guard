@@ -1,6 +1,6 @@
 # Feature Specification: Causal Panel Exploratory Data Analysis
 
-**Feature Branch**: `002-causal-panel-eda`
+**Feature Branch**: `009-causal-panel-eda`
 
 **Created**: 2026-11-24
 
@@ -94,7 +94,7 @@ The practitioner (and later feature/modelling stages) need a short exploratory s
 - **FR-010**: For each material finding, the exploratory summary MUST record a consequence in one of these categories: correct an input error; preserve a meaningful missingness indicator; revise a feature definition; collect more data; adjust the evaluation split; investigate a potential bias; or mark as an unresolved data question.
 - **FR-011**: The work MUST NOT transform or discard values solely to make plots or prospective model scores look better.
 - **FR-012**: Analyses, stage how-to (inputs, run instructions, next stage), and the concise exploratory summary MUST be delivered in **one primary notebook** under `notebooks/02_eda/`. The stage MUST NOT keep a `notebooks/02_eda/README.md` runbook; remove it if present and point root/layout links at that notebook instead. Additional notebooks are out of scope for v1 unless a later decision splits the stage.
-- **FR-013**: Ratified consequences that change modelling inputs, splits, or feature definitions, and unresolved data questions that bind downstream stages, MUST be recorded only in [`specs/06-eda-findings.md`](../06-eda-findings.md) (canonical EDA decision SSoT). The notebook MAY link to that document and MAY include a short findings narrative, but MUST NOT be a second conflicting source of truth for decisions. The feature workspace under `specs/002-causal-panel-eda/` holds build aids only.
+- **FR-013**: Ratified consequences that change modelling inputs, splits, or feature definitions, and unresolved data questions that bind downstream stages, MUST be recorded only in [`specs/06-eda-findings.md`](../06-eda-findings.md) (canonical EDA decision SSoT). The notebook MAY link to that document and MAY include a short findings narrative, but MUST NOT be a second conflicting source of truth for decisions. The feature workspace under `specs/009-causal-panel-eda/` holds build aids only.
 - **FR-014**: EDA MUST NOT invent results when computation fails or data are missing; every key count, rate, and balance figure in the summary MUST come from executed analysis on the panel.
 - **FR-015**: Scope exclusions: dataset construction (`01_sources`), locked late feature-matrix handoff (`03_features`), and model train/tune/compare (`04_modeling`) remain out of scope except as consumers of the EDA summary and decisions.
 
