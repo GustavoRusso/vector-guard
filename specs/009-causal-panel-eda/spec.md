@@ -4,13 +4,25 @@
 
 **Created**: 2026-11-24
 
-**Status**: Draft
+**Status**: Complete (implemented 2026-11-25; Speckit id renumbered 002→009)
 
 **Input**: User description: "EDA to explore the data from data/03_processed/causal_monthly_panel.parquet. Explore the data to understand its quality and inform the modeling plan. Perform analyses that influence feature selection or modeling using development data only, not the held-out test set. Examine examples and distributions; turn findings into decisions; findings reflected in a notebook under notebooks/02_eda/. Deliverable: a concise exploratory summary, with decisions and unresolved data questions."
 
 **Note on Input**: The phrase “development data only / held-out test set” is **superseded** by Clarifications (Session 2026-11-24 option D): this EDA uses **no row holdout**; a permanent evaluation split is locked before modelling.
 
+| Field | Value |
+|-------|-------|
+| Decision date | 2026-11-24 (clarify); 2026-11-25 (implemented); 2026-11-26 (id renumber 002→009) |
+| Spec order | After framed causal monthly panel ([`specs/008-causal-monthly-panel`](../008-causal-monthly-panel/spec.md)); directory id **`009-causal-panel-eda`** (formerly `002-causal-panel-eda`) |
+| Depends on | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) (panel contract / input table), [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) (stage handoff into `02_eda`) |
+| Canonical owner | **This document** — EDA feature scope, analyses required, notebook deliverable rules, and build aids under `specs/009-causal-panel-eda/` |
+| Out of ownership | Ratified EDA findings / open questions / split prerequisite → [`specs/06-eda-findings.md`](../06-eda-findings.md); panel grain / TIME-F / labels → [`specs/008`](../008-causal-monthly-panel/spec.md); construction DAG → [`specs/001`](../001-panel-pipeline/spec.md); feature matrix / modelling stages → `03_features` / `04_modeling` |
+
 ## Clarifications
+
+### Session 2026-11-26
+
+- Q: When renumbering `specs/002-causal-panel-eda/` to `specs/009-causal-panel-eda/` so EDA sorts after panel-construction Speckit features, what must change? → A: Directory rename + rewrite all internal feature ids/paths to `009-…` + retarget living cross-spec pointers that named `002-…`; leave [`specs/06-eda-findings.md`](../06-eda-findings.md) and AGENTS/living-doc pointers to `06` unchanged; path-only (no git branch rename; Feature Branch header is documentary `009-…`).
 
 ### Session 2026-11-24
 
