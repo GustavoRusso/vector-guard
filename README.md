@@ -84,7 +84,7 @@ vector-guard/
 | Deliverable area | Where |
 |------------------|-------|
 | Problem description | This README § [Problem statement](#problem-statement) |
-| EDA | [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (how-to + analyses); decisions [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
+| EDA | [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (how-to + analyses); decisions [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md) |
 | Feature prep / modelling handoff | [`notebooks/03_features/`](notebooks/03_features/) — runbook [`notebooks/03_features/README.md`](notebooks/03_features/README.md) |
 | Model training | [`notebooks/04_modeling/`](notebooks/04_modeling/) — runbook [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md) |
 | Exporting notebook to script | [`train.py`](train.py) |
@@ -147,9 +147,9 @@ data/03_processed/causal_monthly_panel.parquet
 
 ## EDA summary
 
-Primary EDA: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (how-to + analyses on the causal monthly panel). Ratified findings and open questions: [`specs/06-eda-findings.md`](specs/06-eda-findings.md). No stage README under `02_eda`. Feature prep and modelling handoff live under [`notebooks/03_features/`](notebooks/03_features/). Source-inspect notebooks under `notebooks/01_sources/` are construction QA only.
+Primary EDA: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (how-to + analyses on the causal monthly panel). Ratified findings and open questions: [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md). No stage README under `02_eda`. Feature prep and modelling handoff live under [`notebooks/03_features/`](notebooks/03_features/). Source-inspect notebooks under `notebooks/01_sources/` are construction QA only.
 
-Highlights: no EDA row holdout (permanent split before modelling); rare dual host-class positives; preserve never-prior nulls; H3 spatial coverage — details in `specs/06`.
+Highlights: no EDA row holdout (permanent split before modelling); rare dual host-class positives; preserve never-prior nulls; H3 spatial coverage — details in `specs/decision-01-eda-findings.md`.
 
 ## Modeling approach & metrics
 

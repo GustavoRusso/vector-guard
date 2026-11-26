@@ -4,7 +4,7 @@
 
 ## R1 — Documentation layout (no stage README)
 
-**Decision**: Delete `notebooks/02_eda/README.md`. Put stage how-to (inputs, run instructions, next stage), analyses, and exploratory narrative in one primary notebook. Ratified decisions and binding open questions live only in `specs/06-eda-findings.md`. Update root README, AGENTS.md, ROADMAP.md, and sibling stage READMEs that link to the deleted runbook.
+**Decision**: Delete `notebooks/02_eda/README.md`. Put stage how-to (inputs, run instructions, next stage), analyses, and exploratory narrative in one primary notebook. Ratified decisions and binding open questions live only in `specs/decision-01-eda-findings.md`. Update root README, AGENTS.md, ROADMAP.md, and sibling stage READMEs that link to the deleted runbook.
 
 **Rationale**: Locked clarification B; avoids three-way drift (README vs notebook vs specs). Constitution I requires updating living pointers when EDA how-to ownership moves.
 
@@ -15,7 +15,7 @@
 
 ## R2 — Evaluation split during EDA
 
-**Decision**: **No** provisional row holdout for this EDA. Use the full panel subject to stated analysis filters (`follow_up_complete`, non-null chosen label for supervised summaries). `specs/06-eda-findings.md` MUST state that a permanent evaluation split is a prerequisite before modelling train/evaluate.
+**Decision**: **No** provisional row holdout for this EDA. Use the full panel subject to stated analysis filters (`follow_up_complete`, non-null chosen label for supervised summaries). `specs/decision-01-eda-findings.md` MUST state that a permanent evaluation split is a prerequisite before modelling train/evaluate.
 
 **Rationale**: Locked clarification D; inventing a temporal holdout now would fake leakage safety and shrink rare-positive strata for descriptive work.
 
@@ -25,7 +25,7 @@
 
 ## R3 — Notebook granularity
 
-**Decision**: One primary notebook (suggested name `01_causal_panel_eda.ipynb`) covering how-to → profile → targets → coverage/spatial → associations → exploratory summary with links to `specs/06`.
+**Decision**: One primary notebook (suggested name `01_causal_panel_eda.ipynb`) covering how-to → profile → targets → coverage/spatial → associations → exploratory summary with links to `specs/decision-01-eda-findings.md`.
 
 **Rationale**: Locked clarification A; single cite target for SC-006.
 
@@ -43,7 +43,7 @@
 
 ## R5 — Decision document path
 
-**Decision**: Create `specs/06-eda-findings.md` as canonical EDA decision SSoT. Feature `data-model.md` / contracts link to it and must not diverge. Update AGENTS.md concept table to list EDA findings → `specs/06`.
+**Decision**: Create `specs/decision-01-eda-findings.md` as canonical EDA decision SSoT. Feature `data-model.md` / contracts link to it and must not diverge. Update AGENTS.md concept table to list EDA findings → `specs/decision-01-eda-findings.md`.
 
 **Rationale**: Locked clarification A; mirrors `specs/001` pattern from causal panel feature.
 
@@ -80,7 +80,7 @@
 
 ## R9 — Living doc / constitution alignment after README removal
 
-**Decision**: Treat EDA how-to ownership as **primary notebook under `notebooks/02_eda/`**, not `notebooks/02_eda/README.md`. Constitution bumped to **1.1.0** (EDA exception + `specs/01`–`06` owners); `AGENTS.md` and root `README.md` pointers updated in analyze remediation (2026-11-25) **before** deleting the stage README. Leave `01_sources` / `03_features` / `04_modeling` README convention unchanged unless separately decided.
+**Decision**: Treat EDA how-to ownership as **primary notebook under `notebooks/02_eda/`**, not `notebooks/02_eda/README.md`. Constitution bumped to **1.1.0** (EDA exception + `specs/01`–`decision-01` (flat decision series) owners); `AGENTS.md` and root `README.md` pointers updated in analyze remediation (2026-11-25) **before** deleting the stage README. Leave `01_sources` / `03_features` / `04_modeling` README convention unchanged unless separately decided.
 
 **Rationale**: Clarification B + constitution I (edit canonical owner, then fix links; avoid temporary SSoT break).
 

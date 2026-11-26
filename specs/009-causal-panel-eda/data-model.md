@@ -2,7 +2,7 @@
 
 **Feature**: `009-causal-panel-eda` | **Date**: 2026-11-24  
 **Panel contract (SSoT)**: [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md)  
-**EDA decisions (SSoT)**: [`specs/06-eda-findings.md`](../06-eda-findings.md) — created during implement; this file must not diverge
+**EDA decisions (SSoT)**: [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md) — created during implement; this file must not diverge
 
 ## Entities
 
@@ -61,11 +61,11 @@ One summary object per host-class label.
 | `observation` | Verified numeric/qualitative finding from notebook evidence |
 | `consequence_category` | One of: correct input error; preserve missingness indicator; revise feature definition; collect more data; adjust evaluation split; investigate bias; unresolved data question |
 | `rationale` | One-line why |
-| `status` | ratified → `specs/06` / unresolved → `specs/06` open questions |
+| `status` | ratified → `specs/decision-01-eda-findings.md` / unresolved → `specs/decision-01-eda-findings.md` open questions |
 
 ### 6. EdaDecisionRecord (output document)
 
-Canonical file: `specs/06-eda-findings.md`.
+Canonical file: `specs/decision-01-eda-findings.md`.
 
 Must include at least:
 
@@ -83,7 +83,7 @@ CausalMonthlyPanelRow
       → H3CoverageAggregate → spatial plot
       → association tables
           → ExploratoryFinding*
-              → EdaDecisionRecord (specs/06)
+              → EdaDecisionRecord (specs/decision-01-eda-findings.md)
 ```
 
 ## Validation rules

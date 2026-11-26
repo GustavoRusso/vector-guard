@@ -16,13 +16,14 @@
 | Spec order | After framed causal monthly panel ([`specs/008-causal-monthly-panel`](../008-causal-monthly-panel/spec.md)); directory id **`009-causal-panel-eda`** (formerly `002-causal-panel-eda`) |
 | Depends on | [`specs/008-causal-monthly-panel/spec.md`](../008-causal-monthly-panel/spec.md) (panel contract / input table), [`specs/001-panel-pipeline/spec.md`](../001-panel-pipeline/spec.md) (stage handoff into `02_eda`) |
 | Canonical owner | **This document** — EDA feature scope, analyses required, notebook deliverable rules, and build aids under `specs/009-causal-panel-eda/` |
-| Out of ownership | Ratified EDA findings / open questions / split prerequisite → [`specs/06-eda-findings.md`](../06-eda-findings.md); panel grain / TIME-F / labels → [`specs/008`](../008-causal-monthly-panel/spec.md); construction DAG → [`specs/001`](../001-panel-pipeline/spec.md); feature matrix / modelling stages → `03_features` / `04_modeling` |
+| Out of ownership | Ratified EDA findings / open questions / split prerequisite → [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md); panel grain / TIME-F / labels → [`specs/008`](../008-causal-monthly-panel/spec.md); construction DAG → [`specs/001`](../001-panel-pipeline/spec.md); feature matrix / modelling stages → `03_features` / `04_modeling` |
 
 ## Clarifications
 
 ### Session 2026-11-26
 
-- Q: When renumbering `specs/002-causal-panel-eda/` to `specs/009-causal-panel-eda/` so EDA sorts after panel-construction Speckit features, what must change? → A: Directory rename + rewrite all internal feature ids/paths to `009-…` + retarget living cross-spec pointers that named `002-…`; leave [`specs/06-eda-findings.md`](../06-eda-findings.md) and AGENTS/living-doc pointers to `06` unchanged; path-only (no git branch rename; Feature Branch header is documentary `009-…`).
+- Q: How should flat decision ledgers under `specs/` be named so they order as a series and stay distinct from Speckit feature folders (`00N-…`, including `006-interim-resolve-normalize`)? → A: Use `decision-NN-…`; the EDA decision SSoT is [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md); living pointers (constitution / AGENTS / README / ROADMAP / stage READMEs / notebook / cross-specs) cite that path.
+- Q: When renumbering `specs/002-causal-panel-eda/` to `specs/009-causal-panel-eda/` so EDA sorts after panel-construction Speckit features, what must change? → A: Directory rename + rewrite all internal feature ids/paths to `009-…` + retarget living cross-spec pointers that named `002-…`; leave flat EDA decision SSoT and AGENTS/living-doc pointers at [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md) unchanged; path-only (no git branch rename; Feature Branch header is documentary `009-…`).
 
 ### Session 2026-11-24
 
@@ -30,7 +31,7 @@
 - Q: How many of the most recent complete calendar years should the provisional temporal holdout reserve as held-out (so EDA uses only earlier years)? → A: No row holdout for this EDA; document that a permanent split will be locked before modelling (option D)
 - Q: Should the EDA stage use one notebook or several notebooks for profile, targets, associations, and the exploratory summary? → A: One primary notebook for all required EDA analyses and the summary (option A)
 - Q: How deep should geographic coverage analysis go in this EDA (beyond pathogen and vector-group breakdowns)? → A: Add H3 cell coverage counts and spatial plots of volume and/or positive rates (option B)
-- Q: Where should the canonical EDA decision record (ratified findings, open questions, deferred split prerequisite) live under `specs/`? → A: New top-level `specs/06-eda-findings.md` as the decision SSoT (option A)
+- Q: Where should the canonical EDA decision record (ratified findings, open questions, deferred split prerequisite) live under `specs/`? → A: New top-level [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md) as the decision SSoT (option A)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,7 +78,7 @@ The practitioner (and later feature/modelling stages) need a short exploratory s
 **Acceptance Scenarios**:
 
 1. **Given** completed profile and association analyses, **When** the exploratory summary is written, **Then** each material finding has an explicit consequence from the allowed decision types (or is marked unresolved), and values are not transformed or discarded solely to improve plot appearance or model scores.
-2. **Given** the EDA stage owns this deliverable, **When** work completes, **Then** analyses, how-to (inputs, run instructions, next stage), and the exploratory summary live in one primary notebook under `notebooks/02_eda/` (no stage README), and ratified modelling or data-contract consequences plus unresolved binding questions are recorded only in [`specs/06-eda-findings.md`](../06-eda-findings.md).
+2. **Given** the EDA stage owns this deliverable, **When** work completes, **Then** analyses, how-to (inputs, run instructions, next stage), and the exploratory summary live in one primary notebook under `notebooks/02_eda/` (no stage README), and ratified modelling or data-contract consequences plus unresolved binding questions are recorded only in [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md).
 
 ---
 
@@ -106,7 +107,7 @@ The practitioner (and later feature/modelling stages) need a short exploratory s
 - **FR-010**: For each material finding, the exploratory summary MUST record a consequence in one of these categories: correct an input error; preserve a meaningful missingness indicator; revise a feature definition; collect more data; adjust the evaluation split; investigate a potential bias; or mark as an unresolved data question.
 - **FR-011**: The work MUST NOT transform or discard values solely to make plots or prospective model scores look better.
 - **FR-012**: Analyses, stage how-to (inputs, run instructions, next stage), and the concise exploratory summary MUST be delivered in **one primary notebook** under `notebooks/02_eda/`. The stage MUST NOT keep a `notebooks/02_eda/README.md` runbook; remove it if present and point root/layout links at that notebook instead. Additional notebooks are out of scope for v1 unless a later decision splits the stage.
-- **FR-013**: Ratified consequences that change modelling inputs, splits, or feature definitions, and unresolved data questions that bind downstream stages, MUST be recorded only in [`specs/06-eda-findings.md`](../06-eda-findings.md) (canonical EDA decision SSoT). The notebook MAY link to that document and MAY include a short findings narrative, but MUST NOT be a second conflicting source of truth for decisions. The feature workspace under `specs/009-causal-panel-eda/` holds build aids only.
+- **FR-013**: Ratified consequences that change modelling inputs, splits, or feature definitions, and unresolved data questions that bind downstream stages, MUST be recorded only in [`specs/decision-01-eda-findings.md`](../decision-01-eda-findings.md) (canonical EDA decision SSoT). The notebook MAY link to that document and MAY include a short findings narrative, but MUST NOT be a second conflicting source of truth for decisions. The feature workspace under `specs/009-causal-panel-eda/` holds build aids only.
 - **FR-014**: EDA MUST NOT invent results when computation fails or data are missing; every key count, rate, and balance figure in the summary MUST come from executed analysis on the panel.
 - **FR-015**: Scope exclusions: dataset construction (`01_sources`), locked late feature-matrix handoff (`03_features`), and model train/tune/compare (`04_modeling`) remain out of scope except as consumers of the EDA summary and decisions.
 
@@ -116,7 +117,7 @@ The practitioner (and later feature/modelling stages) need a short exploratory s
 - **In-scope analysis rows**: Panel rows used for a given EDA summary after applying stated filters (for example complete follow-up / non-null label); for this feature there is no EDA-time held-out exclusion.
 - **Host-class target**: One of the two binary forward-risk labels over the locked 24-calendar-month horizon; analyzed one at a time.
 - **Exploratory finding**: A verified observation from in-scope panel analysis, paired with a decision consequence or an unresolved question.
-- **EDA decision record**: Canonical written list of ratified EDA consequences and open questions for downstream feature and modelling stages, owned by `specs/06-eda-findings.md`.
+- **EDA decision record**: Canonical written list of ratified EDA consequences and open questions for downstream feature and modelling stages, owned by `specs/decision-01-eda-findings.md`.
 
 ## Success Criteria *(mandatory)*
 
@@ -127,7 +128,7 @@ The practitioner (and later feature/modelling stages) need a short exploratory s
 - **SC-003**: The exploratory summary lists every material finding with a mapped consequence or unresolved question; a reviewer finds zero material findings left without a stated next action category.
 - **SC-004**: Within one focused review session (about 30 minutes), a modeller who did not run the analyses can state the top data-quality risks and the modelling implications recorded in the summary.
 - **SC-005**: No summary statistic required by FR-004–FR-008 is missing or marked as guessed; failed computations are called out as blocked, not filled with placeholder numbers.
-- **SC-006**: Downstream feature and modelling stages can cite the single primary EDA notebook (for how-to and narrative) and `specs/06-eda-findings.md` (for ratified rules and open questions) without needing to re-derive split or target-handling rules from plots alone; no `notebooks/02_eda/README.md` is required.
+- **SC-006**: Downstream feature and modelling stages can cite the single primary EDA notebook (for how-to and narrative) and `specs/decision-01-eda-findings.md` (for ratified rules and open questions) without needing to re-derive split or target-handling rules from plots alone; no `notebooks/02_eda/README.md` is required.
 
 ## Assumptions
 
@@ -136,7 +137,7 @@ The practitioner (and later feature/modelling stages) need a short exploratory s
 - Supervised target and feature–target analyses prefer rows with complete follow-up and a non-null chosen label; incomplete-follow-up rows may still appear in coverage and missingness profiles.
 - A permanent evaluation split is deferred past this EDA; modelling stages own locking it. EDA-wide descriptive statistics are therefore not a substitute for leakage-safe evaluation design.
 - Model-based feature importance from fitted predictive models is optional context only; association and stratified rates are the required relationship analyses for this feature.
-- Updating the short root README “EDA summary” stub after findings exist is desirable but secondary to the notebook narrative and `specs/06-eda-findings.md`.
-- Creating `specs/06-eda-findings.md` includes linking it from living docs that currently point at `notebooks/02_eda/README.md` for EDA how-to (root README / agent conventions), redirecting those pointers to the primary notebook and the decision doc as appropriate.
+- Updating the short root README “EDA summary” stub after findings exist is desirable but secondary to the notebook narrative and `specs/decision-01-eda-findings.md`.
+- Creating `specs/decision-01-eda-findings.md` includes linking it from living docs that currently point at `notebooks/02_eda/README.md` for EDA how-to (root README / agent conventions), redirecting those pointers to the primary notebook and the decision doc as appropriate.
 - Construction QA notebooks under `01_sources` are not substitutes for this deliverable.
 - This feature’s documentation layout (no `02_eda` stage README; how-to in notebook; decisions in `specs/`) supersedes the generic “stage how-to in `notebooks/*/README.md`” convention for the EDA stage only; other stages keep their existing runbooks unless separately changed.

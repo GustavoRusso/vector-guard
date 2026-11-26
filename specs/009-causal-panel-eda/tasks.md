@@ -22,7 +22,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 - Notebook: `notebooks/02_eda/01_causal_panel_eda.ipynb`
 - Library: `src/vector_guard/` (`data.py`, `viz.py`, optional `eda.py`)
-- Decision SSoT: `specs/06-eda-findings.md`
+- Decision SSoT: `specs/decision-01-eda-findings.md`
 - Panel contract: `specs/008-causal-monthly-panel/spec.md` (read-only unless a finding forces change)
 - Input: `data/03_processed/causal_monthly_panel.parquet`
 
@@ -32,9 +32,9 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 **Purpose**: Fix deliverable paths and empty shells so later phases have stable targets. Living-doc/constitution SSoT for EDA how-to was remediated 2026-11-25 (constitution 1.1.0 + `AGENTS.md` + root README pointers); verify then delete stage README.
 
-- [X] T001 Create notebook stub `notebooks/02_eda/01_causal_panel_eda.ipynb` with title + how-to markdown only (purpose, input path, next stage `03_features`, links to `specs/001` and future `specs/06`; no analysis yet; note panel is read-only — MUST NOT rebuild — FR-001)
-- [X] T002 [P] Verify constitution 1.1.0 + `AGENTS.md` + root `README.md` already point EDA how-to at `notebooks/02_eda/01_causal_panel_eda.ipynb` and decisions at `specs/06-eda-findings.md`; fix any remaining drift, then delete `notebooks/02_eda/README.md` (FR-012); keep or remove `notebooks/02_eda/.gitkeep` once the notebook exists
-- [X] T003 [P] Create skeleton `specs/06-eda-findings.md` with status/date, scope pointer to `specs/001`, empty ratified-findings and unresolved-questions sections, and deliverable pointer to `notebooks/02_eda/01_causal_panel_eda.ipynb` per `contracts/eda-findings-decision.md` (findings filled in US3)
+- [X] T001 Create notebook stub `notebooks/02_eda/01_causal_panel_eda.ipynb` with title + how-to markdown only (purpose, input path, next stage `03_features`, links to `specs/001` and future `specs/decision-01-eda-findings.md`; no analysis yet; note panel is read-only — MUST NOT rebuild — FR-001)
+- [X] T002 [P] Verify constitution 1.1.0 + `AGENTS.md` + root `README.md` already point EDA how-to at `notebooks/02_eda/01_causal_panel_eda.ipynb` and decisions at `specs/decision-01-eda-findings.md`; fix any remaining drift, then delete `notebooks/02_eda/README.md` (FR-012); keep or remove `notebooks/02_eda/.gitkeep` once the notebook exists
+- [X] T003 [P] Create skeleton `specs/decision-01-eda-findings.md` with status/date, scope pointer to `specs/001`, empty ratified-findings and unresolved-questions sections, and deliverable pointer to `notebooks/02_eda/01_causal_panel_eda.ipynb` per `contracts/eda-findings-decision.md` (findings filled in US3)
 
 ---
 
@@ -44,7 +44,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 **⚠️ CRITICAL**: No user story analysis work can begin until this phase is complete
 
-- [X] T004 In `specs/06-eda-findings.md`, add the locked evaluation-split statement: **no row holdout** for this EDA; a **permanent evaluation split MUST be locked before modelling** train/evaluate (FR-003 / SC-001)
+- [X] T004 In `specs/decision-01-eda-findings.md`, add the locked evaluation-split statement: **no row holdout** for this EDA; a **permanent evaluation split MUST be locked before modelling** train/evaluate (FR-003 / SC-001)
 - [X] T005 Add load cells to `notebooks/02_eda/01_causal_panel_eda.ipynb`: resolve repo root via `vector_guard.data.find_repo_root` / `default_processed_dir`; read `causal_monthly_panel.parquet`; **hard-fail** if missing (print path; do not invent stats — FR-014)
 - [X] T006 [P] Implement required `supervised_eligible(panel_df, label_column) -> DataFrame` in `src/vector_guard/eda.py` requiring `follow_up_complete == True` and non-null `label_column` where `label_column` is exactly one of `pathogen_within_2y_final_host` | `pathogen_within_2y_vector_host` (data-model InScopeAnalysisSlice; never OR-pool); raise/clearly error on invalid label names
 - [X] T007 [P] Add `choropleth_h3_values(agg_df, value_col, *, h3_col="h3_cell")` in `src/vector_guard/viz.py` accepting a pre-aggregated frame with `h3_cell` + one numeric value column (volume or positive rate) and returning a Folium map (research R4/R6; reuse existing Folium/H3 patterns; no new libraries)
@@ -58,14 +58,14 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 **Goal**: Trustworthy schema/range/missingness profile plus separate host-class target balances on supervised-eligible rows; no provisional holdout
 
-**Independent Test**: Run the notebook through profile + target sections; reviewer sees printed counts/rates from data and confirms `specs/06` already states no holdout + split-before-modelling
+**Independent Test**: Run the notebook through profile + target sections; reviewer sees printed counts/rates from data and confirms `specs/decision-01-eda-findings.md` already states no holdout + split-before-modelling
 
 ### Implementation for User Story 1
 
 - [X] T009 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, add schema profile: representative sample, dtypes, identity/effort/history/label/audit column groups per `specs/001` roles (FR-004)
 - [X] T010 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, summarize numeric ranges, categorical levels, missing-value rates, and unusual values for candidate features; print every key number; separately print share with `follow_up_complete == False` (FR-005 / Edge Cases)
 - [X] T011 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, for `pathogen_within_2y_final_host` then separately for `pathogen_within_2y_vector_host`, use `supervised_eligible` and print `n_eligible`, `n_positive`, positive rate; if `n_eligible == 0`, print a blocking warning and do not invent rates; NEVER OR-pool the two labels (FR-006 / SC-002)
-- [X] T012 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, add a short markdown note that this EDA uses no row holdout and that modelling must lock a permanent split first (link `specs/06-eda-findings.md`)
+- [X] T012 [US1] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, add a short markdown note that this EDA uses no row holdout and that modelling must lock a permanent split first (link `specs/decision-01-eda-findings.md`)
 
 **Checkpoint**: User Story 1 independently reviewable — quality profile + dual target rates printed
 
@@ -91,17 +91,17 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 ## Phase 5: User Story 3 - Findings into decisions (Priority: P3)
 
-**Goal**: Concise exploratory summary in the notebook; ratified consequences and unresolved questions only in `specs/06-eda-findings.md`
+**Goal**: Concise exploratory summary in the notebook; ratified consequences and unresolved questions only in `specs/decision-01-eda-findings.md`
 
-**Independent Test**: Reader lists every decision and unresolved question from `specs/06` without re-running analyses; notebook summary does not contradict `06`
+**Independent Test**: Reader lists every decision and unresolved question from `specs/decision-01-eda-findings.md` without re-running analyses; notebook summary does not contradict `decision-01`
 
 ### Implementation for User Story 3
 
 - [X] T018 [US3] In `notebooks/02_eda/01_causal_panel_eda.ipynb`, write the exploratory summary section: each material finding mapped to an allowed consequence category or unresolved question; do not transform/discard values solely for nicer plots (FR-010 / FR-011 / SC-003)
-- [X] T019 [US3] Fill `specs/06-eda-findings.md` ratified findings + unresolved questions from the notebook evidence; keep the no-holdout / split-before-modelling statement; ensure notebook links to `06` and does not become a conflicting SSoT (FR-013 / contracts/eda-findings-decision.md)
-- [X] T020 [P] [US3] Optionally refresh root `README.md` § EDA summary with a short pointer to the notebook + `specs/06` (desirable, secondary per Assumptions)
+- [X] T019 [US3] Fill `specs/decision-01-eda-findings.md` ratified findings + unresolved questions from the notebook evidence; keep the no-holdout / split-before-modelling statement; ensure notebook links to `decision-01` and does not become a conflicting SSoT (FR-013 / contracts/eda-findings-decision.md)
+- [X] T020 [P] [US3] Optionally refresh root `README.md` § EDA summary with a short pointer to the notebook + `specs/decision-01-eda-findings.md` (desirable, secondary per Assumptions)
 
-**Checkpoint**: All user stories independently functional — decisions durable in `specs/06`
+**Checkpoint**: All user stories independently functional — decisions durable in `specs/decision-01-eda-findings.md`
 
 ---
 
@@ -109,13 +109,13 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 
 **Purpose**: Living-doc coherence after README removal; optional helper tests; quickstart validation
 
-- [X] T021 [P] Re-verify `AGENTS.md` still matches constitution 1.1.0 (EDA how-to → primary notebook; decisions → `specs/06`); fix drift only
-- [X] T022 [P] Re-verify root `README.md` deliverable map / run pointers cite the primary notebook + `specs/06` (not a deleted stage README); fix drift only
-- [X] T023 [P] Update `ROADMAP.md` § Exploratory data analysis status rows for distribution/target/spatial EDA toward Done/Next as appropriate; note decision `specs/06`
-- [X] T024 [P] Update `notebooks/03_features/README.md` and `notebooks/04_modeling/README.md` (and `notebooks/01_sources/README.md` if it points at `02_eda/README.md`) to cite the EDA notebook + `specs/06` instead of any stage README
-- [X] T025 [P] Confirm `.specify/memory/constitution.md` remains at ≥1.1.0 with EDA how-to exception and `specs/01`–`06` owners; no further amend unless drift found
+- [X] T021 [P] Re-verify `AGENTS.md` still matches constitution 1.1.0 (EDA how-to → primary notebook; decisions → `specs/decision-01-eda-findings.md`); fix drift only
+- [X] T022 [P] Re-verify root `README.md` deliverable map / run pointers cite the primary notebook + `specs/decision-01-eda-findings.md` (not a deleted stage README); fix drift only
+- [X] T023 [P] Update `ROADMAP.md` § Exploratory data analysis status rows for distribution/target/spatial EDA toward Done/Next as appropriate; note decision `specs/decision-01-eda-findings.md`
+- [X] T024 [P] Update `notebooks/03_features/README.md` and `notebooks/04_modeling/README.md` (and `notebooks/01_sources/README.md` if it points at `02_eda/README.md`) to cite the EDA notebook + `specs/decision-01-eda-findings.md` instead of any stage README
+- [X] T025 [P] Confirm `.specify/memory/constitution.md` remains at ≥1.1.0 with EDA how-to exception and `specs/01`–`decision-01` (flat decision series) owners; no further amend unless drift found
 - [X] T026 [P] Add `tests/test_eda_helpers.py` covering `supervised_eligible` filters and invalid label-column validation; run `uv run pytest tests/test_eda_helpers.py -q`
-- [X] T027 Run validation from `specs/009-causal-panel-eda/quickstart.md`: notebook executes; no `02_eda/README.md`; `specs/06` consistent with summary; living-doc links updated
+- [X] T027 Run validation from `specs/009-causal-panel-eda/quickstart.md`: notebook executes; no `02_eda/README.md`; `specs/decision-01-eda-findings.md` consistent with summary; living-doc links updated
 
 ---
 
@@ -128,7 +128,7 @@ description: "Task list for Causal Panel Exploratory Data Analysis"
 - **User Story 1 (Phase 3)**: Depends on Foundational
 - **User Story 2 (Phase 4)**: Depends on Foundational; practically after US1 load/profile cells exist in the same notebook
 - **User Story 3 (Phase 5)**: Depends on US1 + US2 evidence (findings need analyses)
-- **Polish (Phase 6)**: Depends on US3 (`specs/06` filled) for link accuracy; T021–T025 can draft earlier but must match final paths
+- **Polish (Phase 6)**: Depends on US3 (`specs/decision-01-eda-findings.md` filled) for link accuracy; T021–T025 can draft earlier but must match final paths
 
 ### User Story Dependencies
 
@@ -178,10 +178,10 @@ Task: "Retarget 03_features / 04_modeling README links"
 
 ### Incremental Delivery
 
-1. Setup + Foundational → notebook loads panel; `specs/06` states split rule  
+1. Setup + Foundational → notebook loads panel; `specs/decision-01-eda-findings.md` states split rule  
 2. US1 → quality profile + target rates (MVP)  
 3. US2 → coverage, spatial, associations  
-4. US3 → summary + filled `specs/06`  
+4. US3 → summary + filled `specs/decision-01-eda-findings.md`  
 5. Polish → living docs + quickstart check
 
 ### Parallel Team Strategy
@@ -198,4 +198,4 @@ Task: "Retarget 03_features / 04_modeling README links"
 - Do not recreate `notebooks/02_eda/README.md`  
 - Do not invent statistics if the parquet is missing  
 - Ask before adding any library beyond the locked `pyproject.toml` set  
-- Suggested commit cadence: after Foundational, after US1, after US2, after US3+`specs/06`, after Polish
+- Suggested commit cadence: after Foundational, after US1, after US2, after US3+`specs/decision-01-eda-findings.md`, after Polish

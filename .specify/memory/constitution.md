@@ -30,7 +30,7 @@ contract, decision table, or grain definition.
   `specs/007-processed-monthlies/spec.md` (processed monthly aggregates),
   `specs/008-causal-monthly-panel/spec.md` (framed causal monthly modelling panel),
   `specs/001-panel-pipeline/spec.md` (storage ladder / notebook DAG / pipeline orchestration),
-  `specs/06-eda-findings.md` (EDA findings),
+  `specs/decision-01-eda-findings.md` (EDA findings),
   stage how-to: `notebooks/*/README.md` for `01_sources` / `03_features` /
   `04_modeling`; **EDA exception** — how-to for `02_eda` lives in the primary
   notebook `notebooks/02_eda/01_causal_panel_eda.ipynb` (no stage README).

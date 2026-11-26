@@ -55,10 +55,10 @@ Feature and deliverable plan. Items are ordered for a practical build sequence. 
 |-----------------------|--------|-------|
 | Initial vector / virus source inspect notebooks | Done | Construction QA in `01_sources` (`02`, `04`); not the EDA deliverable |
 | Data cleaning and preparation in `notebooks/03_features/` | Next | Retarget to causal panel + declared `pathogen_within_2y_*` target |
-| Distribution and range analysis of features | Done | [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
-| Target variable analysis (risk / suitability label) | Done | Dual host-class balances (never OR-pooled) in primary EDA notebook; see [`specs/06`](specs/06-eda-findings.md) |
+| Distribution and range analysis of features | Done | [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md) |
+| Target variable analysis (risk / suitability label) | Done | Dual host-class balances (never OR-pooled) in primary EDA notebook; see [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md) |
 | Feature importance analysis | Next | Association (non-causal) in EDA notebook; model-based importance under `03_features` / `04_modeling` |
-| Spatial / temporal exploratory plots | Done | Year/month + pathogen/vector_group + H3 Folium choropleths in primary EDA notebook; [`specs/06`](specs/06-eda-findings.md) |
+| Spatial / temporal exploratory plots | Done | Year/month + pathogen/vector_group + H3 Folium choropleths in primary EDA notebook; [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md) |
 
 ---
 
@@ -152,7 +152,7 @@ flowchart TD
   api --> docker --> cloud
 ```
 
-Data foundation is **Done** (causal monthly panel + monthlies). Causal-panel EDA is **Done** ([`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); [`specs/06`](specs/06-eda-findings.md)). Next: features under `03_features/` and models under `04_modeling/` → `train.py` → API → env docs / Docker → optional cloud.
+Data foundation is **Done** (causal monthly panel + monthlies). Causal-panel EDA is **Done** ([`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md)). Next: features under `03_features/` and models under `04_modeling/` → `train.py` → API → env docs / Docker → optional cloud.
 
 ---
 

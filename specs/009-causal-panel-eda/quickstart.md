@@ -14,7 +14,7 @@
 
 1. Open `notebooks/02_eda/01_causal_panel_eda.ipynb` and run all cells.
 2. Confirm there is **no** `notebooks/02_eda/README.md`.
-3. Confirm `specs/06-eda-findings.md` exists and matches the notebook’s exploratory summary (no contradictions).
+3. Confirm `specs/decision-01-eda-findings.md` exists and matches the notebook’s exploratory summary (no contradictions).
 
 ## Expected evidence prints
 
@@ -27,9 +27,9 @@
 
 ## Decision-record checks (SC-001 / SC-003 / SC-006)
 
-1. `specs/06-eda-findings.md` states no EDA row holdout and that a permanent split is required before modelling.
-2. Every material finding in the notebook summary maps to a consequence category or unresolved question in `06`.
-3. Root README / AGENTS.md point EDA how-to at the primary notebook (not a deleted stage README) and decisions at `specs/06`.
+1. `specs/decision-01-eda-findings.md` states no EDA row holdout and that a permanent split is required before modelling.
+2. Every material finding in the notebook summary maps to a consequence category or unresolved question in `decision-01`.
+3. Root README / AGENTS.md point EDA how-to at the primary notebook (not a deleted stage README) and decisions at `specs/decision-01-eda-findings.md`.
 
 ## Optional automated checks
 

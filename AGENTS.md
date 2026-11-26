@@ -52,7 +52,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 | Processed monthly aggregates (`08d` / `09d`) | [`specs/007-processed-monthlies/spec.md`](specs/007-processed-monthlies/spec.md) |
 | Storage ladder / notebook DAG / pipeline orchestration | [`specs/001-panel-pipeline/spec.md`](specs/001-panel-pipeline/spec.md) |
 | Causal monthly modelling panel (framed) | [`specs/008-causal-monthly-panel/spec.md`](specs/008-causal-monthly-panel/spec.md) |
-| EDA findings / open questions / split prerequisite | [`specs/06-eda-findings.md`](specs/06-eda-findings.md) |
+| EDA findings / open questions / split prerequisite | [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md) |
 | Stage how-to (commands, notebook order) | `notebooks/*/README.md` for `01_sources` / `03_features` / `04_modeling`; **EDA**: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) (no stage README) |
 
 ## Layout and deliverables
@@ -60,7 +60,7 @@ Each concept is **defined in exactly one** canonical document (or section). Othe
 See [`README.md`](README.md) § Project layout and Deliverable areas → location.
 
 - `notebooks/01_sources/` — dataset construction only (not the EDA deliverable). Runbook: [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md).
-- `notebooks/02_eda/` — EDA on the modelling panel. How-to + analyses: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions: [`specs/06-eda-findings.md`](specs/06-eda-findings.md). Do not keep a stage README here.
+- `notebooks/02_eda/` — EDA on the modelling panel. How-to + analyses: [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb); decisions: [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md). Do not keep a stage README here.
 - `notebooks/03_features/` — panel prep, feature handoff. Runbook: [`notebooks/03_features/README.md`](notebooks/03_features/README.md).
 - `notebooks/04_modeling/` — train / tune / compare. Runbook: [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md).
 - Reusable notebook code: `src/vector_guard/` — import shared prep and viz helpers; do not duplicate them across stage notebooks.
@@ -72,7 +72,7 @@ See [`README.md`](README.md) § Project layout and Deliverable areas → locatio
 | [`README.md`](README.md) | Problem statement, layout, deliverable map, dataset pointer, run instructions |
 | [`ROADMAP.md`](ROADMAP.md) | Feature and deliverable plan / status |
 | [`notebooks/01_sources/README.md`](notebooks/01_sources/README.md) | Dataset construction runbook |
-| [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) | EDA how-to + analyses (+ link to `specs/06`) |
-| [`specs/06-eda-findings.md`](specs/06-eda-findings.md) | EDA decisions / open questions |
+| [`notebooks/02_eda/01_causal_panel_eda.ipynb`](notebooks/02_eda/01_causal_panel_eda.ipynb) | EDA how-to + analyses (+ link to `specs/decision-01-eda-findings.md`) |
+| [`specs/decision-01-eda-findings.md`](specs/decision-01-eda-findings.md) | EDA decisions / open questions |
 | [`notebooks/03_features/README.md`](notebooks/03_features/README.md) | Feature prep runbook |
 | [`notebooks/04_modeling/README.md`](notebooks/04_modeling/README.md) | Modeling runbook |

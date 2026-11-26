@@ -1,7 +1,7 @@
 # Contract: EDA Findings Decision Document
 
 **Feature**: `009-causal-panel-eda`  
-**Canonical path**: `specs/06-eda-findings.md`  
+**Canonical path**: `specs/decision-01-eda-findings.md`  
 **Feature workspace**: `specs/009-causal-panel-eda/` (build aids only; must not fork decisions)
 
 ## Purpose
@@ -37,6 +37,6 @@ Single living decision record for EDA outcomes that bind feature prep and modell
 
 ## Consistency rules
 
-- If a finding changes panel grain, TIME-F, or host-class label definitions, update `specs/001` first, then note the change in `06`
-- Notebook summary MUST NOT contradict `06`; when in doubt, edit `06` and link from the notebook
-- Living docs (root README, AGENTS.md) cite `06` for EDA decisions and the primary notebook for how-to
+- If a finding changes panel grain, TIME-F, or host-class label definitions, update `specs/001` first, then note the change in `decision-01`
+- Notebook summary MUST NOT contradict `decision-01`; when in doubt, edit `decision-01` and link from the notebook
+- Living docs (root README, AGENTS.md) cite `decision-01` for EDA decisions and the primary notebook for how-to

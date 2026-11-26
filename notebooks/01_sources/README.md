@@ -86,6 +86,6 @@ viruses = load_virus_detections()
 1. Refresh raw extracts (`01`, `01b`, `03`) if sources changed.
 2. Refresh reference tables (`05`, `06`, `06b`) if country/region aliases, taxon maps, or host → `host_group` aliases changed.
 3. Re-run clean steps (`08`, `09`), then monthly aggregates (`08d`, `09d`), and causal merge (`12`).
-4. Confirm `data/03_processed/causal_monthly_panel.parquet` exists, then open [`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb) (decisions: [`specs/06-eda-findings.md`](../../specs/06-eda-findings.md); then [`03_features`](../03_features/), [`04_modeling`](../04_modeling/)).
+4. Confirm `data/03_processed/causal_monthly_panel.parquet` exists, then open [`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb) (decisions: [`specs/decision-01-eda-findings.md`](../../specs/decision-01-eda-findings.md); then [`03_features`](../03_features/), [`04_modeling`](../04_modeling/)).
 
 How to load the causal panel: root [`README.md`](../../README.md) Dataset section; EDA how-to in [`../02_eda/01_causal_panel_eda.ipynb`](../02_eda/01_causal_panel_eda.ipynb); stage runbooks under `03_features` / `04_modeling`.

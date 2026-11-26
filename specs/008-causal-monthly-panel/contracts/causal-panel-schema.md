@@ -4,7 +4,7 @@
 **Artifact**: `data/03_processed/causal_monthly_panel.parquet`  
 **Manifest**: `data/03_processed/causal_monthly_panel_manifest.json`  
 **Producer**: `vector_guard.causal_panel` + `notebooks/01_sources/12_merge_causal_monthly_panel.ipynb`  
-**Consumers**: framed `02_eda` ([`specs/009-causal-panel-eda`](../../009-causal-panel-eda/spec.md); findings [`specs/06-eda-findings.md`](../../06-eda-findings.md)) / `03_features` / `04_modeling` runs (this handoff only)
+**Consumers**: framed `02_eda` ([`specs/009-causal-panel-eda`](../../009-causal-panel-eda/spec.md); findings [`specs/decision-01-eda-findings.md`](../../decision-01-eda-findings.md)) / `03_features` / `04_modeling` runs (this handoff only)
 
 ## Inputs (read-only)
 
