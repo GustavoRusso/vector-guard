@@ -24,6 +24,9 @@
 - Q: Must notebooks, library code, tests, or data files change? → A: No — documentation-only absorb; as-built behaviour stays locked.
 - Q: What happens to the large “Locked pipeline decisions” table formerly in `specs/04`? → A: Replace with a short depends-on / decision **index** (paths/names + one-line links only); do not restate sibling contracts.
 - Q: Directory / Feature Branch id? → A: MUST be `001-panel-pipeline` (documentary). Do not reuse or merge with obsolete leftover `specs/001-causal-monthly-panel/` (living causal owner is [`008`](../008-causal-monthly-panel/spec.md)); remove that leftover tree if it blocks path creation.
+- Q: How should notebooks that exist under `notebooks/01_sources/` but are not listed in this feature’s locked mermaid DAG / Reads–Writes table (e.g. `08b` / `08c` / `09b` / `09c` / `06c` / `11` / `13`) be treated for rebuild authority? → A: **Auxiliaries only** — not required for a from-scratch rebuild; not part of the locked DAG. Stage how-to may still list them for convenience; DAG authority stays here and excludes them unless a future decision adds them.
+- Q: How should the unmatched-region / unmatched-host curation loop (notebook `09` writes unmatched lists that notebook `05` consumes, then clean may re-run) appear in this feature’s locked orchestration? → A: **Permanent locked-DAG edges** — include `09 → 05` and the host-alias path `09 → 06b` in the mermaid DAG / orchestration (first-pass graph may be cyclic for curation feedback).
+- Q: What commit policy should this feature lock for rebuildable products under `data/02_interim/` and `data/03_processed/`? → A: **As-built guidance** — never commit `01_raw`; always commit `external`; do **not** commit `02_interim` (rebuildable); **prefer commit** `03_processed` when small enough for the repo, otherwise document rebuild in stage how-to (no numeric size cutoff in this spec).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -38,8 +41,8 @@ A contributor needs one place that states what each data layer holds, who typica
 **Acceptance Scenarios**:
 
 1. **Given** a rebuilt extract under `data/01_raw/`, **When** a contributor checks commit policy here, **Then** raw extracts MUST NOT be committed (re-fetch documented in README / stage how-to).
-2. **Given** a reference CSV under `data/external/`, **When** ownership is checked, **Then** this document points to [`specs/005`](../005-reference-external-data/spec.md) and does not redefine columns.
-3. **Given** interim or processed products, **When** placement is checked, **Then** interim resolve lives under [`006`](../006-interim-resolve-normalize/spec.md), monthlies under [`007`](../007-processed-monthlies/spec.md), causal panel under [`008`](../008-causal-monthly-panel/spec.md), with this document owning only ladder placement and commit preference.
+2. **Given** a reference CSV under `data/external/`, **When** ownership is checked, **Then** this document points to [`specs/005`](../005-reference-external-data/spec.md) and does not redefine columns; reference tables MUST be committed.
+3. **Given** interim or processed products, **When** placement and commit policy are checked, **Then** interim resolve contracts live under [`006`](../006-interim-resolve-normalize/spec.md), monthlies under [`007`](../007-processed-monthlies/spec.md), causal panel under [`008`](../008-causal-monthly-panel/spec.md); this document owns ladder placement plus commit rules: do **not** commit `02_interim`; prefer commit `03_processed` if small, else document rebuild.
 
 ---
 
@@ -53,7 +56,7 @@ A modeller rebuilding the framed panel needs the ordered construction graph from
 
 **Acceptance Scenarios**:
 
-1. **Given** a from-scratch rebuild, **When** the DAG is followed, **Then** extracts → inspect → reference → H3 density → clean → monthlies → causal merge run in the documented dependency order before EDA / features / modeling consume the framed panel.
+1. **Given** a from-scratch rebuild, **When** the DAG is followed, **Then** extracts → inspect → reference → H3 density → clean → monthlies → causal merge run in the documented dependency order (including locked curation feedback `09 → 05` / `09 → 06b` when unmatched lists drive reference updates) before EDA / features / modeling consume the framed panel.
 2. **Given** notebook `12` completes, **When** downstream stages start, **Then** `notebooks/02_eda/` → `03_features/` → `04_modeling/` read the causal monthly panel ([`008`](../008-causal-monthly-panel/spec.md)), not ad-hoc re-merges.
 3. **Given** stage READMEs, **When** they describe rebuild order, **Then** they remain how-to and MUST link here for DAG / ladder authority.
 
@@ -79,6 +82,8 @@ A planner needs pipeline-scope and remaining non-goals at the orchestration leve
 - Path collision with obsolete leftover `specs/001-causal-monthly-panel/` → remove that docs tree first; living causal owner remains [`008`](../008-causal-monthly-panel/spec.md).
 - Changing `H3_RESOLUTION` → requires re-running notebook `07` and rebuilding interim + monthlies + causal panel ([`004`](../004-spatial-temporal-matching/spec.md) owns the value; this document owns the rebuild orchestration expectation).
 - Source inspect notebooks (`02`, `04`) diagnose quality only — they do not own the modelling table and are not the project EDA deliverable.
+- On-disk `01_sources` notebooks **absent** from this feature’s locked DAG / Reads–Writes table (e.g. `08b`, `08c`, `09b`, `09c`, `06c`, `11`, `13`) are **non-authoritative auxiliaries** (QA / viz / experiments): optional, not required for rebuild; how-to may list them, but they are not DAG steps unless a future decision adds them.
+- Unmatched region / host lists from notebook `09` feed reference notebooks `05` / `06b` via **locked DAG edges** (`09 → 05`, `09 → 06b`); after reference updates, re-run clean → monthlies → causal as needed.
 - Retired species side table / late priority pivot → MUST NOT be recreated; framed consumers use `causal_monthly_panel.parquet` only ([`008`](../008-causal-monthly-panel/spec.md)).
 
 ## Requirements *(mandatory)*
@@ -86,8 +91,8 @@ A planner needs pipeline-scope and remaining non-goals at the orchestration leve
 ### Functional Requirements
 
 - **FR-001**: This document MUST be the sole living canonical owner for the **storage ladder**, the **full notebook DAG** (`01`–`12` plus handoff into `02_eda` → `03_features` → `04_modeling`), and **remaining pipeline-scope orchestration** that feed the framed causal monthly panel. **No implementation code, notebook behaviour, or data file contents are changed by this documentation absorb.**
-- **FR-002**: The storage ladder MUST follow [Data ladder](#data-ladder): layer purpose, typical writers, and commit policy for `data/01_raw/`, `data/external/`, `data/02_interim/`, and `data/03_processed/`.
-- **FR-003**: Pipeline ownership MUST include the mermaid DAG and the notebook Reads/Writes table in [Pipeline ownership](#pipeline-ownership) covering construction through causal merge and stage handoff.
+- **FR-002**: The storage ladder MUST follow [Data ladder](#data-ladder): layer purpose, typical writers, and commit policy for `data/01_raw/`, `data/external/`, `data/02_interim/`, and `data/03_processed/`. Locked commit policy: never commit `01_raw`; always commit `external`; never commit `02_interim` (rebuildable); prefer commit `03_processed` when small enough for the repo, otherwise document rebuild in stage how-to (no numeric size cutoff here).
+- **FR-003**: Pipeline ownership MUST include the mermaid DAG and the notebook Reads/Writes table in [Pipeline ownership](#pipeline-ownership) covering construction through causal merge and stage handoff. Notebooks under `notebooks/01_sources/` that are **not** listed there MUST be treated as non-authoritative auxiliaries (optional QA / viz / experiments), not required rebuild steps, unless a future decision adds them to the locked DAG. The locked DAG MUST include unmatched-curation feedback edges from notebook `09` to reference notebooks `05` (regions) and `06b` (hosts).
 - **FR-004**: Pipeline scope at the orchestration level MUST be: virus extract + reference + H3 density + clean + monthly aggregates + causal merge (construction notebooks through `12`); framed modelling handoff path `data/03_processed/causal_monthly_panel.parquet` (contract owned by [`008`](../008-causal-monthly-panel/spec.md)).
 - **FR-005**: Sibling contracts MUST remain out of ownership — paths/names + one-line links only — per [Depends-on / decision index](#depends-on--decision-index-link-only). Dual ownership of those contracts is forbidden.
 - **FR-006**: Remaining non-goals that are ladder / DAG / orchestration concerns MUST be listed in [Non-goals](#non-goals-orchestration--ladder--dag); deferred sibling guardrails MUST be linked, not redefined.
@@ -146,10 +151,10 @@ data/
 
 | Layer | Contents | Typical writers | Commit? |
 |-------|----------|-----------------|---------|
-| `01_raw/` | VectorNet DwC-A (`vector/`); SPVECTORSURV DwC-A (`vector_spvectorsurv/`); multi-source `virus_detections.tsv` (+ per-extract `manifest.json`) | Notebooks `01`, `01b`, `03` | No (re-fetch documented in README / stage how-to) |
-| `external/` | Countries, subnational centroids, vector taxon → group maps, host → `host_group` aliases, pathogen ↔ group mirror (small) — contract [`specs/005`](../005-reference-external-data/spec.md) | Notebooks `05`, `06`, `06b` | Yes |
-| `02_interim/` | Per-side normalized detections (+ rebuildable unmatched region / host lists); vectors carry `source` — contract [`specs/006`](../006-interim-resolve-normalize/spec.md) | Notebooks `08`, `09` | Usually no (rebuildable) |
-| `03_processed/` | Causal monthly panel + manifests; vectors species-monthly; virus monthly — contracts [`007`](../007-processed-monthlies/spec.md) / [`008`](../008-causal-monthly-panel/spec.md) | Notebooks `08d`, `09d`, `12` | Prefer commit if small; else document rebuild |
+| `01_raw/` | VectorNet DwC-A (`vector/`); SPVECTORSURV DwC-A (`vector_spvectorsurv/`); multi-source `virus_detections.tsv` (+ per-extract `manifest.json`) | Notebooks `01`, `01b`, `03` | **Never** (re-fetch documented in README / stage how-to) |
+| `external/` | Countries, subnational centroids, vector taxon → group maps, host → `host_group` aliases, pathogen ↔ group mirror (small) — contract [`specs/005`](../005-reference-external-data/spec.md) | Notebooks `05`, `06`, `06b` | **Always** |
+| `02_interim/` | Per-side normalized detections (+ rebuildable unmatched region / host lists); vectors carry `source` — contract [`specs/006`](../006-interim-resolve-normalize/spec.md) | Notebooks `08`, `09` | **Never** (rebuildable) |
+| `03_processed/` | Causal monthly panel + manifests; vectors species-monthly; virus monthly — contracts [`007`](../007-processed-monthlies/spec.md) / [`008`](../008-causal-monthly-panel/spec.md) | Notebooks `08d`, `09d`, `12` | **Prefer commit** when small enough for the repo; otherwise document rebuild in stage how-to (no numeric size cutoff in this spec) |
 
 ### Consumer pointers (not redefined here)
 
@@ -203,6 +208,8 @@ flowchart TD
   extractV --> cleanV
   cleanV --> aggSpecies
   cleanU --> aggVirus
+  cleanU --> refCountries
+  cleanU --> refHosts
   aggSpecies --> causal
   aggVirus --> causal
   causal --> edaNb
@@ -217,9 +224,9 @@ flowchart TD
 | Extract viruses | `notebooks/01_sources/03_extract_viruses.ipynb` | `data/01_raw/virus/virus_detections.tsv` + `manifest.json` | Multi-source feeds — [`specs/003`](../003-virus-dataset-selection/spec.md) |
 | Source inspect vectors | `notebooks/01_sources/02_inspect_vectors.ipynb` | Insights / cleaning rules only | raw VectorNet (+ SPVECTORSURV when present) |
 | Source inspect viruses | `notebooks/01_sources/04_inspect_viruses.ipynb` | Insights / cleaning rules only | raw viruses |
-| Country + subnational reference | `notebooks/01_sources/05_reference_countries.ipynb` | `data/external/countries.csv`, `data/external/subnational_locations.csv` | Contract [`specs/005`](../005-reference-external-data/spec.md); unmatched list from `09` |
+| Country + subnational reference | `notebooks/01_sources/05_reference_countries.ipynb` | `data/external/countries.csv`, `data/external/subnational_locations.csv` | Contract [`specs/005`](../005-reference-external-data/spec.md); unmatched regions from `09` (locked DAG edge `09 → 05`) |
 | Vector group map + pathogen mirror | `notebooks/01_sources/06_reference_vector_groups.ipynb` | `data/external/vector_taxon_groups.csv`; `pathogen_vector_group.csv` | Contract [`specs/005`](../005-reference-external-data/spec.md) |
-| Host → `host_group` aliases | `notebooks/01_sources/06b_reference_host_groups.ipynb` | `data/external/host_groups.csv` | Contract [`specs/005`](../005-reference-external-data/spec.md) |
+| Host → `host_group` aliases | `notebooks/01_sources/06b_reference_host_groups.ipynb` | `data/external/host_groups.csv` | Contract [`specs/005`](../005-reference-external-data/spec.md); unmatched hosts from `09` (locked DAG edge `09 → 06b`) |
 | H3 density check | `07_h3_resolution_density.ipynb` | Decision recorded in [`specs/004`](../004-spatial-temporal-matching/spec.md) + `vector_guard.resolve.H3_RESOLUTION`; no world H3 dump | lat/lon from both sides under exact-only and exact+centroid modes |
 | Clean vectors | `notebooks/01_sources/08_clean_vectors.ipynb` | `data/02_interim/vectors_normalized.parquet` (incl. `source`) | Contract [`specs/006`](../006-interim-resolve-normalize/spec.md) |
 | Aggregate vectors species-monthly | `notebooks/01_sources/08d_aggregate_vectors_species_monthly.ipynb` | `data/03_processed/vectors_species_monthly.parquet` | Contract [`specs/007`](../007-processed-monthlies/spec.md) |
@@ -232,9 +239,15 @@ flowchart TD
 
 Source inspect notebooks (`02`, `04` under `notebooks/01_sources/`) diagnose quality and relevance; they do **not** own the final modelling table and are **not** the project EDA deliverable. Cleaning notebooks apply [`specs/006`](../006-interim-resolve-normalize/spec.md); notebook `12` owns the causal panel contract ([`specs/008`](../008-causal-monthly-panel/spec.md)). Virus raw extract schema, feeds, and taxonomy: [`specs/003`](../003-virus-dataset-selection/spec.md) (notebook `03` implements that contract).
 
+**Auxiliary notebooks:** any other file under `notebooks/01_sources/` that is **not** named in the mermaid DAG or Reads/Writes table above (including but not limited to `06c`, `08b`, `08c`, `09b`, `09c`, `11`, `13`) is **out of the locked DAG** — optional exploration / visualization; stage how-to may mention them, but rebuild authority does not require them.
+
+**Unmatched curation feedback (locked):** notebook `09` writes unmatched region / host lists consumed by `05` / `06b` (`cleanU → refCountries`, `cleanU → refHosts` in the mermaid). After those reference tables are updated, re-run the affected clean → monthly → causal steps so interim and framed products reflect the curated aliases.
+
 ## Non-goals (orchestration / ladder / DAG)
 
 - Committing `data/01_raw/` extracts
+- Committing `data/02_interim/` rebuildable normalized tables
+- Treating auxiliary / visualization notebooks absent from the locked DAG as required construction steps
 - Recreating retired side-table / late priority-pivot outputs (framed consumers use `causal_monthly_panel.parquet` only — [`008`](../008-causal-monthly-panel/spec.md))
 - Defining ML architecture beyond the causal panel handoff above
 - Changing `H3_RESOLUTION` without re-running notebook `07` and rebuilding interim + monthlies + causal panel (value owned by [`004`](../004-spatial-temporal-matching/spec.md); rebuild expectation owned here)
